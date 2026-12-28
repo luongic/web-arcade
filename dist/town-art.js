@@ -22,14 +22,11 @@ const townArt=(()=>{
   function bitmap(src){
     const img=new Image();img.src='art/'+src+'.webp';return img
   }
-  let sky=bitmap('saigon');
   let stores,props,traffic,ready;
   function load(){
     if(!ready){
-      // A failed image never decodes again, so a retry needs a new one.
-      if(sky.complete&&!sky.naturalWidth)sky=bitmap('saigon');
       stores=bitmap('shops');props=bitmap('props');traffic=bitmap('traffic');
-      ready=Promise.all([stores,props,sky,traffic].map(im=>im.decode())).catch(err=>{ready=null;throw err});
+      ready=Promise.all([skyline.load(),...[stores,props,traffic].map(im=>im.decode())]).catch(err=>{ready=null;throw err});
     }
     return ready
   }
@@ -238,8 +235,7 @@ const townArt=(()=>{
       rect(g,-850,view.y-1,cityWidth+1700,500,'#4941be');
       // Wide enough to reach both edges at the far ends of the camera's travel.
       const width=Math.ceil(Math.max(cityWidth,view.w)+Math.max(0,cityWidth-view.w)*.13+8);
-      const h=round(width*716/sky.width);
-      cityLight.sky(g,sky,round(cityWidth/2-width/2+offset),227-h,width,h,time,lighting);
+      cityLight.sky(g,cityWidth/2+offset,227,width,view.sx,time,lighting);
     }
     g.drawImage(ground,-750,0);
     drawParks(g,view);

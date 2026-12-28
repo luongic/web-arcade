@@ -137,8 +137,4 @@ tablist.addEventListener('touchend',e=>{
 },{passive:true});
 function hashSelect(){select(Math.max(0,projects.findIndex(p=>p.id===location.hash.split('/').pop().replace(/^#/,''))),false,false)}
 window.addEventListener('hashchange',hashSelect);
-for(let i=0;i<38;i++){
-  const star=el('i');star.style.cssText='left:'+(i*47.72%89+5)+'%;top:'+(i*i*7.72%33)+'%;--sz:'+(i%3+1)+'px;--delay:-'+i*.7+'s';
-  $('.lights').append(star)
-}
 hashSelect();translate();

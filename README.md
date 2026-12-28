@@ -52,6 +52,7 @@ Thành phố có hai đại lộ cắt bốn con phố, tạo thành ba ngã tư
 - `dist/arcade.js` chứa danh mục dự án, URL, giao diện tiếng Việt và tiếng Anh, hiệu ứng âm thanh và thao tác trên màn hình Arcade.
 - `dist/demos.js` chứa mười bản minh họa độc lập. Câu đố tìm đường lấy cảm hứng từ tên Way to Office. Mục so sánh dùng số liệu minh họa năm 2023 hiển thị trên CiCo.
 - `dist/hankey.js` chuyển đổi Hangul và phím QWERTY theo bố cục hai bộ.
+- `dist/skyline.js` vẽ nền Sài Gòn theo lưới 418 × 235 pixel và phóng to đúng số nguyên lần để luôn nét. Mây, sông, thuyền, máy bay, chim, đèn cửa sổ, cây lá và đuôi mèo đều chuyển động. Bầu trời của Thành phố dùng chung phần này.
 - `dist/streets.js` định nghĩa đại lộ, phố, giao lộ, công viên, vùng va chạm, vị trí cửa và thuật toán tìm đường ngắn nhất giữa các góc phố.
 - `dist/town-art.js` vẽ nền, tòa nhà, cảnh vật, nhân vật và chuyển động theo từng hướng.
 - `dist/city-life.js` quản lý tuyến đi bộ, làn xe, quyền vào giao lộ, phản ứng khi gặp người qua đường và cách vẽ NPC. Kích thước xe nằm trong `sprites`, kích thước NPC là `PERSON`.
@@ -59,7 +60,7 @@ Thành phố có hai đại lộ cắt bốn con phố, tạo thành ba ngã tư
 - `dist/vehicle-art.js` vẽ mặt trước và mặt sau của xe khi chạy dọc đại lộ.
 - `dist/city-light.js` định nghĩa lịch ánh sáng, bảng màu, vùng cửa sổ, đèn và bầu trời.
 - `dist/explore.js` quản lý đồng hồ, điều khiển, bản đồ, camera và chuyển chế độ.
-- `dist/art/` chứa nền Sài Gòn, ba bộ ảnh đồ họa thành phố dạng WebP và các biểu tượng SVG. Lệnh `node draw.mjs` dựng lại các tệp SVG.
+- `dist/art/` chứa nền Sài Gòn tách lớp (`skyline.webp`), bản tĩnh (`saigon.webp`), ba bộ ảnh đồ họa thành phố dạng WebP và các biểu tượng SVG. Lệnh `node draw.mjs` dựng lại các tệp SVG.
 - `dist/fonts/` chứa Nunito và giấy phép SIL Open Font License.
 - `node test.mjs` kiểm tra mười dự án, bộ chuyển đổi, các đường đi, vùng va chạm, lưu lượng xe, thời gian và ánh sáng trong ngày. Dùng Node.js 18 trở lên.
 

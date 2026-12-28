@@ -22,102 +22,17 @@ const cityLight=(()=>{
   function canvas(w,h){
     const c=document.createElement('canvas');c.width=w;c.height=h;return c
   }
-  const skies={};
-  // Day, dusk and night share an identical skyline. Palette passes are cached
-  // and blended on the GPU, so the towers never move as the sun sets.
-  function skyTexture(original,mode){
-    if(skies[mode])return skies[mode];
-    const w=original.width,h=716,s=canvas(w,h),g=s.getContext('2d'),night=mode==='night';
-    g.drawImage(original,0,0);
-    let pixels;
-    try{pixels=g.getImageData(0,0,w,h)}
-    catch{
-      // Some browsers disallow canvas sampling for file:// URLs.
-      g.globalCompositeOperation=night?'multiply':'screen';
-      g.fillStyle=night?'#283784':'#3384af';g.fillRect(0,0,w,h);
-      g.globalCompositeOperation='source-over';
-      return skies[mode]=s
-    }
-    const data=pixels.data;
-    // Follow the roof line per column. In particular, preserve lit windows
-    // below the first silhouette instead of tinting a rectangular sky area.
-    const horizon=new Uint8Array(w);
-    for(let y=0;y<h;y++){
-      const f=y/h;
-      for(let x=0;x<w;x++){
-        const k=(y*w+x)*4,r=data[k],a=data[k+1],b=data[k+2];
-        const onLeft=x<234&&y>400+x*.26;
-        const onRight=x>1608&&y>512-(x-1608)*.27;
-        const tower=(x>312&&x<367&&y>272)||(x>1450&&x<1525&&y>430);
-        if(y>500&&(r<194||b>r*.87)&&!horizon[x]){
-          // Ignore antennas, small cloud shadows and the overhang of Bitexco.
-          let count=0;
-          for(let d=1;d<13&&y+d<h;d++){
-            const j=k+4*w*d;
-            if(data[j]<202||data[j+2]>data[j]*.86)count++
-          }
-          if(count>6)horizon[x]=1
-        }
-        const sky=!horizon[x]&&!onLeft&&!onRight&&r>54&&a>43&&
-          (!tower||r>151&&a<159);
-        let R,G,B;
-        if(sky){
-          const disk=Math.hypot(x-1266,y-430);
-          const cloud=clamp((a-85-f*67)/78,0,1)*(night?smooth(54,87,disk):1);
-          const sun=disk<54&&a>184;
-          if(night){
-            const glow=f**2.6;
-            R=14+61*glow+cloud*36;G=19+41*glow+cloud*16;B=58+109*glow+cloud*43;
-          }else{
-            R=59+127*f+cloud*112;G=157+79*f+cloud*59;B=229+22*f+cloud*16;
-            if(sun){R=255;G=255;B=224}
-          }
-        }else if(night){
-          const lights=clamp((r+a-351)/84,0,1);
-          R=mix(r*.35,r*1.1,lights);G=mix(a*.56,a*1.17,lights);B=mix(b*.73+9,b*1.2,lights);
-        }else{
-          R=r*.61+a*.29+16;G=a*.67+b*.55+15;B=b*.75+a*.32+42
-        }
-        data[k]=R;data[k+1]=G;data[k+2]=B
-      }
-    }
-    g.putImageData(pixels,0,0);return skies[mode]=s
-  }
-  function sky(g,original,x,y,w,h,time,light){
-    g.drawImage(original,0,0,original.width,716,x,y,w,h);
-    g.save();
-    for(const mode of ['day','night']){
-      if(light[mode]<=.001)continue;
-      g.globalAlpha=light[mode];g.drawImage(skyTexture(original,mode),x,y,w,h)
-    }
-    if(light.dawn>.01){
-      g.globalAlpha=light.dawn*.28;
-      const haze=g.createLinearGradient(0,y+h*.37,0,y+h);
-      haze.addColorStop(0,'#7de7fc');haze.addColorStop(1,'#ffecb9');
-      g.fillStyle=haze;g.fillRect(x,y,w,h)
-    }
-    if(light.night>.35){
-      const {rect}=townArt;
-      g.translate(x,y);g.scale(w/original.width,h/716);
-      for(let i=0;i<112;i++){
-        const sx=230+i*877%1225,sy=32+(i*137)%467;
-        if(sx<380&&sy>265)continue;
-        const twinkle=.68+Math.sin(time*1.8+i*.95)*.32;
-        g.globalAlpha=twinkle*light.night;
-        rect(g,sx,sy,i%5?3:5,i%5?3:5,i%3?'#cdecff':'#fff0bf');
-        if(i%11===0){
-          rect(g,sx-5,sy+1,14,2,'#fffdcc');rect(g,sx+1,sy-5,2,14,'#fffdcc')
-        }
-      }
-      g.globalAlpha=smooth(.72,1,light.night);
-      const cx=1266,cy=404;
-      townArt.light(g,cx,cy,125,'#98c4ff70');
-      for(let dy=-36;dy<=36;dy+=3){
-        const edge=Math.round(Math.sqrt(37**2-dy*dy)/3)*3;
-        const cut=24-Math.round(Math.sqrt(Math.max(0,34**2-(dy+13)**2))/3)*3;
-        rect(g,cx-edge,cy+dy,Math.max(0,edge+Math.min(edge,cut)),3.5,'#fff6cf')
-      }
-    }
+  // The skyline is painted small, about 24 times a second, then enlarged by a whole
+  // number of screen pixels so that it stays as crisp as the Arcade backdrop.
+  const SKY=179;
+  let strip,painted;
+  function sky(g,center,ground,width,scale,time,light){
+    strip??=canvas(skyline.W,SKY);
+    const tick=[Math.floor(time*24),light.day,light.night,light.dawn].join();
+    if(tick!==painted){painted=tick;skyline.paint(strip.getContext('2d'),time,light,false)}
+    const size=Math.ceil(width*scale/skyline.W-.02)/scale,w=skyline.W*size,h=SKY*size;
+    g.save();g.imageSmoothingEnabled=false;
+    g.drawImage(strip,Math.round((center-w/2)*scale)/scale,ground-h,w,h);
     g.restore()
   }
   function shade(g,view,light){

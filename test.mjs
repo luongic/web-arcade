@@ -72,7 +72,9 @@ art.buildings.forEach((b,i)=>{
   assert.equal(art.pickBuilding({x:b.x,y:b.y-45}),i);
   assert.equal(streets.entrance({x:b.x,y:b.y+20}),i);
 });
-for(const a of ['saigon','props','shops'])assert.ok(fs.existsSync('dist/art/'+a+'.webp'));
+for(const a of ['saigon','skyline','props','shops'])assert.ok(fs.existsSync('dist/art/'+a+'.webp'));
+const skyline=vm.runInNewContext(read('skyline.js')+'; skyline');
+assert.deepEqual([skyline.W,skyline.H],[418,235]);
 console.log('City passed tests for 90 inter-building routes, 250 ground points, keyboard collisions and ten entrances.');
 
 const light=vm.runInNewContext(read('city-light.js')+'; cityLight',{streets});

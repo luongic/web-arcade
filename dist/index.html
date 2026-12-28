@@ -21,16 +21,18 @@
   <meta property="og:image:alt" content="Web Arcade, bộ sưu tập web của Lê Hiền Lương">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="art/luong.svg">
-  <link rel="preload" href="art/saigon.webp" as="image">
+  <link rel="preload" href="art/skyline.webp" as="image">
   <link rel="preload" href="fonts/700Bold.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="arcade.css">
   <link rel="stylesheet" href="demos.css">
   <link rel="stylesheet" href="explore.css">
+  <noscript><style>.scene{background:url(art/saigon.webp) 60% 100%/cover;image-rendering:pixelated}</style></noscript>
   <script src="arcade.js" defer></script>
   <script src="hankey.js" defer></script>
   <script src="demos.js" defer></script>
   <script src="streets.js" defer></script>
   <script src="solar-shop.js" defer></script>
+  <script src="skyline.js" defer></script>
   <script src="town-art.js" defer></script>
   <script src="city-light.js" defer></script>
   <script src="vehicle-art.js" defer></script>
@@ -50,7 +52,7 @@
     <symbol id="foldmap" viewBox="0 0 20 16"><path fill-rule="evenodd" d="M0 3h2V2h2V1h2V0h2v1h2v1h2v1h2V2h2V1h2V0h2v13h-2v1h-2v1h-2v1h-2v-1h-2v-1H8v-1H6v1H4v1H2v1H0zm6 0v8h2V3zm6 2v8h2V5z"/></symbol>
     <symbol id="towers" viewBox="0 0 18 16"><path fill-rule="evenodd" d="M0 15V6h5V2h2V0h2v2h3v6h6v7zm2-7v2h2V8zm0 4v1h2v-1zm5-8v2h3V4zm0 4v2h3V8zm0 4v2h3v-2zm7-2v2h2v-2z"/></symbol>
   </svg>
-  <div class="scene" aria-hidden="true"><div class="sky"></div><div class="lights"></div><div class="birds"><i></i><i></i><i></i></div></div>
+  <div class="scene" aria-hidden="true"><canvas id="backdrop"></canvas></div>
   <header>
     <a class="brand" href="https://luongic.github.io/mever/" target="_blank" rel="noopener" aria-label="LUONGiC · Lê Hiền Lương"><img src="art/luong.svg" alt="" width="48" height="48"><img src="art/brand.svg" alt="LUONGiC" width="128" height="24"></a>
     <div class="modes" role="group" aria-label="Chế độ">
