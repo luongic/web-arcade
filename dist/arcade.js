@@ -25,6 +25,7 @@ const labels={
   dawn:['Bình minh','Dawn'],day:['Ban ngày','Daytime'],sunset:['Hoàng hôn','Sunset'],night:['Ban đêm','Night'],
   cityMode:['Thành phố','City'], explore:['Khám phá thành phố','Explore the city'],
   map:['Bản đồ','Map'],mapTitle:['Bản đồ thành phố','City map'],mapTip:['Chọn một điểm đến để Lương tự đi tới cửa.','Pick a destination and Lương will walk to the entrance.'],
+  earn:['Nhấn Enter hoặc Mở website ở cửa mỗi tòa nhà để được thêm 1 lượt câu.','Press Enter or Open site at any building to earn 1 more cast.'],
   park:['Công viên','Park'],visited:['Đã ghé','Visited'],move:['Di chuyển','Move'],touchHint:['Chạm vào đường hoặc tòa nhà để đi tới.','Tap the street or a building to walk there.'],
   subtitle:['Bộ sưu tập web của Lê Hiền Lương','A web collection by Lê Hiền Lương'],profile:['Hồ sơ','Profile'],
   open:['Mở website','Open site'],demo:['Thử nhanh','Quick demo'],random:['Ngẫu nhiên','Random pick'],

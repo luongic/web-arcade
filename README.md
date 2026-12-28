@@ -54,7 +54,9 @@ Bờ sông nằm ở cuối thành phố, phía nam con phố dưới cùng. M�
 2. Khi dấu chấm than hiện lên, giật cần trong vòng một giây.
 3. Giữ để nâng ô xanh, thả để hạ. Giữ cá trong ô cho đến khi cột bên phải đầy.
 
-Có mười loài với cách bơi khác nhau. Cá trê và tôm càng xanh chỉ cắn câu ban đêm, cá tai tượng chỉ cắn câu ban ngày; ánh sáng xem thử ở đồng hồ cũng được tính. Không để cá ra khỏi ô lần nào sẽ được thêm một sao. Cứ ba con cá, cần câu lên một cấp và ô xanh dài hơn. Sổ câu cá được lưu trên thiết bị.
+Mỗi người bắt đầu với 5 lượt câu, mỗi lần quăng dùng một lượt. Mỗi lần mở website từ cửa một tòa nhà (Enter, E hoặc **Mở website**) được thêm một lượt. Hết lượt, nút câu mở bản đồ để chọn tòa nhà. Số lượt được lưu trên thiết bị.
+
+Cá thỉnh thoảng lao lên hoặc xuống bất ngờ; chỉnh `DASH` trong `fishing.js` để đổi độ khó. Có mười loài với cách bơi khác nhau. Cá trê và tôm càng xanh chỉ cắn câu ban đêm, cá tai tượng chỉ cắn câu ban ngày; ánh sáng xem thử ở đồng hồ cũng được tính. Không để cá ra khỏi ô lần nào sẽ được thêm một sao. Cứ ba con cá, cần câu lên một cấp và ô xanh dài hơn. Sổ câu cá được lưu trên thiết bị.
 
 ## Nhịp sống thành phố
 

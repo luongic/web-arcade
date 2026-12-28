@@ -1,7 +1,9 @@
 // Fishing at the riverside: hold to cast, strike on the bite, then keep the fish inside
 // the green bar. The rules run in fixed steps of 1/60 s, apart from any drawing.
 const fishing=(()=>{
-  const TRACK=568,FISH=20,LEVELS=10;
+  const TRACK=568,FISH=20,LEVELS=10,BAR=128,TURNS=5;
+  // Sudden dashes up or down: how often per second, how far, and how slowly at most.
+  const DASH={often:.9,far:230,slow:30};
   // level: how hard it fights. swim: its habit. deep: shortest cast that reaches it.
   // when: only bites by day or by night. common: how often it turns up.
   const fish=[
@@ -14,7 +16,7 @@ const fishing=(()=>{
     {id:'snakehead',name:['Cá lóc','Snakehead'],level:58,swim:'mixed',size:[30,85],common:6,deep:.4,shape:'long',tint:['#6f7d4c','#3f4c3c','#dcd9a5','#55663f']},
     {id:'pangasius',name:['Cá tra','Striped catfish'],level:66,swim:'smooth',size:[45,125],common:5,deep:.55,shape:'whisker',tint:['#7fa0b9','#51719a','#f0f3ee','#5a80a5']},
     {id:'redtail',name:['Cá lăng','Red-tailed catfish'],level:74,swim:'dart',size:[40,115],common:4,deep:.65,shape:'whisker',tint:['#7c7182','#554b68','#f3e6d3','#ef4b45']},
-    {id:'barb',name:['Cá hô','Giant barb'],level:90,swim:'mixed',size:[110,260],common:1.6,deep:.85,shape:'round',tint:['#e6bd4d','#a97a35','#fff3b5','#c5533f']}
+    {id:'barb',name:['Cá hô','Giant barb'],level:84,swim:'mixed',size:[110,260],common:1.6,deep:.85,shape:'round',tint:['#e6bd4d','#a97a35','#fff3b5','#c5533f']}
   ];
   const junk=[
     {id:'sandal',junk:true,name:['Dép tổ ong','Honeycomb sandal'],shape:'sandal',tint:['#f0b83f','#b97b32','#ffe89a','#6b4530']},
@@ -32,9 +34,11 @@ const fishing=(()=>{
     }catch{}
     return log
   }
-  function create(saved='',on=()=>{},random=Math.random){
+  // Everyone starts with a few casts; opening a project from its building earns another.
+  const stock=text=>/^\d{1,6}$/.test(text??'')?Number(text):TURNS;
+  function create(saved='',on=()=>{},random=Math.random,turns=TURNS){
     const between=(a,b)=>a+random()*(b-a);
-    const s={phase:'idle',time:0,power:0,hold:false,note:'',result:null,log:restore(saved),night:0,
+    const s={turns,phase:'idle',time:0,power:0,hold:false,note:'',result:null,log:restore(saved),night:0,
       get busy(){return s.phase!=='idle'},
       get total(){return Object.values(s.log).reduce((sum,[n])=>sum+n,0)},
       get species(){return Object.keys(s.log).length},
@@ -44,7 +48,9 @@ const fishing=(()=>{
     let spare=0;
     function to(phase,note=''){s.phase=phase;s.time=0;s.note=note;on(phase,note)}
     function press(){
-      if(s.phase==='idle'){s.hold=true;s.power=0;to('charge')}
+      if(s.phase==='idle'){
+        if(s.turns<1)return;
+        s.hold=true;s.power=0;to('charge')}
       else if(s.phase==='bite'){s.hold=true;strike()}
       else if(s.phase==='wait')to('idle');
       else if(s.phase==='reel')s.hold=true;
@@ -53,7 +59,7 @@ const fishing=(()=>{
     }
     function release(){
       s.hold=false;
-      if(s.phase==='charge')to('cast')
+      if(s.phase==='charge'){s.turns--;to('cast')}
     }
     // Lose the grip without casting, for example when the window loses focus.
     function drop(){s.hold=false;if(s.phase==='charge')to('idle')}
@@ -71,8 +77,8 @@ const fishing=(()=>{
       if(f.junk){s.result={fish:f};to('caught')}else hook(f)
     }
     function hook(f){
-      const bar=128+8*s.level;
-      Object.assign(s,{fish:f,bar,barAt:TRACK-bar,barSpeed:0,at:TRACK-60,speed:0,drift:0,
+      const bar=BAR+8*s.level;
+      Object.assign(s,{fish:f,bar,barAt:TRACK-bar,barSpeed:0,at:TRACK-60,speed:0,drift:0,dash:0,
         goal:(100-f.level)/100*(TRACK-FISH),progress:.3,inside:true,perfect:true});
       to('reel')
     }
@@ -83,9 +89,16 @@ const fishing=(()=>{
         const below=floor-s.at,above=s.at,reach=Math.min(99,level+between(10,45))/100;
         s.goal=clamp(s.at+between(-above,below)*reach,0,floor)
       }
+      // On top of its habit, every fish bolts at random, so its path cannot be learnt.
+      if(random()<DASH.often/60){
+        const far=between(.4,1)*DASH.far;
+        let way=random()<.5?-1:1;
+        if(s.at+way*far<0||s.at+way*far>floor)way=-way;
+        s.goal=clamp(s.at+way*far,0,floor);s.dash=30
+      }else if(s.dash>0)s.dash--;
       if(habit==='float')s.drift=Math.max(s.drift-.01,-1.5);
       if(habit==='sink')s.drift=Math.min(s.drift+.01,1.5);
-      if(s.goal>=0&&Math.abs(s.at-s.goal)>3)s.speed+=((s.goal-s.at)/(between(10,30)+100-level)-s.speed)/5;
+      if(s.goal>=0&&Math.abs(s.at-s.goal)>3)s.speed+=((s.goal-s.at)/(between(10,30)+(s.dash>0?Math.min(DASH.slow,100-level):100-level))-s.speed)/5;
       else if(!smooth&&random()<level/2000)s.goal=s.at+(random()<.5?-between(50,100):between(50,100));
       else s.goal=-1;
       if(habit==='dart'&&random()<level/1000)s.goal=s.at+(random()<.5?-1:1)*between(50,100+level*2);
@@ -295,5 +308,5 @@ obbdbbooooooobbdbbbbo.
     fine(left+23,top+height-1-full,5,full,'hsl('+Math.round(s.progress*115)+' 85% 56%)');
     g.restore()
   }
-  return {TRACK,FISH,fish,junk,shapes,create,show,river,draw}
+  return {TRACK,FISH,TURNS,stock,fish,junk,shapes,create,show,river,draw}
 })();

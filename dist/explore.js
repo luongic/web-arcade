@@ -50,14 +50,17 @@
   const game=fishing.create(storage.read('fish-log')||'',(phase,note)=>{
     const sound={cast:'tap',bite:'bite',reel:'go',caught:'win'}[phase]??(note==='lost'?'miss':phase==='wait'&&!note?'splash':'');
     if(sound)beep(sound);
+    if(phase==='cast')storage.write('fish-turns',game.turns);
     if(phase==='caught'&&!game.result.fish.junk)storage.write('fish-log',JSON.stringify(game.log));
     riverCard()
-  });
+  },Math.random,fishing.stock(storage.read('fish-turns')));
+  const casts=()=>lang?game.turns+(game.turns===1?' cast left':' casts left'):'Còn '+game.turns+' lượt câu';
+  let earned=false,asking=false;
   function riverCard(){
-    const {phase,note,result}=game,level=tr('Cấp ','Level ')+(game.level+1);
+    const {phase,note,result}=game,empty=phase==='idle'&&!game.turns,level=tr('Cấp ','Level ')+(game.level+1);
     river.classList.toggle('alert',phase==='bite');
     town.classList.toggle('playing',game.busy&&phase!=='caught');
-    let type=t('fishing')+' · '+level,title=t('river'),pic=fishing.fish[0];
+    let type=t('fishing')+' · '+level,title=empty?tr('Hết lượt câu','No casts left'):casts(),pic=fishing.fish[0];
     const tips={
       idle:note==='lost'?tr('Cá thoát mất rồi! Giữ nút để quăng lại.','It got away! Hold to cast again.'):tr('Giữ nút hoặc Space, rồi thả để quăng.','Hold the button or Space, then let go to cast.'),
       charge:tr('Thả khi thanh lực gần đầy để câu cá to.','Let go near full power to reach bigger fish.'),
@@ -68,6 +71,8 @@
     };
     const names={idle:tr('Quăng câu','Cast'),charge:tr('Thả ra!','Let go!'),cast:'…',wait:tr('Thu dây','Reel in'),bite:tr('Giật!','Strike!'),reel:tr('Giữ để nâng','Hold to rise'),caught:tr('Câu tiếp','Fish again')};
     let tip=tips[phase];
+    if(empty)tip=(note==='lost'?tr('Cá thoát mất rồi! ','It got away! '):'')+t('earn');
+    else if(phase==='idle'&&game.turns<3)tip+=' '+tr('Mở website ở tòa nhà: +1 lượt.','Open a building’s site: +1 cast.');
     if(phase==='caught'){
       pic=result.fish;title=result.fish.name[lang];
       if(result.fish.junk){type=tr('Không phải cá…','Not a fish…');tip=tr('Cảm ơn bạn đã dọn sạch dòng sông!','Thanks for cleaning up the river!')}
@@ -78,10 +83,26 @@
     }
     fishing.show($('#river-icon'),pic);
     $('#river-type').textContent=type;$('#river-title').textContent=title;$('#river-tip').textContent=tip;
-    castButton.textContent=names[phase];
+    castButton.textContent=empty?tr('Tìm tòa nhà','Find building'):names[phase];
+    document.querySelectorAll('.casts').forEach(b=>b.textContent=casts()+'.');
+    const bonus=$('#door-bonus');bonus.classList.toggle('earned',earned);
+    bonus.textContent=earned?tr('+1 lượt câu! ','+1 cast! ')+casts()+'.':tr('Mở website để được thêm 1 lượt câu cá.','Open the site to earn 1 more fishing cast.');
     $('#fishbook-open').textContent=tr('Sổ cá ','Log ')+game.species+'/'+fishing.fish.length
   }
-  function pull(){keys.clear();touches.clear();focusGame();game.press();resume()}
+  function pull(){
+    keys.clear();touches.clear();focusGame();
+    // Out of casts: show the map only once the key or tap is over, so the same press
+    // cannot also act on the map that appears under it.
+    asking=game.phase==='idle'&&!game.turns;
+    game.press();resume()
+  }
+  function findBuilding(){
+    if(asking){asking=false;if(bank)openMap()}
+  }
+  // Each visit to a project's site from its building is worth one cast.
+  function earn(){
+    game.turns++;earned=true;storage.write('fish-turns',game.turns);riverCard()
+  }
   function openLog(){
     freeze();beep();
     $('#fishbook-count').textContent=game.species+'/'+fishing.fish.length+tr(' loài · đã câu ',' species · caught ')+game.total;
@@ -185,7 +206,7 @@
   }
   function arrive(n,announce){
     if(n===near)return;
-    near=n;
+    near=n;earned=false;
     if(n>=0){
       select(n,false,true);lastProject=n;
       const count=visited.size;
@@ -205,7 +226,7 @@
     game.cancel();path=streets.route(p,dest);
     if(!path.length)return;
     target=i;
-    near=-1;sync();beep('tap')
+    near=-1;earned=false;sync();beep('tap')
   }
   function stopRoute(){
     if(path.length||target>=0){path=[];target=-1;sync()}
@@ -344,7 +365,7 @@
   }
   $('#arcade-mode').onclick=()=>{if(active)changeMode(false);else (tabs[selected]??tabs[0]).focus()};
   $('#city-mode').onclick=()=>{if(!active)changeMode(true);else focusGame()};
-  $('#visit').onclick=()=>{beep('go');focusGame()};
+  $('#visit').onclick=()=>{beep('go');earn();focusGame()};
   $('#play-demo').onclick=()=>useDoor(true);
   $('#lang').addEventListener('click',()=>{sync();if(active)focusGame()});
   $('#audio').addEventListener('click',()=>{if(active)focusGame()});
@@ -360,6 +381,7 @@
     if(e.button||!bank)return;
     e.preventDefault();castButton.setPointerCapture(e.pointerId);pull()
   });
+  castButton.addEventListener('click',findBuilding);
   castButton.addEventListener('contextmenu',e=>e.preventDefault());
   // At the railing, a press on the water casts; once the line is out, any press counts.
   let playing=false;
@@ -376,7 +398,7 @@
     world.style.cursor=i<0?'crosshair':'pointer'
   });
   world.addEventListener('click',e=>{
-    if(playing){playing=false;return}
+    if(playing){playing=false;findBuilding();return}
     if(!active||!loaded)return;
     const bounds=world.getBoundingClientRect();
     const point={x:view.x+(e.clientX-bounds.left)/view.zoom,y:view.y+(e.clientY-bounds.top)/view.zoom};
@@ -414,7 +436,7 @@
   });
   window.addEventListener('keyup',e=>{
     const key=command(e);keys.delete(directions[key]);
-    if(key==='enter'||key==='e'||e.code==='Space')game.release()
+    if(key==='enter'||key==='e'||e.code==='Space'){game.release();findBuilding()}
   });
   document.querySelectorAll('[data-step]').forEach(b=>{
     b.addEventListener('pointerdown',e=>{

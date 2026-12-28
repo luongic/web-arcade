@@ -244,8 +244,12 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
 /* Fishing at the riverside. The card keeps its width, so the button never moves mid-game. */
 #river{width:min(720px,100%)}
 #river-icon{width:60px;height:60px;object-fit:contain;image-rendering:pixelated}
-#river-tip{margin-top:4px;font-size:.9375rem;line-height:1.35;color:#e3dff6}
+:is(#river-tip,#door-bonus){margin-top:4px;font-size:.9375rem;line-height:1.35;color:#e3dff6}
 #cast{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#door-bonus.earned{color:#90ffcf}
+#directory .earn,#fishbook .earn{font-size:.9375rem;margin:0 0 14px;padding:9px 12px;background:#2d5c86;color:#eef8ff}
+#fishbook .earn{margin:14px 0 0}
+.earn b{color:var(--gold)}
 #river.alert #cast{animation:strike .16s steps(2) infinite}
 @keyframes strike{50%{filter:brightness(1.25);transform:translateY(-3px)}}
 #town.at-river #how-to-walk,#town.playing #pad{display:none}
@@ -260,10 +264,11 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
 #catches .unknown canvas{filter:brightness(0) opacity(.5)}
 @media(max-width:720px){
  #river-icon{width:43px;height:43px}
- #river-tip{font-size:.875rem}
+ :is(#river-tip,#door-bonus){font-size:.875rem}
  #go-fishing{min-height:50px}
  #catches{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-height:730px) and (max-width:720px){#town.at-river #pad{bottom:176px}}
-@media(max-height:530px) and (orientation:landscape){#river-tip{display:none}#river{width:330px;justify-content:center}#town.at-river #pad{bottom:16px}}
+@media(max-height:730px) and (max-width:720px){#pad{bottom:176px}}
+@media(max-height:530px) and (orientation:landscape){:is(#river-tip,#door-bonus){display:none}#river{width:390px;justify-content:center}#town.at-river #pad{bottom:16px}}
 @media(prefers-reduced-motion:reduce){#river.alert #cast{animation:none}}
+@media(max-width:720px) and (min-height:731px){#pad{bottom:calc(207px + env(safe-area-inset-bottom))}}

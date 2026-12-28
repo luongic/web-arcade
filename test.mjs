@@ -181,6 +181,11 @@ const run=(g,seconds,until=()=>false)=>{for(let i=0;i<seconds*60&&!until();i++)g
   run(g,1.1);assert.equal(g.phase,'wait');g.press();assert.equal(g.phase,'idle');
   assert.deepEqual(phases,['charge','cast','wait','bite','missed','idle']);
   g.press();g.drop();assert.equal(g.phase,'idle');
+  // Only a finished cast costs a turn, and without turns nothing is cast.
+  assert.equal(g.turns,4);
+  while(g.turns){g.press();g.release();g.cancel()}
+  g.press();assert.equal(g.phase,'idle');g.turns++;g.press();assert.equal(g.phase,'charge');g.drop();
+  assert.deepEqual([null,'','x','-2','0','7'].map(fishing.stock),[5,5,5,5,0,7]);
   // Doing nothing loses the fish.
   g.hook(fishing.fish[6]);run(g,40,()=>g.phase!=='reel');assert.equal(g.note,'lost');assert.equal(g.total,0);
 }
@@ -196,7 +201,7 @@ const rate=fishing.fish.map(f=>{
     }
     assert.notEqual(g.phase,'reel','Every fight ends');
     if(g.phase==='caught'){
-      won++;assert.equal(g.total,1);assert.ok(g.result.cm>=f.size[0]&&g.result.cm<=f.size[1]);
+      won++;assert.equal(g.total,1);assert.equal(g.turns,fishing.TURNS);assert.ok(g.result.cm>=f.size[0]&&g.result.cm<=f.size[1]);
       assert.deepEqual({...fishing.create(JSON.stringify(g.log)).log},{...g.log})
     }
   }
