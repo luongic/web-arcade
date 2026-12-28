@@ -29,6 +29,7 @@ const labels={
   subtitle:['Bộ sưu tập web của Lê Hiền Lương','A web collection by Lê Hiền Lương'],profile:['Hồ sơ','Profile'],
   open:['Mở website','Open site'],demo:['Thử nhanh','Quick demo'],random:['Ngẫu nhiên','Random pick'],
   clear:['Bỏ chọn','Clear'],choose:['Chọn dự án','Select project'],on:['Bật nhạc và âm thanh','Turn on music and sounds'],off:['Tắt nhạc và âm thanh','Turn off music and sounds'],
+  fishing:['Câu cá','Fishing'],river:['Bờ sông','Riverside'],fishbook:['Sổ câu cá','Fishing log'],
   close:['Đóng','Close'],note:['Bản minh họa riêng cho Web Arcade.','A mini demo created for Web Arcade.']
 };
 const $=s=>document.querySelector(s);
@@ -52,7 +53,7 @@ function beep(kind='tap'){
   try{
     context??=new AudioContext();if(context.state==='suspended')context.resume();
     const v=context.createOscillator(),amp=context.createGain(),now=context.currentTime;
-    const [start,end,duration]={tap:[520,770,.063],go:[400,1150,.14],back:[440,215,.105],miss:[235,110,.13],win:[740,1500,.22]}[kind];
+    const [start,end,duration]={tap:[520,770,.063],go:[400,1150,.14],back:[440,215,.105],miss:[235,110,.13],win:[740,1500,.22],bite:[1250,1900,.16],splash:[620,150,.18]}[kind];
     v.type='square';v.frequency.setValueAtTime(start,now);v.frequency.exponentialRampToValueAtTime(end,now+duration);
     amp.gain.setValueAtTime(.023,now);amp.gain.exponentialRampToValueAtTime(.0001,now+duration);
     v.connect(amp).connect(context.destination);v.start(now);v.stop(now+duration);

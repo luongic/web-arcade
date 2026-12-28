@@ -75,6 +75,7 @@ art.buildings.forEach((b,i)=>{
 for(const a of ['saigon','skyline','props','shops'])assert.ok(fs.existsSync('dist/art/'+a+'.webp'));
 const skyline=vm.runInNewContext(read('skyline.js')+'; skyline');
 assert.deepEqual([skyline.W,skyline.H],[418,235]);
+assert.ok(streets.riverside(streets.ground({x:542,y:1700}))&&!doors.some(streets.riverside));
 console.log('City passed tests for 90 inter-building routes, 250 ground points, keyboard collisions and ten entrances.');
 
 const light=vm.runInNewContext(read('city-light.js')+'; cityLight',{streets});
@@ -165,3 +166,48 @@ for(let bar=0;bar<music.SONG*3;bar++){
 }
 assert.equal(heard.size,6);
 console.log('Music: 96 bars in key, with keys, bass, lead and drums passed.');
+
+const fishing=vm.runInNewContext(read('fishing.js')+'; fishing');
+assert.equal(new Set(fishing.fish.map(f=>f.id)).size,10);
+for(const f of [...fishing.fish,...fishing.junk])assert.match(fishing.shapes[f.shape],/^[.obdlfwek\n]+$/);
+let dice=99;
+const roll=()=>((dice=Math.imul(dice,1664525)+1013904223>>>0)/4294967296);
+const run=(g,seconds,until=()=>false)=>{for(let i=0;i<seconds*60&&!until();i++)g.advance(1/60)};
+{
+  // Casting, a missed bite, reeling in, and letting go without casting.
+  const phases=[],g=fishing.create('',(phase,note)=>phases.push(note||phase),roll);
+  g.press();run(g,.9);assert.ok(g.power>.85);g.release();
+  run(g,20,()=>g.phase==='bite');assert.equal(g.phase,'bite');
+  run(g,1.1);assert.equal(g.phase,'wait');g.press();assert.equal(g.phase,'idle');
+  assert.deepEqual(phases,['charge','cast','wait','bite','missed','idle']);
+  g.press();g.drop();assert.equal(g.phase,'idle');
+  // Doing nothing loses the fish.
+  g.hook(fishing.fish[6]);run(g,40,()=>g.phase!=='reel');assert.equal(g.note,'lost');assert.equal(g.total,0);
+}
+// A simple player who follows the fish lands easy ones nearly always and hard ones less often.
+const rate=fishing.fish.map(f=>{
+  let won=0;
+  for(let i=0;i<60;i++){
+    const g=fishing.create('',()=>{},roll);g.power=.8;g.hook(f);
+    for(let n=0;n<60*90&&g.phase==='reel';n++){
+      if(n%6===0){const off=g.at+10-(g.barAt+g.bar/2)-g.barSpeed*14;if(off<0)g.press();else g.release()}
+      g.advance(1/60);
+      assert.ok(g.phase!=='reel'||g.barAt>=0&&g.barAt+g.bar<=fishing.TRACK+.01&&g.at>=0&&g.at<=fishing.TRACK)
+    }
+    assert.notEqual(g.phase,'reel','Every fight ends');
+    if(g.phase==='caught'){
+      won++;assert.equal(g.total,1);assert.ok(g.result.cm>=f.size[0]&&g.result.cm<=f.size[1]);
+      assert.deepEqual({...fishing.create(JSON.stringify(g.log)).log},{...g.log})
+    }
+  }
+  return won/60
+});
+assert.ok(rate[0]>.9&&rate.every(r=>r>.1),'Every fish can be caught: '+rate);
+// Day, night and distance decide what bites; damaged saves are ignored.
+for(const night of [0,1])for(const power of [0,1]){
+  const g=fishing.create('',()=>{},roll);g.night=night;g.power=power;
+  const seen=new Set(Array.from({length:3000},()=>g.choose()));
+  assert.equal(seen.size-2,fishing.fish.filter(f=>f.deep<=power&&(!f.when||f.when===(night?'night':'day'))).length)
+}
+for(const bad of ['','{','null','[]','{"carp":3}','{"carp":[-1,2,3],"eel":[1,2,3]}'])assert.equal(fishing.create(bad).total,0);
+console.log('Fishing: casting, bites, 600 fights, day and night fish and saved log passed. Catch rates '+rate.map(r=>Math.round(r*100)).join(' ')+'%.');

@@ -44,6 +44,62 @@
   };
   document.addEventListener('pointerdown',e=>{if(!choices.hidden&&!clockWidget.contains(e.target))setChoices(false)});
   document.addEventListener('focusin',e=>{if(!choices.hidden&&!clockWidget.contains(e.target))setChoices(false)});
+  const river=$('#river'),castButton=$('#cast'),fishbook=$('#fishbook');
+  const covered=()=>modal.open||directory.open||fishbook.open;
+  let bank=false;
+  const game=fishing.create(storage.read('fish-log')||'',(phase,note)=>{
+    const sound={cast:'tap',bite:'bite',reel:'go',caught:'win'}[phase]??(note==='lost'?'miss':phase==='wait'&&!note?'splash':'');
+    if(sound)beep(sound);
+    if(phase==='caught'&&!game.result.fish.junk)storage.write('fish-log',JSON.stringify(game.log));
+    riverCard()
+  });
+  function riverCard(){
+    const {phase,note,result}=game,level=tr('Cấp ','Level ')+(game.level+1);
+    river.classList.toggle('alert',phase==='bite');
+    town.classList.toggle('playing',game.busy&&phase!=='caught');
+    let type=t('fishing')+' · '+level,title=t('river'),pic=fishing.fish[0];
+    const tips={
+      idle:note==='lost'?tr('Cá thoát mất rồi! Giữ nút để quăng lại.','It got away! Hold to cast again.'):tr('Giữ nút hoặc Space, rồi thả để quăng.','Hold the button or Space, then let go to cast.'),
+      charge:tr('Thả khi thanh lực gần đầy để câu cá to.','Let go near full power to reach bigger fish.'),
+      cast:tr('Vút…','Whoosh…'),
+      wait:note==='missed'?tr('Hụt mất! Chờ con khác…','Too slow! Wait for another…'):tr('Chờ dấu chấm than rồi giật cần.','Wait for the exclamation mark, then strike.'),
+      bite:tr('Cá cắn câu, giật ngay!','A bite! Strike now!'),
+      reel:tr('Giữ để nâng, thả để hạ. Giữ cá trong ô xanh.','Hold to rise, let go to sink. Keep the fish in the green bar.')
+    };
+    const names={idle:tr('Quăng câu','Cast'),charge:tr('Thả ra!','Let go!'),cast:'…',wait:tr('Thu dây','Reel in'),bite:tr('Giật!','Strike!'),reel:tr('Giữ để nâng','Hold to rise'),caught:tr('Câu tiếp','Fish again')};
+    let tip=tips[phase];
+    if(phase==='caught'){
+      pic=result.fish;title=result.fish.name[lang];
+      if(result.fish.junk){type=tr('Không phải cá…','Not a fish…');tip=tr('Cảm ơn bạn đã dọn sạch dòng sông!','Thanks for cleaning up the river!')}
+      else{
+        type=result.first?tr('Loài mới!','New species!'):result.record?tr('Kỷ lục mới!','New record!'):t('fishing')+' · '+level;
+        tip=result.cm+' cm'+(result.star?' · '+'★'.repeat(result.star):'')+(result.perfect?tr(' · Hoàn hảo!',' · Perfect!'):'')
+      }
+    }
+    fishing.show($('#river-icon'),pic);
+    $('#river-type').textContent=type;$('#river-title').textContent=title;$('#river-tip').textContent=tip;
+    castButton.textContent=names[phase];
+    $('#fishbook-open').textContent=tr('Sổ cá ','Log ')+game.species+'/'+fishing.fish.length
+  }
+  function pull(){keys.clear();touches.clear();focusGame();game.press();resume()}
+  function openLog(){
+    freeze();beep();
+    $('#fishbook-count').textContent=game.species+'/'+fishing.fish.length+tr(' loài · đã câu ',' species · caught ')+game.total;
+    $('#catches').replaceChildren(...fishing.fish.map(f=>{
+      const seen=game.log[f.id],item=el('li',seen?'':'unknown'),icon=el('canvas');fishing.show(icon,f);
+      item.append(icon,el('span','',seen?f.name[lang]:'???'));
+      if(seen){
+        item.append(el('small','',tr('Lớn nhất ','Best ')+seen[1]+' cm · ×'+seen[0]));
+        if(seen[2]){const stars=el('small','stars','★'.repeat(seen[2]));stars.setAttribute('role','img');stars.setAttribute('aria-label',seen[2]+tr(' sao',' stars'));item.append(stars)}
+      }else item.append(el('small','',f.when==='night'?tr('Chỉ ban đêm','Night only'):f.when==='day'?tr('Chỉ ban ngày','Day only'):f.deep>=.5?tr('Quăng thật xa','Cast far'):tr('Chưa câu được','Not caught yet')));
+      return item
+    }));
+    fishbook.showModal()
+  }
+  function shore(){
+    const at=loaded&&!path.length&&streets.riverside(p);
+    if(at!==bank){bank=at;if(!at)game.cancel();sync()}
+  }
   const keys=new Set(),touches=new Map();
   const vectors={up:[0,-1],left:[-1,0],right:[1,0],down:[0,1]};
   const directions={arrowup:'up',arrowleft:'left',arrowright:'right',arrowdown:'down',a:'left',w:'up',d:'right',s:'down'};
@@ -52,7 +108,7 @@
   let active=false,loaded=false,error=false,frame=0,stamp=0;
   let p=null,near=-1,target=-1,path=[],lastProject=-1,view,age=1,step=0,dir='down',moving=false;
   const visited=new Set((storage.read('city-visits')||'').split(',').filter(id=>projects.some(q=>q.id===id)));
-  function resetInput(){keys.clear();touches.clear();document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
+  function resetInput(){game.drop();keys.clear();touches.clear();document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
   // Even a key tap shorter than one animation frame should take one small step.
   function firstStep(direction){
     const [x,y]=vectors[direction];stopRoute();
@@ -61,8 +117,8 @@
     arrive(streets.entrance(p),true)
   }
   function freeze(){resetInput();cancelAnimationFrame(frame);frame=0;stamp=0}
-  function resume(){if(active&&loaded&&!frame&&!document.hidden&&!modal.open&&!directory.open)frame=requestAnimationFrame(render)}
-  function focusGame(){if(active&&!modal.open&&!directory.open)world.focus({preventScroll:true})}
+  function resume(){if(active&&loaded&&!frame&&!document.hidden&&!covered())frame=requestAnimationFrame(render)}
+  function focusGame(){if(active&&!covered())world.focus({preventScroll:true})}
   const signs=[],places=[];
   projects.forEach((project,i)=>{
     const sign=el('button','building-name',project.title);
@@ -116,11 +172,13 @@
       const gh=$('#door-repo');gh.hidden=!project.repo;
       if(project.repo)gh.href=project.repo;else gh.removeAttribute('href')
     }
+    river.hidden=!(active&&loaded&&bank);town.classList.toggle('at-river',!river.hidden);
+    $('#fishbook-close').setAttribute('aria-label',t('close'));riverCard();
     let message='';
     if(error)message=tr('Không tải được tranh. Bấm để thử lại.','Artwork unavailable. Tap to retry.');
     else if(!loaded)message=tr('Đang mở thành phố…','Opening the city…');
     else if(target>=0)message=tr('Đang tới ','Walking to ')+projects[target].title;
-    else if(!show&&!path.length)message=tr('Chọn tòa nhà hoặc đi đến cửa để mở dự án.','Pick a building or walk to its door to open a project.');
+    else if(!show&&!bank&&!path.length)message=tr('Chọn tòa nhà hoặc đi đến cửa để mở dự án.','Pick a building or walk to its door to open a project.');
     status.textContent=message;status.hidden=!message;
     status.classList.toggle('error',error);
     status.onclick=error?openArt:null
@@ -144,7 +202,7 @@
     routeTo(doors[i],i)
   }
   function routeTo(dest,i=-1){
-    path=streets.route(p,dest);
+    game.cancel();path=streets.route(p,dest);
     if(!path.length)return;
     target=i;
     near=-1;sync();beep('tap')
@@ -177,6 +235,7 @@
       const x=p.x-prev.x,y=p.y-prev.y;
       dir=Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down')
     }
+    if(game.busy)dir='down';
     if(!path.length){
       const i=streets.entrance(p);
       if(i!==near)arrive(i,true);
@@ -188,7 +247,7 @@
     // Keep the hero above the controls, the roofline below the top bar, and
     // the camera still when all three storefronts fit on the same screen.
     const minX=Math.min(0,(streets.width-w)/2),maxX=Math.max(streets.width-w,minX);
-    return {x:clamp(p.x-w/2,minX,maxX),y:p.y-h*view.anchor}
+    return {x:clamp(p.x-w/2,minX,maxX),y:p.y-h*view.anchor+(game.busy?70:0)}
   }
   function resize(){
     if(!active)return;
@@ -205,19 +264,20 @@
   function render(now){
     frame=0;
     const elapsed=stamp?(now-stamp)/1000:0;
-    if(stamp&&!path.length&&!keys.size&&!touches.size&&!moving&&elapsed<1/30&&Math.abs(view.x-position().x)+Math.abs(view.y-position().y)<.3){resume();return}
+    if(stamp&&!path.length&&!keys.size&&!touches.size&&!moving&&!game.busy&&elapsed<1/30&&Math.abs(view.x-position().x)+Math.abs(view.y-position().y)<.3){resume();return}
     const dt=Math.min(path.length ? .35 : .095,elapsed);stamp=now;
-    age+=dt;move(dt);
+    age+=dt;move(dt);shore();
     const to=position(),factor=reduced.matches?1:1-Math.exp(-13*dt);
     view.x+=(to.x-view.x)*factor;view.y+=(to.y-view.y)*factor;
     const xView=round(view.x*view.sx),yView=round(view.y*view.sy);
     ctx.setTransform(view.sx,0,0,view.sy,-xView,-yView);
     const clock=reduced.matches?1:age;
-    updateClock(dt);
+    updateClock(dt);game.advance(dt,currentLight.night);
     if(!reduced.matches)crowd.advance(dt,p);
     townArt.backdrop(ctx,view,clock,currentLight);
     townArt.buildingsAndProps(ctx,view,clock,near,p,currentLight);
     townArt.foliage(ctx,view,currentLight);
+    fishing.river(ctx,view,clock);
     if(path.length){
       let last=p,skip=6-((age*22)%6);
       for(const point of path){
@@ -234,7 +294,8 @@
     townArt.motes(ctx,view,clock);
     cityLife.draw(ctx,view,crowd,clock,currentLight.lit,townArt.traffic,p,()=>townArt.character(ctx,p,clock,dir,moving,step));
     const marker=round(p.y)-48+round(Math.sin(clock*4)*1.7);
-    for(let i=0;i<7;i++){
+    fishing.draw(ctx,view,game,p,age);
+    if(!game.busy)for(let i=0;i<7;i++){
       rect(ctx,p.x-7+i,marker+i,15-2*i,2,'#2a153b');
       if(i>0&&i<6)rect(ctx,p.x-5+i,marker+i,11-2*i,1,i===1?'#fff8bb':'#ffda36')
     }
@@ -249,17 +310,17 @@
       }
     }
     if(!world.classList.contains("drawn"))world.classList.add("drawn");
-    if(active&&!modal.open&&!directory.open&&!document.hidden)resume()
+    if(active&&!covered()&&!document.hidden)resume()
   }
   async function openArt(){
     error=false;sync();
     try{await townArt.load();loaded=true}
     catch{error=true;sync();return}
     if(!active)return;
-    resize();arrive(streets.entrance(p),false);sync();resume()
+    resize();arrive(streets.entrance(p),false);shore();sync();resume()
   }
   function changeMode(value,save=true,reset=false){
-    freeze();setChoices(false);active=value;stopRoute();if(!value)override=null;else updateClock();
+    freeze();game.cancel();setChoices(false);active=value;stopRoute();if(!value)override=null;else updateClock();
     document.body.classList.toggle('exploring',active);
     $('#arcade-mode').setAttribute('aria-pressed',String(!active));
     $('#city-mode').setAttribute('aria-pressed',String(active));
@@ -274,7 +335,7 @@
     }else if(save)(tabs[selected]??tabs[0]).focus({preventScroll:true})
   }
   function openMap(){
-    if(!active||modal.open||directory.open)return;
+    if(!active||covered())return;
     freeze();counters();beep();directory.showModal()
   }
   function useDoor(openDemo){
@@ -289,8 +350,25 @@
   $('#audio').addEventListener('click',()=>{if(active)focusGame()});
   mapButton.onclick=openMap;
   $('#map-close').onclick=()=>directory.close();
-  closeOutside(directory);
-  for(const box of [modal,directory])box.addEventListener('close',()=>{if(active){focusGame();resume()}});
+  closeOutside(directory);closeOutside(fishbook);
+  fishing.show($('#go-fishing canvas'),fishing.fish[2]);
+  $('#go-fishing').onclick=()=>{directory.close();if(loaded){resetInput();routeTo({x:500,y:streets.bounds.b-6})}};
+  $('#fishbook-open').onclick=openLog;
+  $('#fishbook-close').onclick=()=>fishbook.close();
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])castButton.addEventListener(type,()=>game.release());
+  castButton.addEventListener('pointerdown',e=>{
+    if(e.button||!bank)return;
+    e.preventDefault();castButton.setPointerCapture(e.pointerId);pull()
+  });
+  castButton.addEventListener('contextmenu',e=>e.preventDefault());
+  // At the railing, a press on the water casts; once the line is out, any press counts.
+  let playing=false;
+  world.addEventListener('pointerdown',e=>{
+    playing=active&&loaded&&bank&&!e.button&&(game.busy||view.y+e.offsetY/view.zoom>streets.bounds.b+8);
+    if(playing){world.setPointerCapture(e.pointerId);pull()}
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(type,()=>{if(playing)game.release()});
+  for(const box of [modal,directory,fishbook])box.addEventListener('close',()=>{if(active){focusGame();resume()}});
   new MutationObserver(()=>{if(modal.open&&active)freeze()}).observe(modal,{attributes:true,attributeFilter:['open']});
   world.addEventListener('pointermove',e=>{
     if(!active||!loaded||e.pointerType!=='mouse')return;
@@ -298,6 +376,7 @@
     world.style.cursor=i<0?'crosshair':'pointer'
   });
   world.addEventListener('click',e=>{
+    if(playing){playing=false;return}
     if(!active||!loaded)return;
     const bounds=world.getBoundingClientRect();
     const point={x:view.x+(e.clientX-bounds.left)/view.zoom,y:view.y+(e.clientY-bounds.top)/view.zoom};
@@ -305,7 +384,7 @@
     if(i>=0)go(i);else routeTo(point)
   });
   document.addEventListener('keydown',e=>{
-    if(!active||modal.open||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+    if(!active||modal.open||fishbook.open||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
     const key=command(e);
     // Holding Escape should not also leave the city once a walk or dialog has ended.
     if(key==='escape'&&e.repeat)return;
@@ -320,18 +399,23 @@
     }
     if(key==='m'&&!e.repeat){e.preventDefault();if(directory.open)directory.close();else openMap();return}
     if(directory.open)return;
+    const action=key==='enter'||key==='e'||e.code==='Space';
+    if(bank&&action&&[world,document.body,castButton].includes(e.target)){e.preventDefault();if(!e.repeat)pull();return}
     if(key==='escape'){
-      if(path.length)stopRoute();else changeMode(false);return
+      if(game.busy)game.cancel();else if(path.length)stopRoute();else changeMode(false);return
     }
     if(Object.hasOwn(directions,key)){
-      e.preventDefault();if(!loaded)return;focusGame();if(!e.repeat&&!keys.has(directions[key]))firstStep(directions[key]);keys.add(directions[key]);return
+      e.preventDefault();if(!loaded||game.phase==='reel')return;game.cancel();focusGame();if(!e.repeat&&!keys.has(directions[key]))firstStep(directions[key]);keys.add(directions[key]);return
     }
     if(e.repeat||![world,document.body].includes(e.target))return;
-    if(key==='enter'||e.code==='Space'||key==='e'){
+    if(action){
       e.preventDefault();useDoor(e.code==='Space')
     }
   });
-  window.addEventListener('keyup',e=>keys.delete(directions[command(e)]));
+  window.addEventListener('keyup',e=>{
+    const key=command(e);keys.delete(directions[key]);
+    if(key==='enter'||key==='e'||e.code==='Space')game.release()
+  });
   document.querySelectorAll('[data-step]').forEach(b=>{
     b.addEventListener('pointerdown',e=>{
       if(!active||!loaded)return;e.preventDefault();focusGame();
@@ -348,7 +432,7 @@
   window.addEventListener('resize',resize);
   window.addEventListener('blur',resetInput);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)freeze();else resume()});
-  function readMode(){if(modal.open)modal.close();if(directory.open)directory.close();changeMode(/^#explore(?:\/|$)/.test(location.hash),false,true)}
+  function readMode(){if(modal.open)modal.close();if(directory.open)directory.close();if(fishbook.open)fishbook.close();changeMode(/^#explore(?:\/|$)/.test(location.hash),false,true)}
   window.addEventListener('hashchange',readMode);
   sync();readMode()
 })();

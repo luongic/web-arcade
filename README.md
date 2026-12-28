@@ -39,11 +39,22 @@ Chọn Thành phố ở đầu trang. Lương xuất hiện ở cửa dự án �
 | Bản đồ và danh sách nơi đã ghé | M hoặc nút bản đồ |
 | Mở website khi tới cửa | Enter, E hoặc Mở website |
 | Trải nghiệm bản minh họa | Space hoặc Thử nhanh |
+| Câu cá ở bờ sông | Giữ rồi thả Space, Enter, E, nút Quăng câu hoặc mặt nước |
 | Trở lại màn hình chọn dự án | Arcade hoặc Esc khi đang đứng yên |
 
 Chuyển sang Arcade để xem mô tả dự án ở cửa vừa ghé. Nếu quay lại Thành phố mà chưa đổi dự án, nhân vật trở lại vị trí trước đó. Chọn dự án khác trong Arcade rồi vào Thành phố để bắt đầu ngay trước cửa tương ứng.
 
 Liên kết có thể trỏ tới một dự án cụ thể, chẳng hạn `#hankey` trong Arcade và `#explore/hankey` trong Thành phố. Liên kết `#explore` đưa khách đến dãy phố đầu tiên.
+
+## Câu cá
+
+Bờ sông nằm ở cuối thành phố, phía nam con phố dưới cùng. Mở bản đồ và chọn **Bờ sông · Câu cá** để tự đi tới.
+
+1. Giữ để nạp lực, thả ra để quăng. Quăng càng xa càng dễ gặp cá to và cá hiếm.
+2. Khi dấu chấm than hiện lên, giật cần trong vòng một giây.
+3. Giữ để nâng ô xanh, thả để hạ. Giữ cá trong ô cho đến khi cột bên phải đầy.
+
+Có mười loài với cách bơi khác nhau. Cá trê và tôm càng xanh chỉ cắn câu ban đêm, cá tai tượng chỉ cắn câu ban ngày; ánh sáng xem thử ở đồng hồ cũng được tính. Không để cá ra khỏi ô lần nào sẽ được thêm một sao. Cứ ba con cá, cần câu lên một cấp và ô xanh dài hơn. Sổ câu cá được lưu trên thiết bị.
 
 ## Nhịp sống thành phố
 
@@ -66,11 +77,12 @@ Thành phố có hai đại lộ cắt bốn con phố, tạo thành ba ngã tư
 - `dist/solar-shop.js` vẽ tòa nhà Solar System, vì bộ ảnh cửa hàng chỉ có chín tòa.
 - `dist/vehicle-art.js` vẽ mặt trước và mặt sau của xe khi chạy dọc đại lộ.
 - `dist/city-light.js` định nghĩa lịch ánh sáng, bảng màu, vùng cửa sổ, đèn và bầu trời.
+- `dist/fishing.js` chứa luật câu cá, danh sách cá (`fish`), hình pixel và cách vẽ cần câu.
 - `dist/explore.js` quản lý đồng hồ, điều khiển, bản đồ, camera và chuyển chế độ.
 - `dist/art/` chứa nền Sài Gòn tách lớp (`skyline.webp`), bản tĩnh (`saigon.webp`), ba bộ ảnh đồ họa thành phố dạng WebP và các biểu tượng SVG. Lệnh `node draw.mjs` dựng lại các tệp SVG.
 - `dist/fonts/` chứa Nunito và giấy phép SIL Open Font License.
-- `node test.mjs` kiểm tra mười dự án, bộ chuyển đổi, các đường đi, vùng va chạm, lưu lượng xe, thời gian và ánh sáng trong ngày. Dùng Node.js 18 trở lên.
+- `node test.mjs` kiểm tra mười dự án, bộ chuyển đổi, các đường đi, vùng va chạm, lưu lượng xe, câu cá, thời gian và ánh sáng trong ngày. Dùng Node.js 18 trở lên.
 
 Nếu thay số lượng hoặc thứ tự dự án, hãy cập nhật đồng bộ lưới Arcade, thứ tự hình trong bộ ảnh cửa hàng, danh sách ô `cells` trong `streets.js` (bản đồ tự xếp theo danh sách này) và bài kiểm tra.
 
-Ảnh thành phố được tải khi mở chế độ này. Trình duyệt lưu ngôn ngữ, tùy chọn âm thanh và danh sách địa điểm đã ghé trên thiết bị. Chế độ khám phá không dùng dữ liệu vị trí địa lý.
+Ảnh thành phố được tải khi mở chế độ này. Trình duyệt lưu ngôn ngữ, tùy chọn âm thanh danh sách địa điểm đã ghé và sổ câu cá trên thiết bị. Chế độ khám phá không dùng dữ liệu vị trí địa lý.

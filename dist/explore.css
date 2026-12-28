@@ -43,7 +43,7 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
 #city-shade{background:linear-gradient(#17102d99,transparent 19%,transparent 69%,#1a0c2d29 78%,#160b29bb 100%);pointer-events:none;z-index:1}
 #signs{pointer-events:none;z-index:2}
 .building-name{position:absolute;top:0;left:0;width:max-content;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:6px 13px;isolation:isolate;color:#fff7db;font-size:clamp(.94rem,1.2vw,1.28rem);line-height:1.4;filter:drop-shadow(0 3px #34144788)}
-.building-name:before,.building-name:after,#map-open:before,#door:before,#door:after,#route-status:before{position:absolute;content:'';z-index:-1;background:#201337;inset:0;clip-path:var(--notch)}
+.building-name:before,.building-name:after,#map-open:before,:is(#door,#river):before,:is(#door,#river):after,#route-status:before{position:absolute;content:'';z-index:-1;background:#201337;inset:0;clip-path:var(--notch)}
 .building-name:after{inset:3px;background:#342454;box-shadow:inset 0 2px #79619b}
 .building-name:hover:after{background:#59417e}
 .building-name.here,.building-name.destination-active{color:var(--ink)}
@@ -54,12 +54,12 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
 #map-open .icon{color:#9eefe6;width:20px}
 .count{font:700 .9375rem monospace;color:var(--gold)}
 #town-bottom{position:absolute;z-index:3;bottom:clamp(17px,3.4vh,45px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:clamp(12px,2vh,24px);align-items:center;width:min(92vw,800px);pointer-events:none}
-#door{display:flex;align-items:center;position:relative;isolation:isolate;gap:15px;background:#1b1031;padding:18px 23px;clip-path:var(--cut);width:max-content;min-width:min(672px,92vw);max-width:100%;pointer-events:auto;animation:reveal .18s ease-out}
-#door:before{inset:4px;background:#a899d9;box-shadow:inset 0 3px #d3c7ff,inset 0 -4px #594789}
-#door:after{inset:8px 8px 10px;background:linear-gradient(110deg,#322350,#20183e);border:3px solid #1d133a}
-#shop-title{font-size:clamp(1.2rem,1.85vw,1.7rem);letter-spacing:-.025em;margin-top:5px}
+:is(#door,#river){display:flex;align-items:center;position:relative;isolation:isolate;gap:15px;background:#1b1031;padding:18px 23px;clip-path:var(--cut);width:max-content;min-width:min(672px,92vw);max-width:100%;pointer-events:auto;animation:reveal .18s ease-out}
+:is(#door,#river):before{inset:4px;background:#a899d9;box-shadow:inset 0 3px #d3c7ff,inset 0 -4px #594789}
+:is(#door,#river):after{inset:8px 8px 10px;background:linear-gradient(110deg,#322350,#20183e);border:3px solid #1d133a}
+:is(#shop-title,#river-title){font-size:clamp(1.2rem,1.85vw,1.7rem);letter-spacing:-.025em;margin-top:5px}
 .door-title{flex:1;min-width:0}
-#door-type{font-size:.76rem;text-transform:uppercase;letter-spacing:.085em;color:var(--gold)}
+:is(#door-type,#river-type){font-size:.76rem;text-transform:uppercase;letter-spacing:.085em;color:var(--gold)}
 #door-repo{margin-left:7px;text-decoration:underline;text-underline-offset:3px}
 .door-actions{display:flex;gap:10px}
 .door-actions .action{width:145px;font-size:1rem;gap:8px}
@@ -70,11 +70,11 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
 #route-status:before{background:#251744f5}
 #route-status.error{cursor:pointer;pointer-events:auto}
 #pad{display:none}
-#directory{max-width:570px}
-#directory .eyebrow{display:flex;align-items:center;gap:10px}
+:is(#directory,#fishbook){max-width:570px}
+:is(#directory,#fishbook) .eyebrow{display:flex;align-items:center;gap:10px}
 #directory p{margin:12px 0 16px;color:#e3dff6;font-weight:400}
-#map-close{margin-left:auto}
-#map-close .icon{width:16px}
+:is(#map-close,#fishbook-close){margin-left:auto}
+:is(#map-close,#fishbook-close) .icon{width:16px}
 .locations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .destination{position:relative;padding:10px 5px 12px;background:#403464;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:.94rem;line-height:1.2;min-height:108px;border:3px solid #7669a7;box-shadow:inset 0 3px #594981,0 4px #150d29}
 .destination img{width:clamp(42px,8vh,62px)}
@@ -84,8 +84,8 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
 .destination.here,.destination.destination-active{border-color:#ffd358;box-shadow:inset 0 3px #ad716c,0 4px #170c30;background:#6f415c;color:#fff3b0}
 @media(max-width:950px){
  .door-actions .action{width:131px}
- #door{gap:9px;min-width:min(622px,92vw)}
- #shop-icon{width:47px;height:47px}
+ :is(#door,#river){gap:9px;min-width:min(622px,92vw)}
+ :is(#shop-icon,#river-icon){width:47px;height:47px}
 }
 @media(max-width:860px){
  .exploring header{padding-top:12px;row-gap:7px}
@@ -109,13 +109,13 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
  #town-bottom{gap:7px;bottom:max(10px,env(safe-area-inset-bottom))}
 }
 @media(max-width:720px){
- #door{display:grid;grid-template-columns:43px 1fr;gap:5px 10px;min-width:min(93vw,405px);padding:15px 17px 18px}
- #shop-icon{height:auto;width:43px}
+ :is(#door,#river){display:grid;grid-template-columns:43px 1fr;gap:5px 10px;min-width:min(93vw,405px);padding:15px 17px 18px}
+ :is(#shop-icon,#river-icon){height:auto;width:43px}
  .door-actions{grid-column:1/3;gap:5px}
  .door-actions .action{width:auto;min-height:43px;flex:1;font-size:.9375rem}
- #shop-title{margin-top:1px}
+ :is(#shop-title,#river-title){margin-top:1px}
  #how-to-walk{font-size:.875rem}
- #door-type{font-size:.75rem}
+ :is(#door-type,#river-type){font-size:.75rem}
  #route-status{font-size:.9375rem}
  .locations{gap:9px}.destination{font-size:.84rem;min-height:95px;padding:6px 3px}
  .destination img{width:46px}
@@ -133,8 +133,8 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
 }
 @media(max-width:370px){
  .exploring .modes button{padding-inline:6px;gap:5px}
- #door{min-width:94vw}
- #shop-title{font-size:1.1rem}
+ :is(#door,#river){min-width:94vw}
+ :is(#shop-title,#river-title){font-size:1.1rem}
  .door-actions .action{gap:4px}
  #map-open{right:3vw}
  .destination{font-size:.8125rem}
@@ -143,7 +143,7 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
  #how-to-walk{display:none}#pad{bottom:138px;--key:36px}
  .exploring header{padding-top:5px;row-gap:3px}
  #map-open{top:52px;min-height:38px}
- #door{padding-block:12px 15px}
+ :is(#door,#river){padding-block:12px 15px}
 }
 @media(max-height:530px) and (orientation:landscape){
  .exploring header{display:flex;justify-content:space-between;align-items:center;padding:5px 3vw 0}
@@ -151,16 +151,16 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
  .exploring .modes button{padding:0 11px;min-height:32px}
  .exploring .brand img:first-child{width:38px}
  #map-open{top:54px;right:3vw;min-height:35px}
- #how-to-walk,#shop-icon,.door-title>div{display:none}
- #door{display:flex;min-width:0;max-width:100%;width:auto;gap:12px;padding:12px 16px 15px}
- #shop-title{font-size:1rem;margin:0}
+ #how-to-walk,:is(#shop-icon,#river-icon),.door-title>div{display:none}
+ :is(#door,#river){display:flex;min-width:0;max-width:100%;width:auto;gap:12px;padding:12px 16px 15px}
+ :is(#shop-title,#river-title){font-size:1rem;margin:0}
  .door-actions .action{font-size:.875rem;min-height:38px;min-width:82px;width:auto;padding:0 10px}
  .door-actions .icon{display:none}
  #town-bottom{bottom:7px;left:56%;width:80vw}
  #pad{--key:33px;bottom:16px;left:2vw}
  .building-name{font-size:.8rem;padding:5px 9px}
 }
-@media(prefers-reduced-motion:reduce){#door{animation:none}}
+@media(prefers-reduced-motion:reduce){:is(#door,#river){animation:none}}
 /* The sunset remains visible until the first complete canvas frame. */
 #world:not(.drawn){opacity:0}
 #world:not(.drawn)~#signs{visibility:hidden}
@@ -240,3 +240,30 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
  .gallery .projects{grid-template-columns:repeat(5,1fr);width:min(100%,460px);max-width:none;gap:14px 9px}
  .gallery .socket{inset:6px;border-width:2px}
 }
+
+/* Fishing at the riverside. The card keeps its width, so the button never moves mid-game. */
+#river{width:min(720px,100%)}
+#river-icon{width:60px;height:60px;object-fit:contain;image-rendering:pixelated}
+#river-tip{margin-top:4px;font-size:.9375rem;line-height:1.35;color:#e3dff6}
+#cast{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#river.alert #cast{animation:strike .16s steps(2) infinite}
+@keyframes strike{50%{filter:brightness(1.25);transform:translateY(-3px)}}
+#town.at-river #how-to-walk,#town.playing #pad{display:none}
+#go-fishing{width:100%;min-height:58px;margin-top:12px;flex-direction:row;gap:12px;background:#2d5c86;border-color:#69a9cf;box-shadow:inset 0 3px #4680ab,0 4px #150d29}
+#go-fishing:hover,#go-fishing:focus-visible{background:#3a719f;border-color:#ffde99}
+#go-fishing canvas{width:40px;height:22px;image-rendering:pixelated}
+#catches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;list-style:none;margin:16px 0 0;padding:0}
+#catches li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 5px;text-align:center;font-size:.84rem;line-height:1.25;background:#403464;border:3px solid #7669a7}
+#catches canvas{width:100%;height:36px;object-fit:contain;image-rendering:pixelated}
+#catches small{font-size:.78rem;color:#cfc6ee}
+#catches .stars{color:var(--gold)}
+#catches .unknown canvas{filter:brightness(0) opacity(.5)}
+@media(max-width:720px){
+ #river-icon{width:43px;height:43px}
+ #river-tip{font-size:.875rem}
+ #go-fishing{min-height:50px}
+ #catches{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:730px) and (max-width:720px){#town.at-river #pad{bottom:176px}}
+@media(max-height:530px) and (orientation:landscape){#river-tip{display:none}#river{width:330px;justify-content:center}#town.at-river #pad{bottom:16px}}
+@media(prefers-reduced-motion:reduce){#river.alert #cast{animation:none}}

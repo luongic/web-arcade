@@ -38,6 +38,7 @@
   <script src="city-light.js" defer></script>
   <script src="vehicle-art.js" defer></script>
   <script src="city-life.js" defer></script>
+  <script src="fishing.js" defer></script>
   <script src="explore.js" defer></script>
 </head>
 <body>
@@ -161,6 +162,18 @@
           <button class="action secondary" id="play-demo"><svg class="icon"><use href="#game"/></svg><span data-t="demo">Thử nhanh</span></button>
         </div>
       </div>
+      <div id="river" hidden>
+        <canvas id="river-icon" width="20" height="11" aria-hidden="true"></canvas>
+        <div class="door-title" aria-live="polite">
+          <div><span id="river-type"></span></div>
+          <h2 id="river-title"></h2>
+          <p id="river-tip"></p>
+        </div>
+        <div class="door-actions">
+          <button class="action primary" id="cast"></button>
+          <button class="action secondary" id="fishbook-open" aria-haspopup="dialog" aria-controls="fishbook"></button>
+        </div>
+      </div>
       <div id="route-status" role="status" hidden></div>
       <div id="how-to-walk">
         <span><kbd>WASD</kbd> <span data-t="move">Di chuyển</span></span>
@@ -178,6 +191,14 @@
     </div>
     <p data-t="mapTip">Chọn một điểm đến để Lương tự đi tới cửa.</p>
     <div class="locations"></div>
+    <button class="destination" id="go-fishing"><canvas width="20" height="11" aria-hidden="true"></canvas><span><span data-t="river">Bờ sông</span> · <span data-t="fishing">Câu cá</span></span></button>
+  </dialog>
+  <dialog id="fishbook" aria-labelledby="fishbook-title">
+    <div class="dialog-head">
+      <div><div class="eyebrow" id="fishbook-count"></div><h2 id="fishbook-title" data-t="fishbook">Sổ câu cá</h2></div>
+      <button class="square" id="fishbook-close" aria-label="Đóng" autofocus><svg class="icon"><use href="#x-mark"/></svg></button>
+    </div>
+    <ul id="catches"></ul>
   </dialog>
 </body>
 </html>

@@ -43,6 +43,8 @@ const streets=(()=>{
   function entrance(p){
     return doors.findIndex(d=>Math.abs(p.x-d.x)<=55 && p.y>=d.y-27 && p.y<=d.y+22);
   }
+  // The pavement along the railing, where the player can fish.
+  const riverside=p=>p.y>=bounds.b-20;
   // Intersect each segment with the building lots using the two axis intervals.
   function clear(a,b){
     return !blocks.some(box=>{
@@ -91,5 +93,5 @@ const streets=(()=>{
     }
     return pos
   }
-  return {width,half,rows,columns,cells,parks,avenues,crossings,junctions,roads,bounds,blocks,doors,distance,clamp,free,ground,entrance,clear,route,walk}
+  return {width,half,rows,columns,cells,parks,avenues,crossings,junctions,roads,bounds,blocks,doors,distance,clamp,free,ground,entrance,riverside,clear,route,walk}
 })();
