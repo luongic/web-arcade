@@ -12,6 +12,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Mở [Arcade](http://127.0.0.1:8080/) hoặc [Thành phố](http://127.0.0.1:8080/#explore). Mở trực tiếp `dist/index.html` vẫn chơi được, nhưng một số trình duyệt hạn chế đọc màu trên canvas khi dùng `file://` và chỉ hiển thị ánh sáng đơn giản.
 
+Bản chính thức nằm ở [luongic.github.io/web-arcade](https://luongic.github.io/web-arcade/). Mỗi lần đẩy mã lên nhánh `main`, `.github/workflows/deploy.yml` chạy kiểm tra rồi đăng thư mục `dist`. Nếu đổi tên miền, hãy sửa địa chỉ trong `canonical`, `og:url` và `og:image` ở `dist/index.html`.
+
 Khi đưa lên hosting riêng, sao chép toàn bộ nội dung trong `dist` cùng cấu trúc thư mục con. Thư mục `.openai` là cấu hình của bản Sites, không cần đưa lên máy chủ tĩnh khác.
 
 ## Arcade
