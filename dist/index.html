@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Web Arcade · LUONGiC</title>
+  <meta name="description" content="Khám phá 10 dự án web của Lê Hiền Lương qua màn hình Arcade hoặc dạo phố Sài Gòn cùng nhân vật pixel.">
+  <meta name="theme-color" content="#382973">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LUONGiC">
+  <meta property="og:title" content="Web Arcade · LUONGiC">
+  <meta property="og:description" content="Khám phá 10 dự án web của Lê Hiền Lương qua màn hình Arcade hoặc dạo phố Sài Gòn cùng nhân vật pixel.">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <!-- Once the domain is known, make this address absolute and add og:url. -->
+  <meta property="og:image" content="art/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Web Arcade, bộ sưu tập web của Lê Hiền Lương">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="art/luong.svg">
+  <link rel="preload" href="art/saigon.webp" as="image">
+  <link rel="preload" href="fonts/700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="demos.css">
+  <link rel="stylesheet" href="explore.css">
+  <script src="arcade.js" defer></script>
+  <script src="hankey.js" defer></script>
+  <script src="demos.js" defer></script>
+  <script src="streets.js" defer></script>
+  <script src="solar-shop.js" defer></script>
+  <script src="town-art.js" defer></script>
+  <script src="city-light.js" defer></script>
+  <script src="vehicle-art.js" defer></script>
+  <script src="city-life.js" defer></script>
+  <script src="explore.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="symbols">
+    <symbol id="person" viewBox="0 0 16 16"><path d="M6 1h4v1h1v4h-1v1H6V6H5V2h1zM4 9h8v1h2v2h1v3H1v-3h1v-2h2z"/></symbol>
+    <symbol id="bag" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5 1h6v3h4v1h1v4H9V8H7v1H0V5h1V4h4zm2 2v1h2V3zM0 10h7v1h2v-1h7v4h-1v1H1v-1H0z"/></symbol>
+    <symbol id="mute" viewBox="0 0 18 16"><path d="M0 5h4V4h1V3h1V2h1V1h2v14H7v-1H6v-1H5v-1H4v-1H0zM11 5h2v1h1v1h1V6h1V5h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1V9h1V8h-1V7h-1z"/></symbol>
+    <symbol id="sound" viewBox="0 0 18 16"><path d="M0 5h4V4h1V3h1V2h1V1h2v14H7v-1H6v-1H5v-1H4v-1H0zM11 5h2v1h1v4h-1v1h-2zM14 2h2v1h1v2h1v6h-1v2h-1v1h-2v-2h1V4h-1z"/></symbol>
+    <symbol id="play" viewBox="0 0 14 16"><path d="M1 1h2v1h2v1h2v1h2v1h2v2h2v2h-2v2H9v1H7v1H5v1H3v1H1z"/></symbol>
+    <symbol id="game" viewBox="0 0 20 16"><path fill-rule="evenodd" d="M3 2h14v1h1v2h1v4h1v5h-1v1h-3v-1h-1v-1h-1v-1H6v1H5v1H4v1H1v-1H0V9h1V5h1V3h1zm2 2v2H3v2h2v2h2V8h2V6H7V4zm10 1v2h2V5zm-3 3v2h2V8z"/></symbol>
+    <symbol id="dice" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1zm1 3v2h2V3zm8 0v2h2V3zM7 7v2h2V7zm-4 4v2h2v-2zm8 0v2h2v-2z"/></symbol>
+    <symbol id="x-mark" viewBox="0 0 12 12"><path d="M0 0h2v1h1v1h1v1h1v1h2V3h1V2h1V1h1V0h2v2h-1v1h-1v1H9v1H8v2h1v1h1v1h1v1h1v2h-2v-1H9v-1H8V9H7V8H5v1H4v1H3v1H2v1H0v-2h1V9h1V8h1V7h1V5H3V4H2V3H1V2H0z"/></symbol>
+    <symbol id="foldmap" viewBox="0 0 20 16"><path fill-rule="evenodd" d="M0 3h2V2h2V1h2V0h2v1h2v1h2v1h2V2h2V1h2V0h2v13h-2v1h-2v1h-2v1h-2v-1h-2v-1H8v-1H6v1H4v1H2v1H0zm6 0v8h2V3zm6 2v8h2V5z"/></symbol>
+    <symbol id="towers" viewBox="0 0 18 16"><path fill-rule="evenodd" d="M0 15V6h5V2h2V0h2v2h3v6h6v7zm2-7v2h2V8zm0 4v1h2v-1zm5-8v2h3V4zm0 4v2h3V8zm0 4v2h3v-2zm7-2v2h2v-2z"/></symbol>
+  </svg>
+  <div class="scene" aria-hidden="true"><div class="sky"></div><div class="lights"></div><div class="birds"><i></i><i></i><i></i></div></div>
+  <header>
+    <a class="brand" href="https://luongic.github.io/mever/" target="_blank" rel="noopener" aria-label="LUONGiC · Lê Hiền Lương"><img src="art/luong.svg" alt="" width="48" height="48"><img src="art/brand.svg" alt="LUONGiC" width="128" height="24"></a>
+    <div class="modes" role="group" aria-label="Chế độ">
+      <button id="arcade-mode" aria-pressed="true"><svg class="icon"><use href="#game"/></svg>Arcade</button>
+      <button id="city-mode" aria-pressed="false"><svg class="icon"><use href="#towers"/></svg><span data-t="cityMode">Thành phố</span></button>
+    </div>
+    <nav aria-label="LUONGiC">
+      <a class="nav-link" href="https://luongic.github.io/mever/" target="_blank" rel="noopener"><svg class="icon"><use href="#person"/></svg><span data-t="profile">Hồ sơ</span></a>
+      <a class="nav-link" href="https://luongic-porfolio.vercel.app/" target="_blank" rel="noopener"><svg class="icon"><use href="#bag"/></svg>Portfolio</a>
+      <div class="prefs">
+        <button class="square" id="audio" aria-label="Bật âm thanh" aria-pressed="false"><svg class="icon"><use href="#mute"/></svg></button>
+        <button class="square lang" id="lang" aria-label="Switch to English">EN</button>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <h1><img src="art/web-arcade.svg" alt="Web Arcade" width="960" height="172"></h1>
+      <p class="tagline"><span data-t="subtitle">Bộ sưu tập web của Lê Hiền Lương</span></p>
+    </div>
+    <section class="gallery" aria-label="Dự án">
+      <div class="projects" role="tablist" aria-label="Chọn dự án"></div>
+      <div class="frame" id="details" role="tabpanel">
+        <div class="panel">
+          <div class="summary" aria-live="polite" aria-atomic="true">
+            <div class="meta"><span id="category"></span><span id="index"></span><a class="repo" hidden target="_blank" rel="noopener"><span aria-hidden="true">&lt;/&gt;</span> GitHub</a></div>
+            <h2 id="title"></h2>
+            <p id="desc"></p>
+          </div>
+          <div class="actions">
+            <a class="action primary" id="launch" target="_blank" rel="noopener"><svg class="icon"><use href="#play"/></svg><span data-t="open">Mở website</span></a>
+            <button class="action secondary" id="demo"><svg class="icon"><use href="#game"/></svg><span data-t="demo">Thử nhanh</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <noscript>Bật JavaScript để chọn một dự án trong Web Arcade.</noscript>
+  </main>
+  <footer>
+    <div class="hints">
+      <span><kbd>←</kbd><kbd>→</kbd><span data-t="choose">Chọn dự án</span></span>
+      <span><kbd>Enter</kbd><span data-t="open">Mở website</span></span>
+      <span><kbd>Space</kbd><span data-t="demo">Thử nhanh</span></span>
+    </div>
+    <button class="random" id="random"><svg class="icon"><use href="#dice"/></svg><span data-t="random">Ngẫu nhiên</span></button>
+  </footer>
+  <dialog aria-labelledby="demo-title" aria-describedby="demo-note">
+    <div class="dialog-head">
+      <img id="demo-art" alt="" width="52" height="52">
+      <div><div class="eyebrow" data-t="demo">Thử nhanh</div><h2 id="demo-title"></h2></div>
+      <button class="square" id="close" aria-label="Đóng" autofocus><svg class="icon"><use href="#x-mark"/></svg></button>
+    </div>
+    <div id="demo-body"></div>
+    <div class="dialog-bottom">
+      <p id="demo-note" data-t="note">Bản minh họa riêng cho Web Arcade.</p>
+      <a class="action primary" id="demo-link" target="_blank" rel="noopener"><svg class="icon"><use href="#play"/></svg><span data-t="open">Mở website</span></a>
+    </div>
+  </dialog>
+
+  <section id="town" hidden aria-label="Khám phá thành phố">
+    <canvas id="world" tabindex="0" aria-label="Thành phố" aria-describedby="how-to-walk"></canvas>
+    <div id="signs"></div>
+    <div id="city-shade"></div>
+    <div id="city-tools">
+      <div id="clock">
+        <button id="clock-face" aria-controls="clock-choices" aria-expanded="false">
+          <svg viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges">
+            <g id="sun" fill="#ffdb52">
+              <path d="M8 0h2v3H8zM8 15h2v3H8zM0 8h3v2H0zM15 8h3v2h-3zM2 2h2v2H2zM2 14h2v2H2zM14 2h2v2h-2zM14 14h2v2h-2z"/>
+              <path d="M7 4h4v1h2v2h1v4h-1v2h-2v1H7v-1H5v-2H4V7h1V5h2z"/>
+              <path fill="#fff7bd" d="M7 6h4v2H7v3H6V7h1z"/>
+            </g>
+            <g id="moon" fill="#fef1af"><path d="M7 1h3v2H8v2H7v4h2v2h2v1h4v-1h2v2h-2v2h-2v1H6v-1H4v-2H2v-2H1V6h1V4h2V2h3z"/><path fill="#95e6ff" d="M14 1h1v2h2v1h-2v2h-1V4h-2V3h2zM10 7h2v2h-2z"/></g>
+          </svg>
+          <span id="clock-city">Sài Gòn</span><time>--:--</time><i aria-hidden="true"></i>
+        </button>
+        <div id="clock-choices" role="group" aria-labelledby="clock-title" hidden>
+          <div id="clock-title" data-t="clockTitle">Giờ Sài Gòn</div>
+          <button data-hour="auto"><span data-t="live">Giờ thực</span><time>--:--</time></button>
+          <button data-hour="5.75"><span data-t="dawn">Bình minh</span><time>05:45</time></button>
+          <button data-hour="12"><span data-t="day">Ban ngày</span><time>12:00</time></button>
+          <button data-hour="17.85"><span data-t="sunset">Hoàng hôn</span><time>17:51</time></button>
+          <button data-hour="21"><span data-t="night">Ban đêm</span><time>21:00</time></button>
+        </div>
+      </div>
+      <button id="map-open" aria-haspopup="dialog" aria-controls="directory">
+        <svg class="icon"><use href="#foldmap"/></svg><span data-t="map">Bản đồ</span>
+        <span class="count">0/10</span>
+      </button>
+    </div>
+    <div id="pad" aria-label="Di chuyển" role="group">
+      <button data-step="up" aria-label="Lên"></button><button data-step="left" aria-label="Trái"></button>
+      <button data-step="right" aria-label="Phải"></button><button data-step="down" aria-label="Xuống"></button>
+    </div>
+    <div id="town-bottom">
+      <div id="door" hidden>
+        <img width="60" height="60" id="shop-icon" alt="">
+        <div class="door-title" aria-live="polite">
+          <div><span id="door-type"></span> <a id="door-repo" class="repo" target="_blank" rel="noopener" hidden>GitHub</a></div>
+          <h2 id="shop-title"></h2>
+        </div>
+        <div class="door-actions">
+          <a class="action primary" id="visit" target="_blank" rel="noopener"><svg class="icon"><use href="#play"/></svg><span data-t="open">Mở website</span></a>
+          <button class="action secondary" id="play-demo"><svg class="icon"><use href="#game"/></svg><span data-t="demo">Thử nhanh</span></button>
+        </div>
+      </div>
+      <div id="route-status" role="status" hidden></div>
+      <div id="how-to-walk">
+        <span><kbd>WASD</kbd> <span data-t="move">Di chuyển</span></span>
+        <span><kbd>Enter</kbd> <span data-t="open">Mở website</span></span>
+        <span><kbd>Space</kbd> <span data-t="demo">Thử nhanh</span></span>
+        <span><kbd>M</kbd> <span data-t="map">Bản đồ</span></span>
+        <span class="touch-hint" data-t="touchHint">Chạm vào đường hoặc tòa nhà để đi tới.</span>
+      </div>
+    </div>
+  </section>
+  <dialog id="directory" aria-labelledby="directory-title">
+    <div class="dialog-head">
+      <div><div class="eyebrow"><span data-t="visited">Đã ghé</span> <span class="count">0/10</span></div><h2 id="directory-title" data-t="mapTitle">Bản đồ thành phố</h2></div>
+      <button class="square" id="map-close" aria-label="Đóng" autofocus><svg class="icon"><use href="#x-mark"/></svg></button>
+    </div>
+    <p data-t="mapTip">Chọn một điểm đến để Lương tự đi tới cửa.</p>
+    <div class="locations"></div>
+  </dialog>
+</body>
+</html>

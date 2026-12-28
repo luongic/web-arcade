@@ -1,0 +1,66 @@
+# LUONGiC · Web Arcade
+
+Bộ sưu tập 10 dự án web của Lê Hiền Lương, với hai chế độ dùng chung danh mục dự án. Không cần cài thư viện, chạy máy chủ API hay thực hiện bước biên dịch.
+
+## Chạy và triển khai
+
+Để xem đầy đủ hiệu ứng màu và ánh sáng, hãy chạy một máy chủ tĩnh từ thư mục đã giải nén. Nếu máy có Python 3, dùng lệnh sau.
+
+```bash
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+Mở [Arcade](http://127.0.0.1:8080/) hoặc [Thành phố](http://127.0.0.1:8080/#explore). Mở trực tiếp `dist/index.html` vẫn chơi được, nhưng một số trình duyệt hạn chế đọc màu trên canvas khi dùng `file://` và chỉ hiển thị ánh sáng đơn giản.
+
+Khi đưa lên hosting riêng, sao chép toàn bộ nội dung trong `dist` cùng cấu trúc thư mục con. Thư mục `.openai` là cấu hình của bản Sites, không cần đưa lên máy chủ tĩnh khác.
+
+## Arcade
+
+Chọn biểu tượng bằng chuột, chạm, vuốt hoặc dùng phím trái và phải. Khi đang ở lưới dự án, nhấn Enter để mở website ở thẻ mới, Space để thử nhanh, Home hoặc End để chọn đầu hoặc cuối danh sách. Nhấn Esc để đóng cửa sổ thử.
+
+## Thành phố
+
+Chọn Thành phố ở đầu trang. Lương xuất hiện ở cửa dự án đang chọn. Khi di chuyển, hãy đi theo vỉa hè, đường phố hoặc lối đi trong công viên. Không đi xuyên qua tòa nhà và hồ nước.
+
+| Thao tác | Điều khiển |
+| --- | --- |
+| Đi bộ | WASD, phím mũi tên hoặc cụm nút cảm ứng |
+| Tự đi tới đích | Bấm vào mặt đường, tòa nhà, biển tên hoặc chọn từ bản đồ |
+| Dừng chuyến đi tự động | Esc hoặc tự điều khiển |
+| Xem giờ và đổi ánh sáng | Bấm đồng hồ ở đầu màn hình, chọn một buổi hoặc Giờ thực |
+| Bản đồ và danh sách nơi đã ghé | M hoặc nút bản đồ |
+| Mở website khi tới cửa | Enter, E hoặc Mở website |
+| Trải nghiệm bản minh họa | Space hoặc Thử nhanh |
+| Trở lại màn hình chọn dự án | Arcade hoặc Esc khi đang đứng yên |
+
+Chuyển sang Arcade để xem mô tả dự án ở cửa vừa ghé. Nếu quay lại Thành phố mà chưa đổi dự án, nhân vật trở lại vị trí trước đó. Chọn dự án khác trong Arcade rồi vào Thành phố để bắt đầu ngay trước cửa tương ứng.
+
+Liên kết có thể trỏ tới một dự án cụ thể, chẳng hạn `#hankey` trong Arcade và `#explore/hankey` trong Thành phố. Liên kết `#explore` đưa khách đến dãy phố đầu tiên.
+
+## Nhịp sống thành phố
+
+Mặc định, đồng hồ lấy thời gian trên thiết bị và quy đổi về giờ Sài Gòn (UTC+7). Cảnh trời chuyển màu theo các khung giờ cố định mỗi ngày. Đèn bắt đầu sáng dần khoảng 17 giờ 25, sáng hẳn lúc 18 giờ 21, rồi mờ dần từ 5 giờ 24 đến khoảng 6 giờ 07 sáng. Đây là lịch chiếu sáng mỹ thuật, không tính giờ mặt trời mọc hay lặn theo mùa.
+
+Chọn **Bình minh**, **Ban ngày**, **Hoàng hôn** hoặc **Ban đêm** để khám phá thành phố với ánh sáng của buổi đã chọn. Đồng hồ chuyển sang màu xanh khi xem thử. Chọn **Giờ thực**, quay về Arcade hoặc tải lại trang để kết thúc xem thử.
+
+Thành phố có hai đại lộ cắt bốn con phố, tạo thành ba ngã tư, bốn ngã ba và một góc cua, xen giữa là hai công viên. 24 xe chạy hai chiều, rẽ ở giao lộ, giữ khoảng cách và nhường 24 người đi bộ qua đường. Người chơi luôn có thể di chuyển qua phố. Khi bật tuỳ chọn giảm chuyển động của hệ điều hành, người và xe trong cảnh nền đứng yên, đồng hồ vẫn hoạt động. Thành phố tạm dừng khi mở bản đồ, mở bản thử dự án hoặc chuyển thẻ trình duyệt.
+
+## Mã nguồn
+
+- `dist/arcade.js` chứa danh mục dự án, URL, giao diện tiếng Việt và tiếng Anh, hiệu ứng âm thanh và thao tác trên màn hình Arcade.
+- `dist/demos.js` chứa mười bản minh họa độc lập. Câu đố tìm đường lấy cảm hứng từ tên Way to Office. Mục so sánh dùng số liệu minh họa năm 2023 hiển thị trên CiCo.
+- `dist/hankey.js` chuyển đổi Hangul và phím QWERTY theo bố cục hai bộ.
+- `dist/streets.js` định nghĩa đại lộ, phố, giao lộ, công viên, vùng va chạm, vị trí cửa và thuật toán tìm đường ngắn nhất giữa các góc phố.
+- `dist/town-art.js` vẽ nền, tòa nhà, cảnh vật, nhân vật và chuyển động theo từng hướng.
+- `dist/city-life.js` quản lý tuyến đi bộ, làn xe, quyền vào giao lộ, phản ứng khi gặp người qua đường và cách vẽ NPC. Kích thước xe nằm trong `sprites`, kích thước NPC là `PERSON`.
+- `dist/solar-shop.js` vẽ tòa nhà Solar System, vì bộ ảnh cửa hàng chỉ có chín tòa.
+- `dist/vehicle-art.js` vẽ mặt trước và mặt sau của xe khi chạy dọc đại lộ.
+- `dist/city-light.js` định nghĩa lịch ánh sáng, bảng màu, vùng cửa sổ, đèn và bầu trời.
+- `dist/explore.js` quản lý đồng hồ, điều khiển, bản đồ, camera và chuyển chế độ.
+- `dist/art/` chứa nền Sài Gòn, ba bộ ảnh đồ họa thành phố dạng WebP và các biểu tượng SVG. Lệnh `node draw.mjs` dựng lại các tệp SVG.
+- `dist/fonts/` chứa Nunito và giấy phép SIL Open Font License.
+- `node test.mjs` kiểm tra mười dự án, bộ chuyển đổi, các đường đi, vùng va chạm, lưu lượng xe, thời gian và ánh sáng trong ngày. Dùng Node.js 18 trở lên.
+
+Nếu thay số lượng hoặc thứ tự dự án, hãy cập nhật đồng bộ lưới Arcade, thứ tự hình trong bộ ảnh cửa hàng, danh sách ô `cells` trong `streets.js` (bản đồ tự xếp theo danh sách này) và bài kiểm tra.
+
+Ảnh thành phố được tải khi mở chế độ này. Trình duyệt lưu ngôn ngữ, tùy chọn âm thanh và danh sách địa điểm đã ghé trên thiết bị. Chế độ khám phá không dùng dữ liệu vị trí địa lý.

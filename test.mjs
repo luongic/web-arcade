@@ -1,0 +1,151 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const read=name=>fs.readFileSync('dist/'+name,'utf8');
+const hk=vm.runInNewContext(read('hankey.js')+'; hanKey');
+for(const [ko,latin] of Object.entries({'이지금':'dlwlrma','이현양':'dlgusdid','사랑해':'tkfkdgo','안녕하세요':'dkssudgktpdy','괜찮아':'rhoscksgdk','가 까':'rk Rk','한글 123!':'gksrmf 123!','한국어':'gksrnrdj','😊':'😊','학교':'gkrry','값이':'rkqtdl'})){
+ assert.equal(hk.encode(ko),latin);assert.equal(hk.decode(latin),ko);
+}
+for(let i=0;i<11172;i++){
+ const ko=String.fromCodePoint(0xac00+i);
+ assert.equal(hk.decode(hk.encode(ko)),ko)
+}
+const projects=vm.runInNewContext(read('arcade.js').split('const labels=')[0]+'; projects');
+const demos=vm.runInNewContext(read('demos.js')+'; demos');
+assert.equal(new Set(projects.map(p=>p.url)).size,10);
+assert.deepEqual(Object.keys(demos).sort(),Array.from(projects,p=>p.id).sort());
+for(const p of projects)assert.ok(fs.existsSync('dist/art/'+p.id+'.svg'));
+const ids=[...read('index.html').matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(ids).size,ids.length);
+for(const [,name] of read('index.html').matchAll(/(?:href|src)="([^"]+)"/g)){
+ if(name.startsWith('#'))assert.ok(ids.includes(name.slice(1)));
+ else if(!name.startsWith('https:'))assert.ok(fs.existsSync('dist/'+name));
+}
+console.log('10 projects, required artwork, demos, links, IDs and all 11,172 Hangul syllables passed.');
+
+const streets=vm.runInNewContext(read('streets.js')+'; streets');
+assert.equal(streets.doors.length,projects.length);
+let count=0;
+function testWalk(start,finish){
+  const route=streets.route(start,finish);
+  assert.ok(route.length,'A route must always exist');
+  assert.equal(streets.distance(route.at(-1),finish),0);
+  let pos=start;
+  for(const part of route){
+    assert.ok(streets.clear(pos,part));
+    const steps=Math.ceil(streets.distance(pos,part)/2);
+    for(let j=0;j<steps;j++){
+      assert.ok(streets.free({x:pos.x+(part.x-pos.x)*j/steps,y:pos.y+(part.y-pos.y)*j/steps}))
+    }
+    pos=part
+  }
+}
+streets.doors.forEach((start,i)=>{
+  assert.equal(streets.entrance(start),i);
+  assert.ok(streets.free(start));
+  for(const [j,finish] of streets.doors.entries()){
+    if(i===j)continue;
+    testWalk(start,finish);
+    count++
+  }
+});
+assert.equal(count,90);
+const {doors}=streets;
+let seed=75029;
+const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+for(let i=0;i<250;i++){
+  const start=streets.ground({x:rng()*1030-50,y:rng()*900+210});
+  assert.ok(streets.free(start));
+  const end=streets.walk(start,rng()*520-260,rng()*520-260);
+  assert.ok(streets.free(end));
+  testWalk(end,doors[i%doors.length]);
+}
+assert.ok(streets.walk(doors[0],0,-140).y>310);
+assert.equal(streets.entrance(streets.walk(doors[0],doors[1].x-doors[0].x,0)),1);
+assert.equal(streets.entrance(streets.walk(doors[0],0,80)),-1);
+// Two avenues and four streets, with a mix of junctions.
+const arms=streets.junctions.map(j=>Object.values(j.legs).filter(Boolean).length);
+assert.deepEqual([4,3,2].map(n=>arms.filter(a=>a===n).length),[3,4,1]);
+for(const {water} of streets.parks)assert.ok(!streets.free(water),'Nobody walks on water');
+const art=vm.runInNewContext(read('town-art.js')+'; townArt',{streets,Image:class{}});
+art.buildings.forEach((b,i)=>{
+  assert.equal(art.pickBuilding({x:b.x,y:b.y-45}),i);
+  assert.equal(streets.entrance({x:b.x,y:b.y+20}),i);
+});
+for(const a of ['saigon','props','shops'])assert.ok(fs.existsSync('dist/art/'+a+'.webp'));
+console.log('City passed tests for 90 inter-building routes, 250 ground points, keyboard collisions and ten entrances.');
+
+const light=vm.runInNewContext(read('city-light.js')+'; cityLight',{streets});
+assert.equal(light.clockText(light.localHour(Date.parse('2026-12-27T16:59:59.999Z'))),'23:59');
+assert.equal(light.clockText(light.localHour(Date.parse('2026-12-27T17:00:00.000Z'))),'00:00');
+assert.equal(light.clockText(light.localHour(Date.parse('2026-12-28T05:00:00Z'))),'12:00');
+assert.equal(light.lighting(0).night,1);
+assert.equal(light.lighting(23.99).lit,1);
+assert.equal(light.lighting(12).lit,0);
+assert.equal(light.lighting(12).day,1);
+assert.equal(light.lighting(12).night,0);
+assert.ok(light.lighting(5.75).lit>0&&light.lighting(5.75).lit<1);
+assert.ok(light.lighting(17.85).lit>0&&light.lighting(17.85).lit<1);
+assert.equal(light.lighting(19).night,1);
+let previous=light.lighting(0);
+for(let m=1;m<=1440;m++){
+  const scene=light.lighting(m/60);
+  for(const [key,v] of Object.entries(scene)){
+    assert.ok(v>=0&&v<=1);
+    assert.ok(Math.abs(previous[key]-v)<.04,'Lighting changes smoothly every minute')
+  }
+  previous=scene
+}
+console.log('Saigon time, midnight rollover, dawn, dusk and 1,440 lighting transitions passed.');
+
+const life=vm.runInNewContext(read('city-life.js')+';cityLife',{streets});
+assert.ok(fs.existsSync('dist/art/traffic.webp'));
+const lengthOf=v=>v.path.across?v.w:v.long;
+for(const seed of [2026,7]){
+  const sim=life.create(seed),{cars,walkers}=sim;
+  assert.equal(cars.length,24);assert.equal(walkers.length,24);
+  assert.equal(new Set(cars.map(c=>c.type)).size,9);
+  const driven=cars.map(()=>0),still=cars.map(()=>0),headings=new Set(),turned=new Set(),crossed=new Set();
+  for(let t=0;t<2000;t++){
+    sim.advance(.1,doors[0]);
+    for(const [i,n] of walkers.entries()){
+      assert.ok(streets.free(n),'Walkers stay outside buildings and ponds');
+      const road=streets.roads.some(r=>n.x>r.x&&n.x<r.x+r.w&&n.y>r.y&&n.y<r.y+r.h);
+      if(road){
+        assert.ok(life.zebras.some(z=>Math.abs(n.x-z.x)<(z.across?12:64)&&Math.abs(n.y-z.y)<(z.across?64:12)),'Walkers use the zebra crossings');
+        crossed.add(i)
+      }
+    }
+    for(const [i,v] of cars.entries()){
+      driven[i]+=v.v*.1;headings.add(v.dir);
+      still[i]=v.v<1?still[i]+.1:0;
+      assert.ok(still[i]<60,'No vehicle waits forever');
+      if(v.path.from){
+        if(!v.path.straight)turned.add(i);
+        for(const w of cars)if(w!==v&&w.path.from&&w.path.junction===v.path.junction)assert.ok(!v.path.conflicts.has(w.path),'Routes through a junction never clash');
+        for(const z of v.path.zebras)if(v.v>1)assert.ok(!z.walkers,'Vehicles wait for people on a crossing')
+      }else for(const w of cars)if(w!==v&&w.path===v.path&&w.s>v.s){
+        assert.ok(w.s-v.s-(lengthOf(w)+lengthOf(v))/2>life.GAP-.01,'Vehicles keep a safe gap')
+      }
+    }
+  }
+  assert.equal(headings.size,4);assert.equal(turned.size,24,'Every vehicle turns at a junction');
+  assert.ok(crossed.size>20);
+  assert.ok(walkers.every(n=>n.step>2600),'All walkers continue to move');
+  assert.ok(driven.every(d=>d>2600),'Traffic continues after three minutes');
+}
+// A vehicle stops for the player in its lane, then drives on.
+const yieldTest=life.create();
+let lead;
+for(let j=0;j<600&&!lead;j++){
+  yieldTest.advance(.1,doors[0]);
+  lead=yieldTest.cars.find(v=>v.path.across&&!v.path.from&&v.x>30&&v.x<streets.width-30&&v.path.len-v.s>150&&!yieldTest.cars.some(o=>o.path===v.path&&o.s>v.s))
+}
+assert.ok(lead,'A lead vehicle on an open street');
+const player={x:lead.x+(lead.dir==='right'?110:-110),y:lead.y};
+for(let j=0;j<60;j++)yieldTest.advance(.1,player);
+assert.ok(lead.v<.1&&Math.abs(lead.x-player.x)>lead.w/2,'The vehicle stops before the player');
+const waitingAt=lead.x;
+for(let j=0;j<20;j++)yieldTest.advance(.1,doors[0]);
+assert.ok(Math.abs(lead.x-waitingAt)>10,'The vehicle moves away after the player leaves');
+console.log('All 24 NPCs, 24 vehicles, 8 junctions, turning, crossings, braking and restarting passed.');
