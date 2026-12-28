@@ -266,11 +266,12 @@
     town.hidden=!active;
     if(save){saveAddress();beep(active?'go':'back')}
     if(active){
-      if(!p||lastProject!==selected||reset){
-        p={...doors[selected]};lastProject=selected;dir='down';near=-1
+      if(!p||selected>=0&&lastProject!==selected||reset){
+        const start=Math.max(0,selected);
+        p={...doors[start]};lastProject=start;dir='down';near=-1
       }
       resize();openArt();if(save)focusGame()
-    }else if(save)tabs[selected].focus({preventScroll:true})
+    }else if(save)(tabs[selected]??tabs[0]).focus({preventScroll:true})
   }
   function openMap(){
     if(!active||modal.open||directory.open)return;
@@ -280,7 +281,7 @@
     if(near<0||path.length||!loaded)return;
     if(openDemo)preview();else $('#visit').click()
   }
-  $('#arcade-mode').onclick=()=>{if(active)changeMode(false);else tabs[selected].focus()};
+  $('#arcade-mode').onclick=()=>{if(active)changeMode(false);else (tabs[selected]??tabs[0]).focus()};
   $('#city-mode').onclick=()=>{if(!active)changeMode(true);else focusGame()};
   $('#visit').onclick=()=>{beep('go');focusGame()};
   $('#play-demo').onclick=()=>useDoor(true);

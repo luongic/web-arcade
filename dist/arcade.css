@@ -64,6 +64,8 @@ h1 img{width:100%;height:auto;filter:drop-shadow(0 6px #45215138)}
 .frame{width:min(100%,61vw,910px);padding:4px;background:#190f2f;position:relative;clip-path:var(--cut);isolation:isolate}
 .frame:before,.frame:after{content:"";position:absolute;inset:4px;z-index:-2;background:#a396d7;box-shadow:inset 0 3px #d5c4ff,inset 0 -4px #544487;clip-path:var(--notch)}
 .frame:after{inset:8px 8px 10px;background:linear-gradient(115deg,#302253f7,#20183e 80%);border:3px solid #1e123a;z-index:-1;box-shadow:none}
+/* Keep the space, so the icons stay put when a project is chosen or cleared. */
+.unselected .frame{visibility:hidden}
 .panel{display:grid;grid-template-columns:1fr minmax(184px,24%);gap:clamp(20px,3vw,60px);align-items:center;padding:clamp(22px,2.8vh,36px) clamp(28px,2.4vw,46px) clamp(23px,3.05vh,40px)}
 .meta,.eyebrow{text-transform:uppercase;font-size:.8125rem;letter-spacing:.105em;color:var(--gold);font-weight:700;line-height:1.4}
 .meta{gap:14px}

@@ -20,6 +20,8 @@ Khi đưa lên hosting riêng, sao chép toàn bộ nội dung trong `dist` cùn
 
 Chọn biểu tượng bằng chuột, chạm, vuốt hoặc dùng phím trái và phải. Khi đang ở lưới dự án, nhấn Enter để mở website ở thẻ mới, Space để thử nhanh, Home hoặc End để chọn đầu hoặc cuối danh sách. Nhấn Esc để đóng cửa sổ thử.
 
+Ban đầu chưa có dự án nào được chọn. Nhấn Esc hoặc bấm ra ngoài để bỏ chọn.
+
 ## Nhạc nền
 
 Bấm nút loa để bật hoặc tắt nhạc cùng hiệu ứng âm thanh. Trình duyệt chỉ cho phát tiếng sau một thao tác, nên ở lần ghé sau, nhạc bắt đầu khi khách bấm hoặc nhấn phím lần đầu. Nhạc tự dừng khi chuyển sang thẻ khác.

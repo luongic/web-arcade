@@ -28,7 +28,7 @@ const labels={
   park:['Công viên','Park'],visited:['Đã ghé','Visited'],move:['Di chuyển','Move'],touchHint:['Chạm vào đường hoặc tòa nhà để đi tới.','Tap the street or a building to walk there.'],
   subtitle:['Bộ sưu tập web của Lê Hiền Lương','A web collection by Lê Hiền Lương'],profile:['Hồ sơ','Profile'],
   open:['Mở website','Open site'],demo:['Thử nhanh','Quick demo'],random:['Ngẫu nhiên','Random pick'],
-  choose:['Chọn dự án','Select project'],on:['Bật nhạc và âm thanh','Turn on music and sounds'],off:['Tắt nhạc và âm thanh','Turn off music and sounds'],
+  clear:['Bỏ chọn','Clear'],choose:['Chọn dự án','Select project'],on:['Bật nhạc và âm thanh','Turn on music and sounds'],off:['Tắt nhạc và âm thanh','Turn off music and sounds'],
   close:['Đóng','Close'],note:['Bản minh họa riêng cho Web Arcade.','A mini demo created for Web Arcade.']
 };
 const $=s=>document.querySelector(s);
@@ -60,7 +60,7 @@ function beep(kind='tap'){
 }
 const tablist=$('.projects'),modal=$('dialog');
 const pointer='<svg viewBox="0 0 22 14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#23113b" d="M0 0h22v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v-2H8v-2H6V8H4V6H2V4H0z"/><path fill="#ffce37" d="M3 2h16v2h-2v2h-2v2h-2v2H9V8H7V6H5V4H3z"/><path fill="#fff8bf" d="M3 2h16v2H3z"/></svg>';
-let selected=0;
+let selected=-1; // -1 while no project is chosen
 const tabs=projects.map((project,i)=>{
   const button=el('button','cartridge');button.id='project-'+project.id;
   button.setAttribute('role','tab');button.setAttribute('aria-controls','details');
@@ -71,8 +71,18 @@ const tabs=projects.map((project,i)=>{
   button.addEventListener('click',()=>{select(i);beep()});
   return button;
 });
-function select(n,focus=false,animate=true){
-  const index=(n+projects.length)%projects.length, project=projects[index];
+// The project a number of steps away; with nothing chosen, start from either end.
+const neighbour=by=>selected<0?(by>0?0:projects.length-1):(selected+by+projects.length)%projects.length;
+function deselect(save=true){
+  selected=-1;
+  tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected','false');tab.tabIndex=i?-1:0});
+  $('.gallery').classList.add('unselected');$('#details').removeAttribute('aria-labelledby');
+  if(save)saveAddress()
+}
+function select(index,focus=false,animate=true){
+  if(index<0){deselect(false);return}
+  const project=projects[index];
+  $('.gallery').classList.remove('unselected');
   tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected',String(index===i));tab.tabIndex=index===i?0:-1});
   $('#category').textContent=project.type[lang];
   $('#index').textContent=String(index+1).padStart(2,'0')+' / '+String(projects.length).padStart(2,'0');
@@ -88,8 +98,9 @@ function select(n,focus=false,animate=true){
   if(animate)saveAddress()
 }
 function saveAddress(){
-  const prefix=document.body.classList.contains('exploring')?'explore/':'';
-  try{history.replaceState(null,'','#'+prefix+projects[selected].id)}catch{}
+  const id=projects[selected]?.id,exploring=document.body.classList.contains('exploring');
+  const hash=exploring?'#explore'+(id?'/'+id:''):id?'#'+id:'';
+  try{history.replaceState(null,'',hash||location.pathname+location.search)}catch{}
 }
 function audioLabel(){
   const button=$('#audio');button.title=t(enabled?'off':'on');
@@ -105,7 +116,7 @@ function translate(){
 }
 $('#lang').onclick=()=>{lang=1-lang;storage.write('lang',lang?'en':'vi');translate();beep()};
 $('#audio').onclick=()=>{enabled=!enabled;storage.write('audio',enabled?'on':'off');audioLabel();beep('go');playMusic()};
-$('#random').onclick=()=>{select(selected+1+Math.floor(Math.random()*(tabs.length-1)));beep('go')};
+$('#random').onclick=()=>{select(selected<0?Math.floor(Math.random()*tabs.length):neighbour(1+Math.floor(Math.random()*(tabs.length-1))));beep('go')};
 $('#launch').onclick=$('#demo-link').onclick=()=>beep('go');
 let clearDemo;
 function preview(){
@@ -131,12 +142,18 @@ closeOutside(modal);
 document.addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey||modal.open||document.body.classList.contains('exploring')||e.defaultPrevented)return;
   const onTab=tabs.includes(e.target),onBody=e.target===document.body;
+  if(e.key==='Escape'){
+    if(e.repeat||selected<0)return;
+    if(onTab||$('#details').contains(e.target))e.target.blur();
+    deselect();beep('back');return
+  }
   const moves={ArrowLeft:-1,ArrowRight:1};
   if(window.matchMedia('(max-width:800px)').matches){moves.ArrowUp=-5;moves.ArrowDown=5}
   if(Object.hasOwn(moves,e.key)||onTab&&['Home','End'].includes(e.key)){
-    e.preventDefault();select(e.key==='Home'?0:e.key==='End'?tabs.length-1:selected+moves[e.key],true);beep();return;
+    e.preventDefault();select(e.key==='Home'?0:e.key==='End'?tabs.length-1:neighbour(moves[e.key]),true);beep();return;
   }
-  if(!onTab&&!onBody||e.repeat)return;
+  // With nothing chosen, Enter and Space simply choose the focused icon.
+  if(!onTab&&!onBody||e.repeat||selected<0)return;
   if(e.key==='Enter'){e.preventDefault();$('#launch').click()}
   if(e.code==='Space'){e.preventDefault();preview()}
 });
@@ -144,8 +161,18 @@ let touchStart;
 tablist.addEventListener('touchstart',e=>{touchStart=e.touches[0]},{passive:true});
 tablist.addEventListener('touchend',e=>{
   if(!touchStart)return;const dx=e.changedTouches[0].clientX-touchStart.clientX,dy=e.changedTouches[0].clientY-touchStart.clientY;
-  if(Math.abs(dx)>42&&Math.abs(dy)<Math.abs(dx)*.68){select(selected+(dx<0?1:-1));beep()}touchStart=null
+  if(Math.abs(dx)>42&&Math.abs(dy)<Math.abs(dx)*.68){select(neighbour(dx<0?1:-1));beep()}touchStart=null
 },{passive:true});
-function hashSelect(){select(Math.max(0,projects.findIndex(p=>p.id===location.hash.split('/').pop().replace(/^#/,''))),false,false)}
+// A press on the empty backdrop clears the choice; scrolling and text selection do not.
+let pressed=null;
+const outside=e=>!document.body.classList.contains('exploring')&&!e.target.closest?.('.cartridge,.frame,button,a,dialog');
+document.addEventListener('pointerdown',e=>{pressed=e.isPrimary&&e.button===0&&outside(e)?[e.clientX,e.clientY]:null});
+document.addEventListener('pointercancel',()=>{pressed=null});
+document.addEventListener('pointerup',e=>{
+  if(pressed&&selected>=0&&outside(e)&&Math.hypot(e.clientX-pressed[0],e.clientY-pressed[1])<10){deselect();beep('back')}
+  pressed=null
+});
+function hashSelect(){select(projects.findIndex(p=>p.id===location.hash.split('/').pop().replace(/^#/,'')),false,false)}
 window.addEventListener('hashchange',hashSelect);
-hashSelect();translate();
+// Fill the hidden panel once so that it already has its usual height.
+select(0,false,false);hashSelect();translate();
