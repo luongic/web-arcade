@@ -28,7 +28,7 @@ const labels={
   park:['Công viên','Park'],visited:['Đã ghé','Visited'],move:['Di chuyển','Move'],touchHint:['Chạm vào đường hoặc tòa nhà để đi tới.','Tap the street or a building to walk there.'],
   subtitle:['Bộ sưu tập web của Lê Hiền Lương','A web collection by Lê Hiền Lương'],profile:['Hồ sơ','Profile'],
   open:['Mở website','Open site'],demo:['Thử nhanh','Quick demo'],random:['Ngẫu nhiên','Random pick'],
-  choose:['Chọn dự án','Select project'],on:['Bật âm thanh','Enable sounds'],off:['Tắt âm thanh','Mute sounds'],
+  choose:['Chọn dự án','Select project'],on:['Bật nhạc và âm thanh','Turn on music and sounds'],off:['Tắt nhạc và âm thanh','Turn off music and sounds'],
   close:['Đóng','Close'],note:['Bản minh họa riêng cho Web Arcade.','A mini demo created for Web Arcade.']
 };
 const $=s=>document.querySelector(s);
@@ -36,6 +36,17 @@ const el=(tag,cl,content)=>{const item=document.createElement(tag);if(cl)item.cl
 const storage={read(key){try{return localStorage.getItem('luongic-'+key)}catch{}},write(key,value){try{localStorage.setItem('luongic-'+key,value)}catch{}}};
 let lang=storage.read('lang')==='en'?1:0, enabled=storage.read('audio')==='on', context;
 const tr=(vi,en)=>lang?en:vi, t=key=>labels[key][lang];
+// Browsers only allow sound after a click or key press, so a saved "on" waits for one.
+function playMusic(){
+  if(!enabled||document.hidden||!window.AudioContext){music.stop();return}
+  try{
+    context??=new AudioContext();
+    const begin=()=>{if(enabled&&!document.hidden&&context.state==='running')music.start(context)};
+    if(context.state==='running')begin();else context.resume().then(begin,()=>{})
+  }catch{}
+}
+for(const type of ['pointerup','keydown'])document.addEventListener(type,()=>{if(enabled&&!music.playing)playMusic()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)music.stop();else if(context)playMusic()});
 function beep(kind='tap'){
   if(!enabled||!window.AudioContext)return;
   try{
@@ -93,7 +104,7 @@ function translate(){
   $('.gallery').setAttribute('aria-label',t('choose'));audioLabel();select(selected,false,false);
 }
 $('#lang').onclick=()=>{lang=1-lang;storage.write('lang',lang?'en':'vi');translate();beep()};
-$('#audio').onclick=()=>{enabled=!enabled;storage.write('audio',enabled?'on':'off');audioLabel();beep('go')};
+$('#audio').onclick=()=>{enabled=!enabled;storage.write('audio',enabled?'on':'off');audioLabel();beep('go');playMusic()};
 $('#random').onclick=()=>{select(selected+1+Math.floor(Math.random()*(tabs.length-1)));beep('go')};
 $('#launch').onclick=$('#demo-link').onclick=()=>beep('go');
 let clearDemo;

@@ -20,6 +20,10 @@ Khi đưa lên hosting riêng, sao chép toàn bộ nội dung trong `dist` cùn
 
 Chọn biểu tượng bằng chuột, chạm, vuốt hoặc dùng phím trái và phải. Khi đang ở lưới dự án, nhấn Enter để mở website ở thẻ mới, Space để thử nhanh, Home hoặc End để chọn đầu hoặc cuối danh sách. Nhấn Esc để đóng cửa sổ thử.
 
+## Nhạc nền
+
+Bấm nút loa để bật hoặc tắt nhạc cùng hiệu ứng âm thanh. Trình duyệt chỉ cho phát tiếng sau một thao tác, nên ở lần ghé sau, nhạc bắt đầu khi khách bấm hoặc nhấn phím lần đầu. Nhạc tự dừng khi chuyển sang thẻ khác.
+
 ## Thành phố
 
 Chọn Thành phố ở đầu trang. Lương xuất hiện ở cửa dự án đang chọn. Khi di chuyển, hãy đi theo vỉa hè, đường phố hoặc lối đi trong công viên. Không đi xuyên qua tòa nhà và hồ nước.
@@ -50,6 +54,7 @@ Thành phố có hai đại lộ cắt bốn con phố, tạo thành ba ngã tư
 ## Mã nguồn
 
 - `dist/arcade.js` chứa danh mục dự án, URL, giao diện tiếng Việt và tiếng Anh, hiệu ứng âm thanh và thao tác trên màn hình Arcade.
+- `dist/music.js` soạn và phát nhạc nền lo-fi bằng Web Audio, không dùng tệp âm thanh. `BPM` là nhịp, `LEVEL` là âm lượng.
 - `dist/demos.js` chứa mười bản minh họa độc lập. Câu đố tìm đường lấy cảm hứng từ tên Way to Office. Mục so sánh dùng số liệu minh họa năm 2023 hiển thị trên CiCo.
 - `dist/hankey.js` chuyển đổi Hangul và phím QWERTY theo bố cục hai bộ.
 - `dist/skyline.js` vẽ nền Sài Gòn theo lưới 418 × 235 pixel và phóng to đúng số nguyên lần để luôn nét. Mây, sông, thuyền, máy bay, chim, đèn cửa sổ, cây lá và đuôi mèo đều chuyển động. Bầu trời của Thành phố dùng chung phần này.

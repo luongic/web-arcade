@@ -151,3 +151,17 @@ const waitingAt=lead.x;
 for(let j=0;j<20;j++)yieldTest.advance(.1,doors[0]);
 assert.ok(Math.abs(lead.x-waitingAt)>10,'The vehicle moves away after the player leaves');
 console.log('All 24 NPCs, 24 vehicles, 8 junctions, turning, crossings, braking and restarting passed.');
+
+const music=vm.runInNewContext(read('music.js')+'; music');
+const heard=new Set();
+for(let bar=0;bar<music.SONG*3;bar++){
+  const events=music.compose(bar);
+  assert.deepEqual(events,music.compose(bar),'The same bar always sounds the same');
+  for(const {kind,step,note,power} of events){
+    heard.add(kind);
+    assert.ok(step>=0&&step<16&&power>0&&power<=1);
+    if(['keys','bass','lead'].includes(kind))assert.ok(note>=34&&note<=84&&[0,2,4,5,7,9,11].includes(note%12),'Every note stays in C major')
+  }
+}
+assert.equal(heard.size,6);
+console.log('Music: 96 bars in key, with keys, bass, lead and drums passed.');
