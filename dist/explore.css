@@ -76,9 +76,14 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
 :is(#map-close,#fishbook-close){margin-left:auto}
 :is(#map-close,#fishbook-close) .icon{width:16px}
 .locations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(min-width:721px){#directory{max-width:880px}.locations{grid-template-columns:repeat(5,minmax(0,1fr))}.locations .destination{grid-area:var(--cell)}}
 .destination{position:relative;padding:10px 5px 12px;background:#403464;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:.94rem;line-height:1.2;min-height:108px;border:3px solid #7669a7;box-shadow:inset 0 3px #594981,0 4px #150d29}
 .destination img{width:clamp(42px,8vh,62px)}
-.map-park{display:grid;place-items:center;text-align:center;font-size:.84rem;color:#dff3b4;background:repeating-linear-gradient(45deg,#45693f 0 8px,#4c7345 8px 16px);border:3px solid #6f9150}
+.destination.venue{background:#2f5149;border-color:#6fa084;box-shadow:inset 0 3px #47705f,0 4px #150d29}
+.destination.venue:hover,.destination.venue:focus-visible{background:#3d6a5c;border-color:#ffde99}
+.destination.venue canvas{width:min(100%,84px);height:auto;max-height:62px;object-fit:contain}
+.venue-name:after{background:#2f5149;box-shadow:inset 0 2px #6fa084}
+.venue-name:hover:after{background:#417160}
 .destination.seen:after{content:"✓";position:absolute;right:7px;top:5px;color:#90ffcf}
 .destination:hover,.destination:focus-visible{background:#594986;border-color:#ffde99}
 .destination.here,.destination.destination-active{border-color:#ffd358;box-shadow:inset 0 3px #ad716c,0 4px #170c30;background:#6f415c;color:#fff3b0}

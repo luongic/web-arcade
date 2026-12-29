@@ -1,6 +1,6 @@
 // Scene-space simulation, independent of rendering and player collision boxes.
 const cityLife=(()=>{
-  const {rows,width,half,doors,junctions,crossings,clamp,distance}=streets;
+  const {width,half,doors,junctions,avenues,crossings,clamp,distance}=streets;
   // Atlas bounds, side-view height, cruising speed, headlight (x, y) fractions
   // and the length of road taken when the vehicle drives up or down the screen.
   const sprites=[
@@ -11,6 +11,7 @@ const cityLife=(()=>{
     [882,853,319,326,41,62,.88,.56,28]
   ];
   const LANE=24,STOP=78,CURB=63,GAP=12;
+  const CARS=10,WALKERS=10;
   const sides={n:[0,-1],e:[1,0],s:[0,1],w:[-1,0]};
   const axis=d=>Math.abs(d[0])>0;
 
@@ -105,7 +106,7 @@ const cityLife=(()=>{
     }
   }
   for(const x of [34,width-34])crossings.forEach((y,k)=>{
-    const leg=x===34?'w':'e',j=junctions.find(j=>j.k===k&&j.i===(x===34?0:1));
+    const leg=x===34?'w':'e',j=junctions.find(j=>j.k===k&&j.i===(x===34?0:avenues.length-1));
     if(!j.legs[leg])link(node(x,y-CURB),node(x,y+CURB));
     if(k)link(node(x,crossings[k-1]+CURB),node(x,y-CURB))
   });
@@ -128,7 +129,7 @@ const cityLife=(()=>{
     }
     const cars=[];
     // Spread the first vehicles over the longest free lanes.
-    for(let i=0;i<24;i++){
+    for(let i=0;i<CARS;i++){
       const type=i%9,[,,sw,sh,h,speed,,,long]=sprites[type];
       const v={type,h,w:Math.round(sw/sh*h),long,speed,v:speed*.6,braking:false,s:0,wait:0};
       const order=lanes.map((_,n)=>lanes[(i*7+n)%lanes.length]);
@@ -141,7 +142,7 @@ const cityLife=(()=>{
       }
     }
     const paved=nodes.flatMap(a=>a.links.filter(l=>!l.zebra).map(l=>({a,l})));
-    const walkers=Array.from({length:24},(_,i)=>{
+    const walkers=Array.from({length:WALKERS},(_,i)=>{
       const {a,l}=paved[(i*17+5)%paved.length],f=.2+.6*random(),style=i%6;
       const ox=(i%3-1)*6,oy=((i>>1)%3-1)*6;
       return {x:a.x+(l.to.x-a.x)*f+ox,y:a.y+(l.to.y-a.y)*f+oy,ox,oy,from:a,to:l.to,zebra:null,style,
@@ -380,5 +381,5 @@ const cityLife=(()=>{
     }
     g.restore()
   }
-  return {create,draw,sprites,lanes,movements,zebras,nodes,GAP,PERSON}
+  return {create,draw,sprites,lanes,movements,zebras,nodes,GAP,PERSON,CARS,WALKERS}
 })();

@@ -119,7 +119,8 @@
   }
   function shore(){
     const at=loaded&&!path.length&&streets.riverside(p);
-    if(at!==bank){bank=at;if(!at)game.cancel();sync()}
+    const here=path.length?-1:streets.venueAt(p);
+    if(at!==bank||here!==spot){if(!at)game.cancel();bank=at;spot=here;sync()}
   }
   const keys=new Set(),touches=new Map();
   const vectors={up:[0,-1],left:[-1,0],right:[1,0],down:[0,1]};
@@ -150,15 +151,23 @@
     sign.onclick=()=>{focusGame();go(i)};
     place.onclick=()=>{directory.close();go(i)};
     $('#signs').append(sign);$('.locations').append(place);
-    // The map mirrors the streets: four rows, with the park among them.
+    // On wide screens the map mirrors the streets.
     const [column,row]=streets.cells[i];
-    place.style.gridArea=(row+1)+'/'+(column+1);
+    place.style.setProperty('--cell',(row+1)+'/'+(column+1));
     signs.push(sign);places.push(place)
   });
-  for(const {cell:[column,row]} of streets.parks){
-    const park=el('div','map-park',t('park'));park.dataset.t='park';
-    park.style.gridArea=(row+1)+'/'+(column+1);$('.locations').append(park)
-  }
+  // Sports courts, parks and the rest: a sign, a place on the map and a line of text.
+  const spots=streets.venues.map(v=>{
+    const {name}=venues.list[v.id],sign=el('button','building-name venue-name'),place=el('button','destination venue');
+    const visit=()=>{focusGame();goVenue(v)},label=el('span');
+    sign.tabIndex=-1;sign.hidden=true;sign.onclick=visit;
+    const picture=el('canvas');place.append(picture,label);place.onclick=()=>{directory.close();visit()};
+    place.style.setProperty('--cell',(v.cell[1]+1)+'/'+(v.cell[0]+1));
+    $('#signs').append(sign);$('.locations').append(place);
+    return {v,name,sign,label,picture}
+  });
+  function goVenue(v){if(loaded){resetInput();routeTo(v.gate)}}
+  let drawnMap=false,spot=-1;
   function counters(){
     const count=visited.size+'/'+projects.length;
     document.querySelectorAll('.count').forEach(el=>el.textContent=count);
@@ -181,6 +190,7 @@
     world.setAttribute('aria-label',tr('Thành phố, dùng W A S D hoặc phím mũi tên để đi. Nhấn M để chọn điểm đến.','City, use W A S D or arrow keys to move. Press M for destinations.'));
     document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-label',lang?b.dataset.step:({up:'Lên',left:'Trái',right:'Phải',down:'Xuống'})[b.dataset.step]));
     counters();
+    for(const {name,sign,label} of spots)sign.textContent=label.textContent=name[lang];
     const show=active&&near>=0&&target<0&&loaded&&!path.length;
     const dock=$('#door'),status=$('#route-status');
     dock.hidden=!show;
@@ -199,7 +209,7 @@
     if(error)message=tr('Không tải được tranh. Bấm để thử lại.','Artwork unavailable. Tap to retry.');
     else if(!loaded)message=tr('Đang mở thành phố…','Opening the city…');
     else if(target>=0)message=tr('Đang tới ','Walking to ')+projects[target].title;
-    else if(!show&&!bank&&!path.length)message=tr('Chọn tòa nhà hoặc đi đến cửa để mở dự án.','Pick a building or walk to its door to open a project.');
+    else if(!show&&!bank&&!path.length)message=spot>=0?venues.list[streets.venues[spot].id].name[lang]+' · '+venues.list[streets.venues[spot].id].note[lang]:tr('Chọn tòa nhà hoặc đi đến cửa để mở dự án.','Pick a building or walk to its door to open a project.');
     status.textContent=message;status.hidden=!message;
     status.classList.toggle('error',error);
     status.onclick=error?openArt:null
@@ -242,7 +252,7 @@
       const speed=dt*189/Math.hypot(dx,dy);
       p=streets.walk(p,dx*speed,dy*speed)
     }else if(path.length){
-      let left=dt*305;
+      let left=dt*360;
       while(left>0&&path.length){
         const point=path[0],diff=distance(p,point);
         if(diff<=left){left-=diff;p={...path.shift()}}
@@ -266,7 +276,7 @@
   function position(){
     const {w,h}=view;
     // Keep the hero above the controls, the roofline below the top bar, and
-    // the camera still when all three storefronts fit on the same screen.
+    // the camera still when the whole row fits on the screen.
     const minX=Math.min(0,(streets.width-w)/2),maxX=Math.max(streets.width-w,minX);
     return {x:clamp(p.x-w/2,minX,maxX),y:p.y-h*view.anchor+(game.busy?70:0)}
   }
@@ -330,6 +340,16 @@
         if(s.style.transform!==transform)s.style.transform=transform
       }
     }
+    for(const {v,sign} of spots){
+      const x=(v.x-view.x)*view.zoom,y=(v.top-(venues.list[v.id].rise??33)-view.y)*view.zoom;
+      const hide=y<0||y>view.ch||x<4||x>view.cw-4||p.y<v.top+30||p.y>v.bottom+203;
+      if(sign.hidden!==hide)sign.hidden=hide;
+      if(!hide){
+        const side=clamp(x,Math.min(85,view.cw*.18),view.cw-Math.min(85,view.cw*.18));
+        const transform='translate('+round(side)+'px,'+round(y)+'px) translate(-50%,-100%)';
+        if(sign.style.transform!==transform)sign.style.transform=transform
+      }
+    }
     if(!world.classList.contains("drawn"))world.classList.add("drawn");
     if(active&&!covered()&&!document.hidden)resume()
   }
@@ -357,7 +377,9 @@
   }
   function openMap(){
     if(!active||covered())return;
-    freeze();counters();beep();directory.showModal()
+    freeze();counters();beep();
+    if(!drawnMap&&loaded){drawnMap=true;for(const {v,picture} of spots)venues.thumbnail(picture,v)}
+    directory.showModal()
   }
   function useDoor(openDemo){
     if(near<0||path.length||!loaded)return;
@@ -403,7 +425,10 @@
     const bounds=world.getBoundingClientRect();
     const point={x:view.x+(e.clientX-bounds.left)/view.zoom,y:view.y+(e.clientY-bounds.top)/view.zoom};
     const i=townArt.pickBuilding(point);
-    if(i>=0)go(i);else routeTo(point)
+    if(i>=0){go(i);return}
+    // A tap on a court, a building or anything else solid leads to its gate.
+    const v=streets.venues.find(v=>v.solid.some(b=>point.x>=b.l&&point.x<=b.r&&point.y>=b.t-(venues.list[v.id].rise??0)&&point.y<=b.b));
+    if(v)goVenue(v);else routeTo(point)
   });
   document.addEventListener('keydown',e=>{
     if(!active||modal.open||fishbook.open||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;

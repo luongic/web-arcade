@@ -1,32 +1,60 @@
-// The walkable city: two avenues cross four streets, with a lake park between the shops.
+// The walkable city: four avenues cross four streets, with five lots in every row.
 // Coordinates are in scene pixels. A character's position is the midpoint of their feet.
 const streets=(()=>{
-  const width=1084,half=48;
-  const columns=[170,542,914],rows=[310,630,950,1270];
-  const avenues=[356,728],crossings=rows.map(y=>y+96);
-  const bounds={l:19,r:width-19,t:311,b:1440};
-  // Shops by [column, row]. The free cell holds a park.
-  const cells=[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[0,3],[1,3],[2,3],[1,1]];
-  const parks=[
-    {cell:[2,2],x:914,top:802,bottom:1098,water:{x:914,y:952,rx:74,ry:42}}
+  // What stands where, seen from above. Shops use their project id, everything else is a
+  // place from venues.js. Swap two names to move them. The skyline starts right behind the
+  // first row, so tall things such as the tower and the wheel look best there.
+  const plan=[
+    ['styles','color','farm','tower','wheel'],
+    ['badminton','office','sessio','match','football'],
+    ['orbit','maru','lake','pool','market'],
+    ['city','hankey','solar','fountain','stage']
   ];
-  // Which parts of each street exist: west of, between and east of the avenues.
-  // Missing parts turn a crossroads into a T-junction or a corner.
-  const sections=[[1,1,1],[1,1,1],[1,1,0],[0,1,1]];
+  // Project ids in the order of `projects` in arcade.js.
+  const shops=['styles','color','farm','office','match','orbit','maru','city','hankey','solar','sessio'];
+  // Tall places also cover the stretch of street below them, so keep them off the last row.
+  const tall=new Set(['lake','football']);
+  // Ground nobody can walk on, measured from the middle of a place's top edge.
+  const solid={
+    tower:[[-108,0,108,150]],badminton:[[-92,6,92,138]],football:[[-100,0,100,296]],pool:[[-90,40,90,122]],
+    fountain:[[-48,50,48,110]],lake:[[-80,102,80,198]],market:[[-104,10,104,66]],wheel:[[-108,0,108,150]],stage:[[-94,0,94,74]]
+  };
+  const step=372,half=48;
+  const columns=plan[0].map((_,c)=>170+c*step),rows=plan.map((_,r)=>310+r*320);
+  const width=columns.at(-1)+170;
+  const avenues=columns.slice(1).map(x=>x-step/2),crossings=rows.map(y=>y+96);
+  const bounds={l:19,r:width-19,t:311,b:1440};
+  const find=id=>{const r=plan.findIndex(row=>row.includes(id));return [plan[r].indexOf(id),r]};
+  const cells=shops.map(find);
+  const venues=plan.flatMap((row,r)=>row.flatMap((id,c)=>{
+    if(shops.includes(id))return [];
+    const x=columns[c],top=rows[r]-148,bottom=top+(tall.has(id)?296:150);
+    return [{id,cell:[c,r],x,top,bottom,gate:{x,y:bottom+(tall.has(id)?12:26)},
+      solid:solid[id].map(([l,t,e,b])=>({l:x+l,r:x+e,t:top+t,b:top+b}))}]
+  }));
+  // Which parts of each street exist. Missing parts turn a crossroads into a T-junction
+  // or a corner: the last street has no western end, and tall places close their own.
+  const sections=plan.map((row,r)=>row.map((id,c)=>!tall.has(id)&&!(r===rows.length-1&&c===0)));
   const junctions=crossings.flatMap((y,k)=>avenues.map((x,i)=>({
-    x,y,i,k,legs:{n:k>0,e:!!sections[k][i+1],s:k<rows.length-1,w:!!sections[k][i]}
+    x,y,i,k,legs:{n:k>0,e:sections[k][i+1],s:k<rows.length-1,w:sections[k][i]}
   })));
   const roads=[
-    ...sections.map((part,k)=>{
-      const l=part[0]?6:avenues[0]-half,r=part[2]?width-6:avenues[1]+half;
-      return {x:l,y:crossings[k]-half,w:r-l,h:half*2}
+    // Each unbroken stretch of street, from one avenue or city edge to another.
+    ...sections.flatMap((part,k)=>{
+      const runs=[];
+      part.forEach((open,c)=>{
+        if(!open)return;
+        const l=c?avenues[c-1]-half:6,r=c<avenues.length?avenues[c]+half:width-6;
+        if(c&&part[c-1])runs.at(-1).w=r-runs.at(-1).x;else runs.push({x:l,y:crossings[k]-half,w:r-l,h:half*2})
+      });
+      return runs
     }),
     ...avenues.map(x=>({x:x-half,y:crossings[0]-half,w:half*2,h:crossings.at(-1)-crossings[0]+half*2}))
   ];
   const doors=cells.map(([c,r])=>({x:columns[c],y:rows[r]+28}));
   const blocks=[
     ...cells.map(([c,r])=>({l:columns[c]-108,r:columns[c]+108,t:rows[r]-148,b:rows[r]+2})),
-    ...parks.map(({water:w})=>({l:w.x-w.rx-6,r:w.x+w.rx+6,t:w.y-w.ry-6,b:w.y+w.ry+6}))
+    ...venues.flatMap(v=>v.solid)
   ];
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
@@ -42,6 +70,8 @@ const streets=(()=>{
   function entrance(p){
     return doors.findIndex(d=>Math.abs(p.x-d.x)<=55 && p.y>=d.y-27 && p.y<=d.y+22);
   }
+  // The place someone is visiting: on its lot or on the pavement in front.
+  const venueAt=p=>venues.findIndex(v=>Math.abs(p.x-v.x)<=108&&p.y>=v.top&&p.y<=v.gate.y+18);
   // The pavement along the railing, where the player can fish.
   const riverside=p=>p.y>=bounds.b-20;
   // Intersect each segment with the building lots using the two axis intervals.
@@ -92,5 +122,5 @@ const streets=(()=>{
     }
     return pos
   }
-  return {width,half,rows,columns,cells,parks,avenues,crossings,junctions,roads,bounds,blocks,doors,distance,clamp,free,ground,entrance,riverside,clear,route,walk}
+  return {width,half,rows,columns,plan,shops,cells,venues,avenues,crossings,junctions,roads,bounds,blocks,doors,distance,clamp,free,ground,entrance,venueAt,riverside,clear,route,walk}
 })();

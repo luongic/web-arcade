@@ -30,7 +30,7 @@ const townArt=(()=>{
     }
     return ready
   }
-  const {rows,columns,cells,parks,avenues,crossings,junctions,roads,half,width:cityWidth,bounds}=streets;
+  const {rows,columns,cells,avenues,crossings,junctions,roads,half,width:cityWidth,bounds}=streets;
   const quay=bounds.b+18,bakedHeight=quay+330;
   const round=Math.round;
   function rect(g,x,y,w,h,c){
@@ -119,44 +119,6 @@ const townArt=(()=>{
       }
     }
   }
-  // Parks are painted at double resolution, like the shops, then shaded with the ground.
-  const parkLayers=[];
-  function parkLayer(i){
-    if(parkLayers[i])return parkLayers[i];
-    const {x:cx,top,bottom,water:w}=parks[i],h=bottom-top;
-    const tile=document.createElement('canvas');tile.width=580;tile.height=(h+80)*2;
-    const g=tile.getContext('2d');g.scale(2,2);g.translate(145-cx,60-top);
-    let seed=77+i;const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)};
-    const l=cx-108;
-    rect(g,l-1,top-1,218,h+3,'#764b62');rect(g,l,top,216,h,'#ffdeab');rect(g,l+3,top+3,210,h-6,'#52634c');rect(g,l+4,top+4,208,h-8,'#88a95d');
-    for(let n=0;n<h*3;n++)rect(g,l+6+rnd(202),top+6+rnd(h-13),1+rnd(3),1,['#a5c26b','#6f9150','#b9d07a','#789a55'][rnd(4)]);
-    // Sandy paths lead to the water from every side and circle it.
-    const sand='#f3cf9c',edge='#c79a78';
-    const band=(x,y,a,b)=>{rect(g,x-1,y-1,a+2,b+2,edge);rect(g,x,y,a,b,sand)};
-    band(cx-12,top,24,h);band(l,w.y-9,216,18);
-    oval(g,w.x,w.y,w.rx+17,w.ry+15,edge);oval(g,w.x,w.y,w.rx+16,w.ry+14,sand);
-    rect(g,cx-11,top,22,h,sand);rect(g,l,w.y-8,216,16,sand);
-    oval(g,w.x,w.y+2,w.rx+5,w.ry+5,'#7b5a72');oval(g,w.x,w.y,w.rx+5,w.ry+4,'#f0c6b0');
-    oval(g,w.x,w.y,w.rx,w.ry,'#2f6f9d');oval(g,w.x,w.y+2,w.rx-3,w.ry-4,'#4b9fc4');
-    for(let n=0;n<w.rx;n++){
-      const a=rnd(628)/100,d=rnd(80)/100;
-      rect(g,w.x+Math.cos(a)*d*w.rx,w.y+Math.sin(a)*d*w.ry,4+rnd(7),1,rnd(2)?'#8fd6e3':'#3b86b2')
-    }
-    for(const [dx,dy,s] of [[-44,14,7],[-34,22,5],[40,-18,7],[50,-10,5],[8,30,6]]){
-      oval(g,w.x+dx,w.y+dy,s,s*.55,'#3f8f58');rect(g,w.x+dx-1,w.y+dy-3,4,3,'#ff9cc0');rect(g,w.x+dx,w.y+dy-3,2,2,'#fff0c2')
-    }
-    prop(g,1,cx-72,top+86,100);prop(g,2,cx+72,top+88,96);
-    prop(g,0,cx-88,bottom-22,84);prop(g,0,cx+90,bottom-24,84,true);
-    prop(g,6,cx-44,bottom-38,27);prop(g,8,cx-70,bottom-30,19);prop(g,5,cx+48,bottom-26,48);
-    for(const x of [-88,-52,52,88])prop(g,7,cx+x,bottom-3,23);
-    return parkLayers[i]=tile
-  }
-  function drawParks(g,view){
-    parks.forEach((p,i)=>{
-      if(p.top-70>view.y+view.h||p.bottom+30<view.y||p.x+150<view.x||p.x-150>view.x+view.w)return;
-      const tile=parkLayer(i);g.drawImage(tile,p.x-145,p.top-60,290,tile.height/2)
-    })
-  }
   function pavement(g){
     let seed=428;
     const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)};
@@ -217,22 +179,18 @@ const townArt=(()=>{
   function backdrop(g,view,time,lighting){
     if(!ground)ground=bake();
     if(view.y<232){
-      // Preserve the skyline's proportions; the clouds drift more slowly than the shops.
-      const offset=-(view.x+view.w/2-cityWidth/2)*.13;
+      // The skyline is far away, so it follows the camera and slides by only slowly.
+      const middle=view.x+view.w/2,far=.15,center=middle-(middle-cityWidth/2)*far;
       rect(g,-850,view.y-1,cityWidth+1700,500,'#4941be');
-      // Wide enough to reach both edges at the far ends of the camera's travel.
-      const width=Math.ceil(Math.max(cityWidth,view.w)+Math.max(0,cityWidth-view.w)*.13+8);
-      cityLight.sky(g,cityWidth/2+offset,227,width,view.sx,time,lighting);
+      // Wide enough at both ends of the camera's travel, and tall enough on narrow screens.
+      const width=Math.ceil(Math.max(740,view.w+Math.max(0,cityWidth-view.w)*far+8));
+      cityLight.sky(g,center,227,width,view.sx,time,lighting);
     }
     g.drawImage(ground,-750,0);
-    drawParks(g,view);
     cityLight.shade(g,view,lighting);
-    for(const {water:w} of parks)for(let i=0;i<9;i++){
-      const a=i*2.4,d=.75*((i*37%100)/100);
-      rect(g,w.x+Math.cos(a)*d*w.rx+Math.sin(time+i)*3,w.y+Math.sin(a)*d*w.ry,3+2*Math.sin(time*1.7+i),1,'#e2fbffb0')
-    }
+    venues.draw(g,view,time,lighting);
     // Reflections glitter beneath the promenade.
-    for(let i=0;i<130;i++){
+    for(let i=0;i<220;i++){
       const x=i*107%(cityWidth+210)-105,y=quay+22+(i*i*7)%260;
       rect(g,x+Math.sin(time*.9+i)*6,y,5+9*Math.cos(time*1.2+i),2,'#ffc19f87')
     }
@@ -287,7 +245,7 @@ const townArt=(()=>{
     }
     // Greenery closes the view where each avenue meets the railing.
     if(view.y<320)avenues.forEach((x,i)=>{
-      prop(g,i?0:2,x-34,300,92);prop(g,i?2:0,x+34,300,92,true);prop(g,7,x,303,30)
+      prop(g,i%2?0:2,x-34,300,92);prop(g,i%2?2:0,x+34,300,92,true);prop(g,7,x,303,30)
     });
     if(view.y+view.h>quay-40)for(let x=45,i=0;x<cityWidth-20;x+=90,i++){
       if(i%3===1)prop(g,6,x,quay+4,29);
@@ -296,7 +254,7 @@ const townArt=(()=>{
     }
   }
   function motes(g,view,t){
-    for(let i=0;i<130;i++){
+    for(let i=0;i<220;i++){
       const x=(i*433+Math.sin(t*.7+i)*10)%cityWidth,y=214+(i*67+t*10)%(quay-214);
       if(x<view.x||x>view.x+view.w||y<view.y||y>view.y+view.h)continue;
       rect(g,x,y,2+(i%3),2,i%3?'#ff88a3bf':'#fff095ba')
@@ -354,5 +312,5 @@ const townArt=(()=>{
     r(-8,-38,8,2,'#ff935c');r(-5,-40,6,2,'#ffae6e');r(-11,-35,4,2,'#ff7359');r(6,-37,3,3,'#ff7654');
     g.restore()
   }
-  return {buildings,shopRects,get traffic(){return traffic},pickBuilding,load,backdrop,buildingsAndProps,foliage,motes,character,rect,oval,light};
+  return {buildings,shopRects,get traffic(){return traffic},pickBuilding,load,backdrop,buildingsAndProps,foliage,motes,character,rect,oval,light,prop};
 })();

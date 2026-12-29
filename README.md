@@ -64,7 +64,7 @@ Mặc định, đồng hồ lấy thời gian trên thiết bị và quy đổi 
 
 Chọn **Bình minh**, **Ban ngày**, **Hoàng hôn** hoặc **Ban đêm** để khám phá thành phố với ánh sáng của buổi đã chọn. Đồng hồ chuyển sang màu xanh khi xem thử. Chọn **Giờ thực**, quay về Arcade hoặc tải lại trang để kết thúc xem thử.
 
-Thành phố có hai đại lộ cắt bốn con phố, tạo thành ba ngã tư, bốn ngã ba và một góc cua, xen giữa là công viên có hồ sen. 24 xe chạy hai chiều, rẽ ở giao lộ, giữ khoảng cách và nhường 24 người đi bộ qua đường. Người chơi luôn có thể di chuyển qua phố. Khi bật tuỳ chọn giảm chuyển động của hệ điều hành, người và xe trong cảnh nền đứng yên, đồng hồ vẫn hoạt động. Thành phố tạm dừng khi mở bản đồ, mở bản thử dự án hoặc chuyển thẻ trình duyệt.
+Thành phố có bốn đại lộ cắt bốn con phố, chia thành bốn hàng, mỗi hàng năm lô: 11 tòa nhà dự án và chín công trình (sân cầu lông, sân bóng đá, hồ bơi, tháp Avengers, đu quay, chợ đêm, sân khấu và hai công viên). 10 xe chạy hai chiều, rẽ ở giao lộ, giữ khoảng cách và nhường 10 người đi bộ qua đường. Số lượng nằm ở `CARS` và `WALKERS` trong `city-life.js`. Người chơi luôn có thể di chuyển qua phố. Khi bật tuỳ chọn giảm chuyển động của hệ điều hành, người và xe trong cảnh nền đứng yên, đồng hồ vẫn hoạt động. Thành phố tạm dừng khi mở bản đồ, mở bản thử dự án hoặc chuyển thẻ trình duyệt.
 
 ## Mã nguồn
 
@@ -74,6 +74,7 @@ Thành phố có hai đại lộ cắt bốn con phố, tạo thành ba ngã tư
 - `dist/hankey.js` chuyển đổi Hangul và phím QWERTY theo bố cục hai bộ.
 - `dist/skyline.js` vẽ nền Sài Gòn theo lưới 418 × 235 pixel và phóng to đúng số nguyên lần để luôn nét. Mây, sông, thuyền, máy bay, chim, đèn cửa sổ, cây lá và đuôi mèo đều chuyển động. Bầu trời của Thành phố dùng chung phần này.
 - `dist/streets.js` định nghĩa đại lộ, phố, giao lộ, công viên, vùng va chạm, vị trí cửa và thuật toán tìm đường ngắn nhất giữa các góc phố.
+- `dist/venues.js` vẽ các công trình không phải dự án và nhân vật trong đó. Mỗi công trình có `name`, `note`, `paint` (phần tĩnh), `live` (phần động) và `glow` (đèn đêm, nếu có).
 - `dist/town-art.js` vẽ nền, tòa nhà, cảnh vật, nhân vật và chuyển động theo từng hướng.
 - `dist/city-life.js` quản lý tuyến đi bộ, làn xe, quyền vào giao lộ, phản ứng khi gặp người qua đường và cách vẽ NPC. Kích thước xe nằm trong `sprites`, kích thước NPC là `PERSON`.
 - `dist/solar-shop.js` và `dist/sessio-shop.js` vẽ tòa nhà Solar System và Sessio, vì bộ ảnh cửa hàng chỉ có chín tòa.
@@ -87,6 +88,8 @@ Thành phố có hai đại lộ cắt bốn con phố, tạo thành ba ngã tư
 - `dist/fonts/` chứa font Arcade, Nunito và giấy phép SIL Open Font License của Nunito.
 - `node test.mjs` kiểm tra mười một dự án, bộ chuyển đổi, các đường đi, vùng va chạm, lưu lượng xe, câu cá, thời gian và ánh sáng trong ngày. Dùng Node.js 18 trở lên.
 
-Nếu thay số lượng hoặc thứ tự dự án, hãy cập nhật đồng bộ lưới Arcade, thứ tự hình trong bộ ảnh cửa hàng, danh sách ô `cells` trong `streets.js` (bản đồ tự xếp theo danh sách này) và bài kiểm tra.
+Để đổi chỗ các công trình, đổi tên trong bảng `plan` ở đầu `streets.js`; đường phố và bản đồ tự cập nhật. Để thêm loại công trình mới, thêm một mục trong `venues.js` và vùng va chạm `solid` trong `streets.js`.
+
+Nếu thay số lượng hoặc thứ tự dự án, hãy cập nhật đồng bộ lưới Arcade, thứ tự hình trong bộ ảnh cửa hàng, danh sách `shops` và bảng `plan` trong `streets.js` và bài kiểm tra.
 
 Ảnh thành phố được tải khi mở chế độ này. Trình duyệt lưu ngôn ngữ, tùy chọn âm thanh danh sách địa điểm đã ghé và sổ câu cá trên thiết bị. Chế độ khám phá không dùng dữ liệu vị trí địa lý.

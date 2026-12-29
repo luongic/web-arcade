@@ -25,6 +25,10 @@ console.log('11 projects, required artwork, demos, links, IDs and all 11,172 Han
 
 const streets=vm.runInNewContext(read('streets.js')+'; streets');
 assert.equal(streets.doors.length,projects.length);
+assert.deepEqual([...streets.shops],Array.from(projects,p=>p.id),'Shops follow the order of the projects');
+assert.ok(streets.plan.every(row=>row.length===5));
+assert.equal(streets.plan[1][0],'badminton');
+assert.equal(new Set(streets.plan.flat()).size,20);
 let count=0;
 function testWalk(start,finish){
   const route=streets.route(start,finish);
@@ -54,7 +58,7 @@ const {doors}=streets;
 let seed=75029;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 for(let i=0;i<250;i++){
-  const start=streets.ground({x:rng()*1030-50,y:rng()*900+210});
+  const start=streets.ground({x:rng()*(streets.width+60)-50,y:rng()*900+210});
   assert.ok(streets.free(start));
   const end=streets.walk(start,rng()*520-260,rng()*520-260);
   assert.ok(streets.free(end));
@@ -63,10 +67,14 @@ for(let i=0;i<250;i++){
 assert.ok(streets.walk(doors[0],0,-140).y>310);
 assert.equal(streets.entrance(streets.walk(doors[0],doors[1].x-doors[0].x,0)),1);
 assert.equal(streets.entrance(streets.walk(doors[0],0,80)),-1);
-// Two avenues and four streets, with a mix of junctions.
+// Four avenues and four streets, with a mix of junctions.
 const arms=streets.junctions.map(j=>Object.values(j.legs).filter(Boolean).length);
-assert.deepEqual([4,3,2].map(n=>arms.filter(a=>a===n).length),[3,4,1]);
-for(const {water} of streets.parks)assert.ok(!streets.free(water),'Nobody walks on water');
+assert.deepEqual([4,3,2].map(n=>arms.filter(a=>a===n).length),[5,10,1]);
+for(const v of streets.venues){
+  assert.ok(streets.free(v.gate),v.id+' has a gate');assert.equal(streets.venues[streets.venueAt(v.gate)].id,v.id);
+  for(const b of v.solid)assert.ok(!streets.free({x:(b.l+b.r)/2,y:(b.t+b.b)/2}),'Nobody walks onto the court or the water');
+  for(const door of doors)testWalk(door,v.gate)
+}
 const art=vm.runInNewContext(read('town-art.js')+'; townArt',{streets,Image:class{}});
 art.buildings.forEach((b,i)=>{
   assert.equal(art.pickBuilding({x:b.x,y:b.y-45}),i);
@@ -77,6 +85,21 @@ const skyline=vm.runInNewContext(read('skyline.js')+'; skyline');
 assert.deepEqual([skyline.W,skyline.H],[418,235]);
 assert.ok(streets.riverside(streets.ground({x:542,y:1700}))&&!doors.some(streets.riverside));
 console.log('City passed tests for 110 inter-building routes, 250 ground points, keyboard collisions and eleven entrances.');
+
+const venues=vm.runInNewContext(read('venues.js')+'; venues',{streets,townArt:art});
+for(const {id} of streets.venues){const v=venues.list[id];assert.ok(v.name.length===2&&v.note.length===2&&v.paint&&v.live,id)}
+// Players stay on their side of the net and on the pitch, and never jump.
+for(let t=0;t<240;t+=.05){
+  for(const side of [-1,1])for(const i of [0,1]){
+    const a=venues.shuttler(side,i,t),b=venues.shuttler(side,i,t+.05);
+    assert.ok(a.x*side>12&&Math.abs(a.x)<90&&a.y>40&&a.y<130&&Math.hypot(a.x-b.x,a.y-b.y)<9)
+  }
+  for(const team of [0,1])for(let i=0;i<5;i++){
+    const a=venues.footballer(team,i,t),b=venues.footballer(team,i,t+.05);
+    assert.ok(Math.abs(a.x)<=90&&a.y>=20&&a.y<=276&&Math.hypot(a.x-b.x,a.y-b.y)<5)
+  }
+}
+console.log('Venues: '+streets.venues.length+' places reachable from every shop, badminton and football passed.');
 
 const light=vm.runInNewContext(read('city-light.js')+'; cityLight',{streets});
 assert.equal(light.clockText(light.localHour(Date.parse('2026-12-27T16:59:59.999Z'))),'23:59');
@@ -106,7 +129,7 @@ assert.ok(fs.existsSync('dist/art/traffic.webp'));
 const lengthOf=v=>v.path.across?v.w:v.long;
 for(const seed of [2026,7]){
   const sim=life.create(seed),{cars,walkers}=sim;
-  assert.equal(cars.length,24);assert.equal(walkers.length,24);
+  assert.equal(cars.length,life.CARS);assert.equal(walkers.length,life.WALKERS);
   assert.equal(new Set(cars.map(c=>c.type)).size,9);
   const driven=cars.map(()=>0),still=cars.map(()=>0),headings=new Set(),turned=new Set(),crossed=new Set();
   for(let t=0;t<2000;t++){
@@ -132,8 +155,8 @@ for(const seed of [2026,7]){
       }
     }
   }
-  assert.equal(headings.size,4);assert.equal(turned.size,24,'Every vehicle turns at a junction');
-  assert.ok(crossed.size>20);
+  assert.equal(headings.size,4);assert.equal(turned.size,life.CARS,'Every vehicle turns at a junction');
+  assert.ok(crossed.size>life.WALKERS*.8);
   assert.ok(walkers.every(n=>n.step>2600),'All walkers continue to move');
   assert.ok(driven.every(d=>d>2600),'Traffic continues after three minutes');
 }
@@ -151,7 +174,7 @@ assert.ok(lead.v<.1&&Math.abs(lead.x-player.x)>lead.w/2,'The vehicle stops befor
 const waitingAt=lead.x;
 for(let j=0;j<20;j++)yieldTest.advance(.1,doors[0]);
 assert.ok(Math.abs(lead.x-waitingAt)>10,'The vehicle moves away after the player leaves');
-console.log('All 24 NPCs, 24 vehicles, 8 junctions, turning, crossings, braking and restarting passed.');
+console.log('All '+life.WALKERS+' NPCs, '+life.CARS+' vehicles, 16 junctions, turning, crossings, braking and restarting passed.');
 
 const music=vm.runInNewContext(read('music.js')+'; music');
 const heard=new Set();
