@@ -71,7 +71,7 @@ Thành phố có bốn đại lộ cắt bốn con phố, chia thành bốn hàn
 
 - `dist/arcade.js` chứa danh mục dự án, URL, giao diện tiếng Việt và tiếng Anh, hiệu ứng âm thanh và thao tác trên màn hình Arcade.
 - `dist/music.js` soạn và phát nhạc nền lo-fi bằng Web Audio, không dùng tệp âm thanh. `BPM` là nhịp, `LEVEL` là âm lượng.
-- `dist/demos.js` chứa mười một bản minh họa độc lập. Câu đố tìm đường lấy cảm hứng từ tên Way to Office. Mục so sánh dùng số liệu minh họa năm 2023 hiển thị trên CiCo.
+- `dist/demos.js` chứa mười hai bản minh họa độc lập. Câu đố tìm đường lấy cảm hứng từ tên Way to Office. Mục so sánh dùng số liệu minh họa năm 2023 hiển thị trên CiCo.
 - `dist/hankey.js` chuyển đổi Hangul và phím QWERTY theo bố cục hai bộ.
 - Nút hình con mắt cạnh nút ngôn ngữ ẩn toàn bộ giao diện để chỉ xem cảnh. Bấm vào màn hình hoặc nhấn Esc để hiện lại. Trạng thái này không được lưu.
 - Nền Arcade chạy trọn một ngày từ hoàng hôn, đêm, bình minh đến trưa trong 100 giây rồi lặp lại. Bảng `DAY` trong `dist/skyline.js` đặt nhịp: số giây và giờ tương ứng.
@@ -91,7 +91,7 @@ Thành phố có bốn đại lộ cắt bốn con phố, chia thành bốn hàn
 - `font.mjs` chứa hình các chữ và bảng màu của font Arcade. Lệnh `node font.mjs` dựng lại `arcade.woff` (font màu nhiều lớp) và `arcade-face.woff` (chỉ mặt chữ, dùng cho vệt sáng). Font có A–Z, 0–9 và dấu câu cơ bản, chưa có dấu tiếng Việt.
 - `dist/title.js` điều khiển hiệu ứng của logo Web Arcade.
 - `dist/fonts/` chứa font Arcade, Nunito và giấy phép SIL Open Font License của Nunito.
-- `node test.mjs` kiểm tra mười một dự án, bộ chuyển đổi, các đường đi, vùng va chạm, lưu lượng xe, câu cá, thời gian và ánh sáng trong ngày. Dùng Node.js 18 trở lên.
+- `node test.mjs` kiểm tra mười hai dự án, bộ chuyển đổi, các đường đi, vùng va chạm, lưu lượng xe, câu cá, thời gian và ánh sáng trong ngày. Dùng Node.js 18 trở lên.
 
 Để đổi chỗ các công trình, đổi tên trong bảng `plan` ở đầu `streets.js`; đường phố và bản đồ tự cập nhật. `fountain` (công viên đài phun nước) vẫn có sẵn trong `venues.js` để đặt lại vào `plan`. Để thêm loại công trình mới, thêm một mục trong `venues.js` và vùng va chạm `solid` trong `streets.js`.
 
