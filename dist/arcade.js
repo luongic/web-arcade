@@ -20,7 +20,9 @@ const projects = [
   {id:'solar',title:'Solar System',url:'https://luongic.github.io/solarity-system-planet/',repo:'https://github.com/luongic/solarity-system-planet',
    type:['Thiên văn','Astronomy'],desc:['Bay quanh mô hình 3D Hệ Mặt Trời với kích thước, khoảng cách và vị trí các hành tinh đúng theo từng ngày.','Fly around a 3D Solar System with true sizes, distances and planet positions for any date.']},
   {id:'sessio',title:'Sessio',url:'https://sessio-training.vercel.app/',
-   type:['Quản lý lớp học','Class management'],desc:['Xếp lịch lớp, điểm danh và theo dõi tiến độ từng học viên đến buổi cuối. Đăng nhập bằng tài khoản Google.','Schedule classes, take attendance and follow each trainee to the last session. Sign in with Google.']}
+   type:['Quản lý lớp học','Class management'],desc:['Xếp lịch lớp, điểm danh và theo dõi tiến độ từng học viên đến buổi cuối. Đăng nhập bằng tài khoản Google.','Schedule classes, take attendance and follow each trainee to the last session. Sign in with Google.']},
+  {id:'daymark',title:'DayMark',url:'https://luongic.github.io/daymark/',repo:'https://github.com/luongic/daymark',
+   type:['Lịch cá nhân','Personal calendar'],desc:['Đánh dấu các ngày theo màu, viết ghi chú ngay trên lịch tháng rồi chia sẻ bằng một đường link.','Mark days in color, write notes right on the monthly calendar, then share it all with one link.']}
 ];
 const labels={
   clockTitle:['Giờ Sài Gòn','Saigon time'],live:['Giờ thực','Live time'],previewTime:['Xem thử','Preview'],

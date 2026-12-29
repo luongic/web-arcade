@@ -243,5 +243,37 @@ const demos={
       status.textContent=TOTAL+tr(' buổi · Kết thúc ',' sessions · Ends ')+long.format(date(last))+(away.size?tr(' · Nghỉ ',' · Days off: ')+away.size+tr(' buổi',''):'')
     }
     root.append(week,sheet,status);draw()
+  },
+  daymark(root){
+    intro(root,'Chọn một nhãn màu rồi bấm vào các ngày. Một ngày có thể mang nhiều nhãn.','Pick a color label, then tap the days. One day can carry several labels.');
+    const labels=[['Tập thể dục','Workout','#4c8dff'],['Học bài','Study','#35b58f'],['Đi chơi','Day out','#ff9f43']];
+    const now=new Date(),year=now.getFullYear(),month=now.getMonth(),length=new Date(year,month+1,0).getDate();
+    const blank=(new Date(year,month,1).getDay()+6)%7,marks=new Map([[3,[0]],[10,[0,1]],[17,[0]]]);
+    const locale=lang?'en':'vi',long=new Intl.DateTimeFormat(locale,{weekday:'long',day:'numeric',month:'long'});
+    const title=el('div','month-name',new Intl.DateTimeFormat(locale,{month:'long',year:'numeric'}).format(now));
+    const sheet=el('div','course month'),status=live('');
+    let chosen=0;
+    choices(root,labels.map(l=>l[lang]),i=>{chosen=i},chosen);
+    [...root.lastElementChild.children].forEach((b,i)=>b.style.setProperty('--label',labels[i][2]));
+    root.lastElementChild.classList.add('labels');
+    for(const name of lang?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['T2','T3','T4','T5','T6','T7','CN'])sheet.append(el('b','',name));
+    for(let i=0;i<blank;i++)sheet.append(el('i'));
+    const show=(cell,day)=>{
+      const own=marks.get(day)??[],part=100/own.length;
+      // Several labels share the day as stripes.
+      cell.style.background=own.length?'linear-gradient(90deg,'+own.map((n,i)=>labels[n][2]+' '+part*i+'% '+part*(i+1)+'%').join()+')':'';
+      cell.classList.toggle('marked',!!own.length);cell.setAttribute('aria-pressed',String(!!own.length));
+      cell.setAttribute('aria-label',[long.format(new Date(year,month,day)),...own.map(n=>labels[n][lang])].join(' · '));
+      status.textContent=lang?marks.size+(marks.size===1?' day marked':' days marked'):'Đã đánh dấu '+marks.size+' ngày'
+    };
+    for(let day=1;day<=length;day++){
+      const cell=button(day,()=>{
+        const own=marks.get(day)??[],next=own.includes(chosen)?own.filter(n=>n!==chosen):[...own,chosen].sort();
+        if(next.length)marks.set(day,next);else marks.delete(day);
+        beep();show(cell,day)
+      },'day');
+      sheet.append(cell);show(cell,day)
+    }
+    root.append(title,sheet,status)
   }
 };

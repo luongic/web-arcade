@@ -4,14 +4,14 @@ const townArt=(()=>{
     [10,28,404,360],[431,1,392,389],[845,0,409,389],
     [24,417,363,389],[417,459,418,347],[846,415,402,392],
     [0,879,406,366],[413,808,423,437],[841,866,413,380],
-    [0,0,184,176],[0,0,184,176]
+    [0,0,184,176],[0,0,184,176],[0,0,184,176]
   ];
   const propRects=[
     [12,0,393,406],[409,0,428,404],[840,8,411,403],
     [138,418,124,409],[408,490,405,332],[844,415,384,412],
     [13,927,380,269],[400,920,442,258],[913,895,219,298]
   ];
-  const heights=[159,169,161,175,150,168,159,179,157,172,166];
+  const heights=[159,169,161,175,150,168,159,179,157,172,166,166];
   const buildings=streets.doors.map((p,i)=>{
     const height=heights[i], width=Math.round(height*shopRects[i][2]/shopRects[i][3]);
     return {x:p.x,y:p.y-28,height,width,id:i}
@@ -197,7 +197,7 @@ const townArt=(()=>{
   }
   // Cache each furnished shop in its own high-resolution layer so the camera can
   // move smoothly without decoding/scaling the full sprite sheets every frame.
-  const shopLayers=[],painted={9:()=>solarShop.get(),10:()=>sessioShop.get()};
+  const shopLayers=[],painted={9:()=>solarShop.get(),10:()=>sessioShop.get(),11:()=>daymarkShop.get()};
   function shopLayer(i){
     if(shopLayers[i])return shopLayers[i];
     const tile=document.createElement('canvas');tile.width=580;tile.height=416;

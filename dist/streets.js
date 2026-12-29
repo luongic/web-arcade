@@ -8,10 +8,10 @@ const streets=(()=>{
     ['tower','styles','color','farm','wheel'],
     ['badminton','office','sessio','match','football'],
     ['orbit','maru','lake','pool','market'],
-    ['city','hankey','solar','fountain','stage']
+    ['city','hankey','solar','daymark','stage']
   ];
   // Project ids in the order of `projects` in arcade.js.
-  const shops=['styles','color','farm','office','match','orbit','maru','city','hankey','solar','sessio'];
+  const shops=['styles','color','farm','office','match','orbit','maru','city','hankey','solar','sessio','daymark'];
   // Tall places also cover the stretch of street below them, so keep them off the last row.
   const tall=new Set(['lake','football']);
   // Ground nobody can walk on, measured from the middle of a place's top edge.

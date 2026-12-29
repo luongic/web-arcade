@@ -155,3 +155,14 @@ border()
 for(let x of [9,21]){layer(()=>{rect(x,2,2,5,lilac);rect(x,2,1,4,white)})}
 layer(()=>{line(22,25,24,27,'2f9e63',2);line(24,27,28,22,'2f9e63',2);line(22,24,24,26,lime);line(24,26,28,21,lime)})
 save('sessio')
+// The DayMark icon: a day circled by hand on a calendar page, between sky and meadow
+cut(2,3,28,27,4,'4a9df5');rect(2,12,28,6,'6db4f8');rect(2,18,28,8,'93ccfc');rect(7,3,18,1,'8cc6ff')
+cut(5,6,22,24,3,'c9dcf2');cut(5,6,21,24,3,white)
+rect(2,26,28,2,'8fcf5a');rect(4,25,9,1,'8fcf5a');rect(23,25,6,1,'8fcf5a');rect(3,28,26,1,'5fb03f');rect(5,29,22,1,'5fb03f');rect(7,27,5,1,'b9e67e');rect(20,27,4,1,'b9e67e')
+// The pen starts at the upper left, goes round and overshoots.
+for(let [x,y,w,h] of [[11,11,9,2],[9,12,3,2],[8,13,2,3],[7,15,2,6],[8,20,2,2],[9,21,3,2],[11,22,9,2],[19,21,3,2],[21,19,2,3],[22,15,2,5],[21,13,2,3],[19,11,3,3],[17,10,3,2]])rect(x,y,w,h,'246bde')
+rect(12,11,6,1,'5f9bf5');rect(7,15,1,5,'5f9bf5')
+rect(15,14,2,7,'1e304b');rect(13,15,2,2,'1e304b')
+border()
+for(let x of [10,20]){layer(()=>{rect(x,2,2,6,'3c5681');rect(x,2,1,4,'7f9bc8')})}
+save('daymark')
