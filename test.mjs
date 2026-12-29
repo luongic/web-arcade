@@ -216,3 +216,23 @@ for(const night of [0,1])for(const power of [0,1]){
 }
 for(const bad of ['','{','null','[]','{"carp":3}','{"carp":[-1,2,3],"eel":[1,2,3]}'])assert.equal(fishing.create(bad).total,0);
 console.log('Fishing: casting, bites, 600 fights, day and night fish and saved log passed. Catch rates '+rate.map(r=>Math.round(r*100)).join(' ')+'%.');
+
+import {build,letters,palettes} from './font.mjs';
+import {inflateSync} from 'node:zlib';
+// The published fonts match the drawing script, and hold every letter of the logo.
+for(const [file,colour] of [['arcade',true],['arcade-face',false]]){
+  const data=fs.readFileSync('dist/fonts/'+file+'.woff'),tables=build(colour);
+  assert.equal(data.toString('latin1',0,4),'wOFF');assert.equal(data.readUInt32BE(8),data.length);
+  assert.equal(data.readUInt16BE(12),Object.keys(tables).length);
+  for(let i=0;i<data.readUInt16BE(12);i++){
+    const at=44+20*i,tag=data.toString('latin1',at,at+4),[start,size,full]=[4,8,12].map(n=>data.readUInt32BE(at+n));
+    const raw=data.subarray(start,start+size),table=size<full?inflateSync(raw):raw;
+    assert.equal(table.length,full);
+    if(tag!=='head')assert.ok(table.equals(tables[tag]),file+' '+tag+' is out of date, run node font.mjs')
+  }
+}
+for(const shape of Object.values(letters)){const rows=shape.split('/');assert.equal(rows.length,9);assert.equal(new Set(rows.map(r=>r.length)).size,1)}
+assert.ok(palettes.every(p=>p.length===17));
+const drawn=[...read('index.html').matchAll(/data-letter="(.)">(.)</g)];
+assert.equal(drawn.map(m=>m[1]).join(''),'WEBARCADE');assert.ok(drawn.every(m=>m[1]===m[2]&&letters[m[1]]));
+console.log('Typeface: '+Object.keys(letters).length+' letters in '+palettes.length+' colourings, both font files up to date.');

@@ -1,5 +1,11 @@
 @font-face{font-family:Nunito;src:url(fonts/400Regular.woff) format('woff');font-weight:400;font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/700Bold.woff) format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Arcade;src:url(fonts/arcade.woff) format('woff');font-display:block}
+@font-face{font-family:Arcade Face;src:url(fonts/arcade-face.woff) format('woff');font-display:block}
+@font-palette-values --gold{font-family:Arcade;base-palette:0}
+@font-palette-values --cream{font-family:Arcade;base-palette:1}
+@font-palette-values --mint{font-family:Arcade;base-palette:2}
+@font-palette-values --pink{font-family:Arcade;base-palette:3}
 :root{
   color-scheme:dark;--ink:#1e1139;--cream:#fff9df;--gold:#ffda56;--panel:#241b45;--muted:#d7d2ef;
   --cut:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
@@ -43,7 +49,29 @@ nav{gap:clamp(22px,2.7vw,48px)}
 main{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:clamp(24px,4.5vh,58px) 0 clamp(42px,7.3vh,95px);gap:clamp(70px,11.5vh,152px)}
 .intro{text-align:center}
 h1{width:min(57vw,86vh,960px);margin:0 auto}
-h1 img{width:100%;height:auto;filter:drop-shadow(0 6px #45215138)}
+/* The logo is live text in its own colour font. One em is 43 of the font's squares and the
+   words are 251 wide; title.js then rounds a square to whole screen pixels. */
+h1{display:flex;justify-content:center;container-type:inline-size}
+.logo{--px:calc(1em/43);font:16.86cqw/1 Arcade,monospace;white-space:pre;cursor:default;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 calc(1em/29) #45215138)}
+.logo i,.logo b{display:inline-block;position:relative;font:inherit}
+.cream b{font-palette:--cream}.gold b{font-palette:--gold}
+/* A band of light, cut to the letter faces. */
+.logo b:after{content:attr(data-letter);position:absolute;inset:0;font-family:Arcade Face;color:transparent;background:linear-gradient(105deg,transparent 42%,#ffffffd9 42% 54%,transparent 54% 60%,#ffffff80 60% 65%,transparent 65%) 130% 0/300% 100% no-repeat;-webkit-background-clip:text;background-clip:text;pointer-events:none}
+.logo.enter i{animation:letter-in .62s calc(var(--n)*70ms) both}
+.logo.wave i{animation:letter-wave .5s calc(var(--n)*60ms)}
+.logo.enter b:after{animation:letter-shine .5s calc(.95s + var(--n)*55ms) steps(14)}
+.logo.wave b:after{animation:letter-shine .5s calc(var(--n)*55ms) steps(14)}
+.logo b.hop{animation:letter-hop .42s}
+.logo b.mint{font-palette:--mint}.logo b.pink{font-palette:--pink}
+@keyframes letter-in{
+ 0%{transform:translateY(calc(var(--px)*-34));opacity:0;animation-timing-function:steps(8)}
+ 45%{transform:translateY(calc(var(--px)*2));opacity:1;animation-timing-function:steps(4)}
+ 65%{transform:translateY(calc(var(--px)*-5));animation-timing-function:steps(3)}
+ 85%{transform:translateY(calc(var(--px)*1));animation-timing-function:steps(1)}
+}
+@keyframes letter-wave{0%,100%{transform:none;animation-timing-function:steps(4)}45%{transform:translateY(calc(var(--px)*-4));animation-timing-function:steps(4)}}
+@keyframes letter-hop{0%,100%{transform:none;animation-timing-function:steps(5)}40%{transform:translateY(calc(var(--px)*-7));animation-timing-function:steps(5)}75%{transform:translateY(calc(var(--px)*1));animation-timing-function:steps(1)}}
+@keyframes letter-shine{from{background-position:130% 0}to{background-position:-30% 0}}
 .tagline{margin-top:clamp(10px,1.7vh,24px);justify-content:center;font-size:clamp(1.125rem,1.54vw,1.5rem);color:#fffbea;text-shadow:0 2px 0 #46235f,0 0 5px #522258;letter-spacing:.01em}
 .gallery{width:min(81vw,116vh,1200px);display:flex;flex-direction:column;gap:clamp(24px,4.6vh,58px);align-items:center}
 .projects{width:100%;display:grid;grid-template-columns:repeat(11,1fr);gap:clamp(8px,.9vw,16px)}
@@ -136,6 +164,7 @@ kbd{min-width:29px;height:26px;padding:1px 7px 2px;text-align:center;background:
  .panel{padding-inline:14px}.action{font-size:.925rem;gap:5px}.nav-link{font-size:.8125rem}}
 @media(max-width:345px){.brand img:last-child{width:65px}.brand img:first-child{width:30px}nav{gap:8px}.square{height:32px;width:32px}.action .icon{display:none}}
 @media(prefers-reduced-motion:reduce){
+ .logo i,.logo b,.logo b:after{animation:none!important}
  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 @media(max-width:620px){

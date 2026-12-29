@@ -107,41 +107,6 @@ rect(9,2,10,3,red);rect(19,3,6,3,red);rect(4,8,12,4,red);rect(7,5,11,6,red);rect
 line(19,7,11,15,'a9263c',2);line(17,6,10,13,red,2);line(20,7,25,12,'f14949',2)
 rect(14,14,5,2,'ffcf90');rect(18,13,4,3,'ffcf90');rect(13,15,4,1,'ffcf90')
 rect(8,27,16,3,'37336c');rect(12,27,8,2,bone);border();save('luong')
-// Two-colour, extruded logotype. Each glyph has an individual light/shadow pass.
-const title={
-W:['110000011','110000011','110000011','110000011','110111011','110111011','111111111','111101111','011000110'],
-E:['1111111','1111111','1100000','1100000','1111110','1111110','1100000','1111111','1111111'],
-B:['1111110','1111111','1100011','1100011','1111110','1100011','1100011','1111111','1111110'],
-A:['0011100','0111110','1110111','1100011','1100011','1111111','1111111','1100011','1100011'],
-R:['1111110','1111111','1100011','1100011','1111110','1111100','1101110','1100111','1100011'],
-C:['0111110','1111111','1100011','1100000','1100000','1100000','1100011','1111111','0111110'],
-D:['1111100','1111110','1100111','1100011','1100011','1100011','1100111','1111110','1111100']
-}
-let x=5
-for(let [i,ch] of [...'WEB ARCADE'].entries()){
- if(ch===' '){x+=10;continue}
- let grid=title[ch],on=(j,k)=>grid[j]?.[k]==='1'
- for(let j=0;j<9;j++)for(let k=0;k<grid[j].length;k++)if(on(j,k)){
-  let a=x+k*3,b=4+j*3,gloss=i<3?['fffef5','fffaeb','fff7dc','fff5d5','fff2cd','ffe3ad','ffd69b','ffc38b','ffad78']:['fff38f','ffed78','ffe666','ffdc50','ffcf44','ffc03a','ffb432','ffa52d','ff912e']
-  rect(a,b,3,3,gloss[j])
-  if(!on(j,k-1))rect(a,b,1,3,i<3?'ffffff':'fff79e')
-  if(!on(j-1,k))rect(a,b,3,1,i<3?'ffffff':'ffffd1')
-  if(!on(j,k+1))rect(a+2,b,1,3,i<3?'fcb682':'f88c24')
-  if(!on(j+1,k))rect(a,b+2,3,1,i<3?'ec865e':'ef6328')
- }
- x+=grid[0].length*3+5
-}
-let face=new Map(px)
-for(let dy=5;dy>=1;dy--)for(let key of face.keys()){let [a,b]=key.split(',').map(Number);dot(a,b+dy,dy<3?'de4750':'962552')}
-px=new Map([...px,...face]);border('221337',3,true)
-// Eliminate small openings in the extrusion and outer stroke.
-for(let a=8;a<x-8;a++)for(let b=3;b<38;b++){
-  if(px.has(a+','+b))continue
-  if(px.has(a+','+(b-1))&&[1,2,3,4].some(j=>px.has(a+','+(b+j))))dot(a,b,'221337')
-}
-let plate=px;px=new Map()
-for(let key of plate.keys()){let [a,b]=key.split(',').map(Number);dot(a,b+2,'451e57')}
-px=new Map([...px,...plate]);save('web-arcade',x,43)
 const word={
 L:'110000/110000/110000/110000/110000/110000/111111/111111',
 U:'110011/110011/110011/110011/110011/110011/111111/011110',
@@ -151,7 +116,7 @@ G:'011111/111111/110000/110000/110111/110011/111111/011110',
 i:'11/11/00/11/11/11/11/11',
 C:'011110/111111/110011/110000/110000/110011/111111/011110'
 }
-x=0
+let x=0
 for(let ch of 'LUONGiC'){
  let grid=word[ch].split('/')
  grid.forEach((row,y)=>[...row].forEach((v,j)=>v==='1'&&dot(x+j,y,ch==='i'&&y<2?'ffd245':white)))

@@ -82,7 +82,9 @@ Thành phố có hai đại lộ cắt bốn con phố, tạo thành ba ngã tư
 - `dist/fishing.js` chứa luật câu cá, danh sách cá (`fish`), hình pixel và cách vẽ cần câu.
 - `dist/explore.js` quản lý đồng hồ, điều khiển, bản đồ, camera và chuyển chế độ.
 - `dist/art/` chứa nền Sài Gòn tách lớp (`skyline.webp`), bản tĩnh (`saigon.webp`), ba bộ ảnh đồ họa thành phố dạng WebP và các biểu tượng SVG. Lệnh `node draw.mjs` dựng lại các tệp SVG.
-- `dist/fonts/` chứa Nunito và giấy phép SIL Open Font License.
+- `font.mjs` chứa hình các chữ và bảng màu của font Arcade. Lệnh `node font.mjs` dựng lại `arcade.woff` (font màu nhiều lớp) và `arcade-face.woff` (chỉ mặt chữ, dùng cho vệt sáng). Font có A–Z, 0–9 và dấu câu cơ bản, chưa có dấu tiếng Việt.
+- `dist/title.js` điều khiển hiệu ứng của logo Web Arcade.
+- `dist/fonts/` chứa font Arcade, Nunito và giấy phép SIL Open Font License của Nunito.
 - `node test.mjs` kiểm tra mười một dự án, bộ chuyển đổi, các đường đi, vùng va chạm, lưu lượng xe, câu cá, thời gian và ánh sáng trong ngày. Dùng Node.js 18 trở lên.
 
 Nếu thay số lượng hoặc thứ tự dự án, hãy cập nhật đồng bộ lưới Arcade, thứ tự hình trong bộ ảnh cửa hàng, danh sách ô `cells` trong `streets.js` (bản đồ tự xếp theo danh sách này) và bài kiểm tra.
