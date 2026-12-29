@@ -29,7 +29,7 @@ const labels={
   map:['Bản đồ','Map'],mapTitle:['Bản đồ thành phố','City map'],mapTip:['Chọn một điểm đến để Lương tự đi tới cửa.','Pick a destination and Lương will walk to the entrance.'],
   earn:['Nhấn Enter hoặc Mở website ở cửa mỗi tòa nhà để được thêm 1 lượt câu.','Press Enter or Open site at any building to earn 1 more cast.'],
   visited:['Đã ghé','Visited'],move:['Di chuyển','Move'],touchHint:['Chạm vào đường hoặc tòa nhà để đi tới.','Tap the street or a building to walk there.'],
-  subtitle:["Henley's Web Show Case","Henley's Web Show Case"],profile:['Hồ sơ','Profile'],
+  subtitle:["Henley's Web Showcase","Henley's Web Showcase"],profile:['Hồ sơ','Profile'],
   open:['Mở website','Open site'],demo:['Thử nhanh','Quick demo'],random:['Ngẫu nhiên','Random pick'],
   clear:['Bỏ chọn','Clear'],choose:['Chọn dự án','Select project'],on:['Bật nhạc và âm thanh','Turn on music and sounds'],off:['Tắt nhạc và âm thanh','Turn off music and sounds'],
   fishing:['Câu cá','Fishing'],river:['Bờ sông','Riverside'],fishbook:['Sổ câu cá','Fishing log'],
