@@ -284,3 +284,4 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
 .couple-name:is(:hover,:focus-visible) i{color:#fff}
 /* Focusing a sign near the edge must not scroll the city sideways. */
 #town,#signs{overflow:clip}
+#world{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

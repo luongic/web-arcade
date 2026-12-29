@@ -33,6 +33,7 @@ Chọn Thành phố ở đầu trang. Lương xuất hiện ở cửa dự án �
 | Thao tác | Điều khiển |
 | --- | --- |
 | Đi bộ | WASD, phím mũi tên hoặc cụm nút cảm ứng |
+| Đi theo chuột hoặc ngón tay | Nhấn giữ trên thành phố, thả ra để dừng |
 | Tự đi tới đích | Bấm vào mặt đường, tòa nhà, biển tên hoặc chọn từ bản đồ |
 | Dừng chuyến đi tự động | Esc hoặc tự điều khiển |
 | Xem giờ và đổi ánh sáng | Bấm đồng hồ ở đầu màn hình, chọn một buổi hoặc Giờ thực |

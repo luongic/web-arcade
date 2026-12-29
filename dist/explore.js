@@ -130,7 +130,10 @@
   let active=false,loaded=false,error=false,frame=0,stamp=0;
   let p=null,near=-1,target=-1,path=[],lastProject=-1,view,age=1,cheer=null,step=0,dir='down',moving=false;
   const visited=new Set((storage.read('city-visits')||'').split(',').filter(id=>projects.some(q=>q.id===id)));
-  function resetInput(){game.drop();keys.clear();touches.clear();document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
+  // A held press on the city: the character walks after the pointer until it is let go.
+  let lead=null,led=false;
+  const HOLD=200;
+  function resetInput(){lead=null;game.drop();keys.clear();touches.clear();document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
   // Even a key tap shorter than one animation frame should take one small step.
   function firstStep(direction){
     const [x,y]=vectors[direction];stopRoute();
@@ -253,13 +256,33 @@
   function stopRoute(){
     if(path.length||target>=0){path=[];target=-1;sync()}
   }
+  // Where to step next on the way to the pointer, going around whatever stands between.
+  function follow(){
+    if(!lead)return null;
+    if(!lead.on){
+      if(performance.now()-lead.since<HOLD)return null;
+      lead.on=led=true;stopRoute()
+    }
+    const goal=streets.ground({x:view.x+lead.x/view.zoom,y:view.y+lead.y/view.zoom});
+    lead.goal=goal;lead.away=distance(p,goal);
+    if(lead.away<5)return null;
+    if(streets.clear(p,goal)){lead.next=null;return goal}
+    // The way round is worked out a few times a second, or on reaching a corner.
+    if(!lead.next||age-lead.asked>.15||distance(p,lead.next)<2){lead.next=streets.route(p,goal)[0]??null;lead.asked=age}
+    return lead.next
+  }
   function move(dt){
     let dx=0,dy=0;
     for(const v of new Set([...keys,...touches.values()])){
       dx+=vectors[v][0];dy+=vectors[v][1]
     }
-    const prev=p;
-    if(dx||dy){
+    const prev=p,next=dx||dy?null:follow();
+    if(next){
+      dx=next.x-p.x;dy=next.y-p.y;
+      // Unhurried close to the pointer, quicker the farther it is.
+      const d=Math.hypot(dx,dy),travel=Math.min(d,dt*clamp(lead.away*2.4,80,280));
+      p=streets.walk(p,dx*travel/d,dy*travel/d)
+    }else if(dx||dy){
       stopRoute();
       const speed=dt*189/Math.hypot(dx,dy);
       p=streets.walk(p,dx*speed,dy*speed)
@@ -307,7 +330,7 @@
   function render(now){
     frame=0;
     const elapsed=stamp?(now-stamp)/1000:0;
-    if(stamp&&!path.length&&!keys.size&&!touches.size&&!moving&&!game.busy&&elapsed<1/30&&Math.abs(view.x-position().x)+Math.abs(view.y-position().y)<.3){resume();return}
+    if(stamp&&!lead&&!path.length&&!keys.size&&!touches.size&&!moving&&!game.busy&&elapsed<1/30&&Math.abs(view.x-position().x)+Math.abs(view.y-position().y)<.3){resume();return}
     const dt=Math.min(path.length ? .35 : .095,elapsed);stamp=now;
     age+=dt;move(dt);shore();
     if(cheer&&age>cheer.until){cheer=null;sync()}
@@ -334,6 +357,10 @@
       }
       const end=path.at(-1);
       oval(ctx,end.x,end.y,10,5,'#ffbb4acc');oval(ctx,end.x,end.y,7,3,'#fff4ca')
+    }
+    if(lead?.on&&lead.away>=5){
+      const {x,y}=lead.goal,r=Math.sin(age*7);
+      oval(ctx,x,y,11+r,5.5+r*.5,'#ffbb4acc');oval(ctx,x,y,7.5+r,3.6+r*.5,'#fff4ca')
     }
     townArt.motes(ctx,view,clock);
     cityLife.draw(ctx,view,crowd,clock,currentLight.lit,townArt.traffic,p,()=>townArt.character(ctx,p,clock,dir,moving,step));
@@ -429,8 +456,20 @@
   let playing=false;
   world.addEventListener('pointerdown',e=>{
     playing=active&&loaded&&bank&&!e.button&&(game.busy||view.y+e.offsetY/view.zoom>streets.bounds.b+8);
-    if(playing){world.setPointerCapture(e.pointerId);pull()}
+    if(playing){world.setPointerCapture(e.pointerId);pull();return}
+    if(!active||!loaded||lead||e.button||e.ctrlKey)return;
+    led=false;lead={id:e.pointerId,x:e.offsetX,y:e.offsetY,since:performance.now(),on:false};
+    world.setPointerCapture(e.pointerId);focusGame();resume()
   });
+  world.addEventListener('pointermove',e=>{
+    if(lead?.id!==e.pointerId)return;
+    // Dragging clearly means "follow me", so there is no need to wait.
+    if(!lead.on&&Math.hypot(e.offsetX-lead.x,e.offsetY-lead.y)>12)lead.since=0;
+    if(lead.on||!lead.since){lead.x=e.offsetX;lead.y=e.offsetY}
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(type,e=>{if(lead?.id===e.pointerId)lead=null});
+  // A long touch would otherwise open the browser's own menu.
+  world.addEventListener('contextmenu',e=>{if(lead||led)e.preventDefault()});
   for(const type of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(type,()=>{if(playing)game.release()});
   for(const box of [modal,directory,fishbook])box.addEventListener('close',()=>{if(active){focusGame();resume()}});
   new MutationObserver(()=>{if(modal.open&&active)freeze()}).observe(modal,{attributes:true,attributeFilter:['open']});
@@ -441,6 +480,8 @@
   });
   world.addEventListener('click',e=>{
     if(playing){playing=false;findBuilding();return}
+    // Letting go after leading the character is not a press on what lies beneath.
+    if(led){led=false;return}
     if(!active||!loaded)return;
     const bounds=world.getBoundingClientRect();
     const point={x:view.x+(e.clientX-bounds.left)/view.zoom,y:view.y+(e.clientY-bounds.top)/view.zoom};
@@ -472,7 +513,7 @@
     const action=key==='enter'||key==='e'||e.code==='Space';
     if(bank&&action&&[world,document.body,castButton].includes(e.target)){e.preventDefault();if(!e.repeat)pull();return}
     if(key==='escape'){
-      if(game.busy)game.cancel();else if(path.length)stopRoute();else changeMode(false);return
+      if(game.busy)game.cancel();else if(lead)lead=null;else if(path.length)stopRoute();else changeMode(false);return
     }
     if(Object.hasOwn(directions,key)){
       e.preventDefault();if(!loaded||game.phase==='reel')return;game.cancel();focusGame();if(!e.repeat&&!keys.has(directions[key]))firstStep(directions[key]);keys.add(directions[key]);return
