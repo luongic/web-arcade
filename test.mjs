@@ -86,7 +86,7 @@ assert.deepEqual([skyline.W,skyline.H],[418,235]);
 assert.ok(streets.riverside(streets.ground({x:542,y:1700}))&&!doors.some(streets.riverside));
 console.log('City passed tests for 110 inter-building routes, 250 ground points, keyboard collisions and eleven entrances.');
 
-const venues=vm.runInNewContext(read('venues.js')+'; venues',{streets,townArt:art});
+const venues=vm.runInNewContext(read('heroes.js')+read('venues.js')+'; venues',{streets,townArt:art});
 for(const {id} of streets.venues){const v=venues.list[id];assert.ok(v.name.length===2&&v.note.length===2&&v.paint&&v.live,id)}
 // Players stay on their side of the net and on the pitch, and never jump.
 for(let t=0;t<240;t+=.05){
@@ -99,6 +99,25 @@ for(let t=0;t<240;t+=.05){
     assert.ok(Math.abs(a.x)<=90&&a.y>=20&&a.y<=276&&Math.hypot(a.x-b.x,a.y-b.y)<5)
   }
 }
+// Heroes: Iron Man goes up, lands on the deck and rejoins his round; the shield returns.
+{
+  const {squad}=venues,quiet={save(){},restore(){},translate(){},scale(){},fillRect(){},beginPath(){},ellipse(){},arc(){},fill(){},strokeText(){},fillText(){},drawImage(){},createRadialGradient:()=>({addColorStop(){}})};
+  const tower=streets.venues.find(v=>v.id==='tower'),at=(x,y)=>venues.pickHero({x:tower.x+x,y:tower.top+y});
+  for(const begin of [1,3.3,6,8.4]){
+    const t0=begin*100;squad.draw(quiet,t0);
+    assert.deepEqual([at(-46,150),at(44,150),at(78,145),at(0,60)],['cap','thor','hulk',null]);
+    for(const id of ['cap','thor','hulk','iron']){assert.ok(squad.start(id));assert.ok(!squad.start(id),'no restart while busy')}
+    let high=0,deck=0,last=squad.iron(t0);
+    for(let t=t0;t<t0+18;t+=.02){
+      squad.draw(quiet,t);const p=squad.iron(t);high=Math.min(high,p.y);if(p.mode==='stand')deck+=.02;
+      if(p.seen&&last.seen)assert.ok(Math.hypot(p.x-last.x,p.y-last.y)<24,'Iron Man never jumps');last=p
+    }
+    assert.ok(high<-300&&deck>2&&last.mode==='orbit')
+  }
+  const out=squad.shieldAt(0),back=squad.shieldAt(9),far=squad.shieldAt(1.15);
+  assert.ok(Math.hypot(out.x-back.x,out.y-back.y)<1&&far.x-out.x>100)
+}
+console.log('Heroes: four acts start on a press, end and can run again passed.');
 console.log('Venues: '+streets.venues.length+' places reachable from every shop, badminton and football passed.');
 
 const light=vm.runInNewContext(read('city-light.js')+'; cityLight',{streets});

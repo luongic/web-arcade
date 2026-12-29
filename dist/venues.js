@@ -97,6 +97,8 @@ const venues=(()=>{
   }
 
   const cape=(color,dark)=>r=>{r(-10,-18,3,15,ink);r(-9,-17,2,13,color);r(7,-18,3,15,ink);r(8,-17,2,13,dark)};
+  // The heroes at the tower, who perform when pressed.
+  const squad=heroes({rect,oval,light,line,person,hash,clamp,ease,ink,cape});
   const stripes=(g,x,y,w,a,b)=>{rect(g,x-2,y-2,w+4,15,ink);for(let i=0;i<w/7;i++){const c=Math.min(7,w-i*7);rect(g,x+i*7,y,c,9,i%2?b:a);rect(g,x+i*7+1,y+9,c-2,2,i%2?b:a)}rect(g,x,y,w,2,'#ffffff60')};
   // The swimmers, all women.
   const bathers=[
@@ -235,16 +237,7 @@ const venues=(()=>{
       live(g,t,lit){
         light(g,-3,-44,34+Math.sin(t*2)*3,'rgba(120,230,255,'+(.18+.4*lit)+')');
         if(t%1.6<.8){rect(g,-31,-125,5,5,'#ff4d5e');light(g,-28,-122,14,'#ff3c4ea0')}
-        // An armoured flyer circles the tower, passing behind it on the way back.
-        const a=t*.8,x=Math.cos(a)*84-4,y=-26+Math.sin(a)*22+Math.sin(t*3)*2,way=Math.sin(a)>0?-1:1;
-        if(Math.sin(a)>0||Math.abs(x+4)>50){
-          g.save();g.translate(Math.round(x),Math.round(y));g.scale(way*.8,.8);const r=(...v)=>rect(g,...v);
-          r(-20,-1,9,4,'#ffb347');r(-24,0,6,2,'#fff3a8');r(-12,-4,14,9,ink);r(-11,-3,12,7,'#d5323f');r(-6,-3,4,7,'#ffc94a');r(0,-6,11,11,ink);r(1,-5,9,9,'#d5323f');r(4,-4,6,6,'#ffd766');r(7,-2,3,1,'#bff8ff');r(2,3,10,4,ink);r(3,4,8,2,'#ffc94a');g.restore();
-          light(g,x-way*16,y,11,'#ffb34790')
-        }
-        person(g,-46,163,{top:'#2f62c4',bottom:'#2b4a94',hair:'#2f62c4',extra:r=>{r(-6,-16,12,2,'#fff');r(6,-20,13,13,ink);r(7,-19,11,11,'#e23b4a');r(9,-17,7,7,'#fff');r(11,-15,3,3,'#2f62c4')}});
-        person(g,44,163,{top:'#4a5170',bottom:'#343a55',hair:'#f0c766',long:true,extra:r=>{cape('#d5323f','#9c2435')(r);r(9,-17,2,14,'#8a5a3a');r(6,-22,9,7,ink);r(7,-21,7,5,'#cfd8e8')}});
-        person(g,74,163+Math.sin(t*2)*.6,{top:'#63b552',bottom:'#7a4fb0',skin:'#7bcf66',hair:'#263a26',size:1})
+        squad.draw(g,t)
       }
     },
     fountain:{
@@ -376,7 +369,8 @@ const venues=(()=>{
     for(const v of streets.venues){
       const up=list[v.id].rise??60;
       if(v.top-up>view.y+view.h||v.bottom+BELOW<view.y||v.x+SIDE<view.x||v.x-SIDE>view.x+view.w)continue;
-      const {day,night,sun,glow}=layer(v),put=(image,alpha)=>{if(alpha>.002){g.globalAlpha=alpha;g.drawImage(image,v.x-SIDE,v.top-up,SIDE*2,image.height/2);g.globalAlpha=1}};
+      const jolt=v.id==='tower'?squad.jolt(t):0;
+      const {day,night,sun,glow}=layer(v),put=(image,alpha)=>{if(alpha>.002){g.globalAlpha=alpha;g.drawImage(image,v.x-SIDE+jolt,v.top-up,SIDE*2,image.height/2);g.globalAlpha=1}};
       put(day,1);put(night,lighting.night*.6);put(sun,lighting.day*.14);if(glow)put(glow,lighting.lit);
       g.save();g.translate(v.x,v.top);list[v.id].live(g,t,lighting.lit);g.restore();
       const base=v.bottom+3;
@@ -391,5 +385,8 @@ const venues=(()=>{
     const g=canvas.getContext('2d');g.drawImage(day,(SIDE-w/2)*2,top*2,w*2,tall*2,0,0,canvas.width,canvas.height);
     if(!art.rise){g.scale(132/w,132/w);g.translate(w/2,6);art.live(g,3.4,0)}
   }
-  return {list,draw,thumbnail,shuttler,footballer,ballAt}
+  // The hero at a point in the city, or null.
+  const tower=streets.venues.find(v=>v.id==='tower');
+  const pickHero=p=>tower?squad.pick(p.x-tower.x,p.y-tower.top):null;
+  return {squad,pickHero,list,draw,thumbnail,shuttler,footballer,ballAt}
 })();

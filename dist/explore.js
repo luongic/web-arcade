@@ -128,7 +128,7 @@
   // Read letters by position, so WASD also works while a Korean layout is active.
   const command=e=>/^Key[WASDEM]$/.test(e.code||'')?e.code.slice(3).toLowerCase():e.key.toLowerCase();
   let active=false,loaded=false,error=false,frame=0,stamp=0;
-  let p=null,near=-1,target=-1,path=[],lastProject=-1,view,age=1,step=0,dir='down',moving=false;
+  let p=null,near=-1,target=-1,path=[],lastProject=-1,view,age=1,cheer=null,step=0,dir='down',moving=false;
   const visited=new Set((storage.read('city-visits')||'').split(',').filter(id=>projects.some(q=>q.id===id)));
   function resetInput(){game.drop();keys.clear();touches.clear();document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
   // Even a key tap shorter than one animation frame should take one small step.
@@ -209,10 +209,17 @@
     if(error)message=tr('Không tải được tranh. Bấm để thử lại.','Artwork unavailable. Tap to retry.');
     else if(!loaded)message=tr('Đang mở thành phố…','Opening the city…');
     else if(target>=0)message=tr('Đang tới ','Walking to ')+projects[target].title;
+    else if(cheer&&!show&&!bank)message=venues.squad.cheers[cheer.id][lang];
     else if(!show&&!bank&&!path.length)message=spot>=0?venues.list[streets.venues[spot].id].name[lang]+' · '+venues.list[streets.venues[spot].id].note[lang]:tr('Chọn tòa nhà hoặc đi đến cửa để mở dự án.','Pick a building or walk to its door to open a project.');
     status.textContent=message;status.hidden=!message;
     status.classList.toggle('error',error);
     status.onclick=error?openArt:null
+  }
+  // A press on one of the heroes at the tower. With reduced motion only the text appears.
+  function callHero(id){
+    focusGame();
+    if(!reduced.matches){if(!venues.squad.start(id))return;venues.squad.play(id)}
+    cheer={id,until:age+venues.squad.LENGTH[id]};sync()
   }
   function arrive(n,announce){
     if(n===near)return;
@@ -298,6 +305,7 @@
     if(stamp&&!path.length&&!keys.size&&!touches.size&&!moving&&!game.busy&&elapsed<1/30&&Math.abs(view.x-position().x)+Math.abs(view.y-position().y)<.3){resume();return}
     const dt=Math.min(path.length ? .35 : .095,elapsed);stamp=now;
     age+=dt;move(dt);shore();
+    if(cheer&&age>cheer.until){cheer=null;sync()}
     const to=position(),factor=reduced.matches?1:1-Math.exp(-13*dt);
     view.x+=(to.x-view.x)*factor;view.y+=(to.y-view.y)*factor;
     const xView=round(view.x*view.sx),yView=round(view.y*view.sy);
@@ -416,14 +424,16 @@
   new MutationObserver(()=>{if(modal.open&&active)freeze()}).observe(modal,{attributes:true,attributeFilter:['open']});
   world.addEventListener('pointermove',e=>{
     if(!active||!loaded||e.pointerType!=='mouse')return;
-    const i=townArt.pickBuilding({x:view.x+e.offsetX/view.zoom,y:view.y+e.offsetY/view.zoom});
-    world.style.cursor=i<0?'crosshair':'pointer'
+    const point={x:view.x+e.offsetX/view.zoom,y:view.y+e.offsetY/view.zoom};
+    world.style.cursor=townArt.pickBuilding(point)<0&&!venues.pickHero(point)?'crosshair':'pointer'
   });
   world.addEventListener('click',e=>{
     if(playing){playing=false;findBuilding();return}
     if(!active||!loaded)return;
     const bounds=world.getBoundingClientRect();
     const point={x:view.x+(e.clientX-bounds.left)/view.zoom,y:view.y+(e.clientY-bounds.top)/view.zoom};
+    const hero=venues.pickHero(point);
+    if(hero){callHero(hero);return}
     const i=townArt.pickBuilding(point);
     if(i>=0){go(i);return}
     // A tap on a court, a building or anything else solid leads to its gate.
