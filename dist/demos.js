@@ -206,5 +206,42 @@ const demos={
     }
     slider.oninput=draw;root.append(sky,slider);
     choices(root,planets.map(p=>p[0]),i=>{chosen=i;draw()},chosen);root.append(status)
+  },
+  sessio(root){
+    intro(root,'Chọn ngày học trong tuần. Bấm vào một buổi để báo nghỉ và xem ngày kết thúc lùi lại.','Pick the class days. Tap a session to take it off and watch the end date move.');
+    const names=lang?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['T2','T3','T4','T5','T6','T7','CN'];
+    const TOTAL=6,start=Date.UTC(2027,0,4),days=new Set([0,2]),away=new Set(); // 4 January 2027 is a Monday
+    const date=d=>new Date(start+d*864e5);
+    const long=new Intl.DateTimeFormat(lang?'en':'vi',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+    const week=el('div','course week'),sheet=el('div','course'),status=live('');
+    week.setAttribute('role','group');week.setAttribute('aria-label',tr('Ngày học','Class days'));
+    names.forEach((name,i)=>week.append(button(name,()=>{
+      // A class needs at least one day a week.
+      if(days.has(i)&&days.size===1){beep('miss');return}
+      if(!days.delete(i))days.add(i);
+      away.clear();beep();draw()
+    })));
+    function draw(focus=-1){
+      [...week.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(days.has(i))));
+      const held=[];
+      for(let d=0;held.length<TOTAL;d++)if(days.has(d%7)&&!away.has(d))held.push(d);
+      const last=held.at(-1);
+      sheet.replaceChildren();
+      for(let d=0;d<=last-last%7+6;d++){
+        const n=date(d).getUTCDate(),off=away.has(d),number=held.indexOf(d)+1;
+        if(!off&&!number){sheet.append(el('span','',n));continue}
+        const cell=button(n,()=>{
+          if(away.has(d))away.delete(d);
+          else if(away.size>=3){beep('miss');status.textContent=tr('Bản thử chỉ cho nghỉ tối đa ba buổi.','This demo allows up to three days off.');return}
+          else away.add(d);
+          beep();draw(d)
+        },'session'+(off?' off':d===last?' last':''));
+        cell.dataset.day=d;cell.setAttribute('aria-label',long.format(date(d))+' · '+(off?tr('nghỉ','day off'):tr('buổi ','session ')+number));
+        sheet.append(cell)
+      }
+      if(focus>=0)sheet.querySelector('[data-day="'+focus+'"]')?.focus({preventScroll:true});
+      status.textContent=TOTAL+tr(' buổi · Kết thúc ',' sessions · Ends ')+long.format(date(last))+(away.size?tr(' · Nghỉ ',' · Days off: ')+away.size+tr(' buổi',''):'')
+    }
+    root.append(week,sheet,status);draw()
   }
 };

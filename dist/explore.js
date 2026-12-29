@@ -150,7 +150,7 @@
     sign.onclick=()=>{focusGame();go(i)};
     place.onclick=()=>{directory.close();go(i)};
     $('#signs').append(sign);$('.locations').append(place);
-    // The map mirrors the streets: four rows, with the parks in between.
+    // The map mirrors the streets: four rows, with the park among them.
     const [column,row]=streets.cells[i];
     place.style.gridArea=(row+1)+'/'+(column+1);
     signs.push(sign);places.push(place)

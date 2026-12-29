@@ -1,6 +1,6 @@
 # LUONGiC · Web Arcade
 
-Bộ sưu tập 10 dự án web của Lê Hiền Lương, với hai chế độ dùng chung danh mục dự án. Không cần cài thư viện, chạy máy chủ API hay thực hiện bước biên dịch.
+Bộ sưu tập 11 dự án web của Lê Hiền Lương, với hai chế độ dùng chung danh mục dự án. Không cần cài thư viện, chạy máy chủ API hay thực hiện bước biên dịch.
 
 ## Chạy và triển khai
 
@@ -64,26 +64,26 @@ Mặc định, đồng hồ lấy thời gian trên thiết bị và quy đổi 
 
 Chọn **Bình minh**, **Ban ngày**, **Hoàng hôn** hoặc **Ban đêm** để khám phá thành phố với ánh sáng của buổi đã chọn. Đồng hồ chuyển sang màu xanh khi xem thử. Chọn **Giờ thực**, quay về Arcade hoặc tải lại trang để kết thúc xem thử.
 
-Thành phố có hai đại lộ cắt bốn con phố, tạo thành ba ngã tư, bốn ngã ba và một góc cua, xen giữa là hai công viên. 24 xe chạy hai chiều, rẽ ở giao lộ, giữ khoảng cách và nhường 24 người đi bộ qua đường. Người chơi luôn có thể di chuyển qua phố. Khi bật tuỳ chọn giảm chuyển động của hệ điều hành, người và xe trong cảnh nền đứng yên, đồng hồ vẫn hoạt động. Thành phố tạm dừng khi mở bản đồ, mở bản thử dự án hoặc chuyển thẻ trình duyệt.
+Thành phố có hai đại lộ cắt bốn con phố, tạo thành ba ngã tư, bốn ngã ba và một góc cua, xen giữa là công viên có hồ sen. 24 xe chạy hai chiều, rẽ ở giao lộ, giữ khoảng cách và nhường 24 người đi bộ qua đường. Người chơi luôn có thể di chuyển qua phố. Khi bật tuỳ chọn giảm chuyển động của hệ điều hành, người và xe trong cảnh nền đứng yên, đồng hồ vẫn hoạt động. Thành phố tạm dừng khi mở bản đồ, mở bản thử dự án hoặc chuyển thẻ trình duyệt.
 
 ## Mã nguồn
 
 - `dist/arcade.js` chứa danh mục dự án, URL, giao diện tiếng Việt và tiếng Anh, hiệu ứng âm thanh và thao tác trên màn hình Arcade.
 - `dist/music.js` soạn và phát nhạc nền lo-fi bằng Web Audio, không dùng tệp âm thanh. `BPM` là nhịp, `LEVEL` là âm lượng.
-- `dist/demos.js` chứa mười bản minh họa độc lập. Câu đố tìm đường lấy cảm hứng từ tên Way to Office. Mục so sánh dùng số liệu minh họa năm 2023 hiển thị trên CiCo.
+- `dist/demos.js` chứa mười một bản minh họa độc lập. Câu đố tìm đường lấy cảm hứng từ tên Way to Office. Mục so sánh dùng số liệu minh họa năm 2023 hiển thị trên CiCo.
 - `dist/hankey.js` chuyển đổi Hangul và phím QWERTY theo bố cục hai bộ.
 - `dist/skyline.js` vẽ nền Sài Gòn theo lưới 418 × 235 pixel và phóng to đúng số nguyên lần để luôn nét. Mây, sông, thuyền, máy bay, chim, đèn cửa sổ, cây lá và đuôi mèo đều chuyển động. Bầu trời của Thành phố dùng chung phần này.
 - `dist/streets.js` định nghĩa đại lộ, phố, giao lộ, công viên, vùng va chạm, vị trí cửa và thuật toán tìm đường ngắn nhất giữa các góc phố.
 - `dist/town-art.js` vẽ nền, tòa nhà, cảnh vật, nhân vật và chuyển động theo từng hướng.
 - `dist/city-life.js` quản lý tuyến đi bộ, làn xe, quyền vào giao lộ, phản ứng khi gặp người qua đường và cách vẽ NPC. Kích thước xe nằm trong `sprites`, kích thước NPC là `PERSON`.
-- `dist/solar-shop.js` vẽ tòa nhà Solar System, vì bộ ảnh cửa hàng chỉ có chín tòa.
+- `dist/solar-shop.js` và `dist/sessio-shop.js` vẽ tòa nhà Solar System và Sessio, vì bộ ảnh cửa hàng chỉ có chín tòa.
 - `dist/vehicle-art.js` vẽ mặt trước và mặt sau của xe khi chạy dọc đại lộ.
 - `dist/city-light.js` định nghĩa lịch ánh sáng, bảng màu, vùng cửa sổ, đèn và bầu trời.
 - `dist/fishing.js` chứa luật câu cá, danh sách cá (`fish`), hình pixel và cách vẽ cần câu.
 - `dist/explore.js` quản lý đồng hồ, điều khiển, bản đồ, camera và chuyển chế độ.
 - `dist/art/` chứa nền Sài Gòn tách lớp (`skyline.webp`), bản tĩnh (`saigon.webp`), ba bộ ảnh đồ họa thành phố dạng WebP và các biểu tượng SVG. Lệnh `node draw.mjs` dựng lại các tệp SVG.
 - `dist/fonts/` chứa Nunito và giấy phép SIL Open Font License.
-- `node test.mjs` kiểm tra mười dự án, bộ chuyển đổi, các đường đi, vùng va chạm, lưu lượng xe, câu cá, thời gian và ánh sáng trong ngày. Dùng Node.js 18 trở lên.
+- `node test.mjs` kiểm tra mười một dự án, bộ chuyển đổi, các đường đi, vùng va chạm, lưu lượng xe, câu cá, thời gian và ánh sáng trong ngày. Dùng Node.js 18 trở lên.
 
 Nếu thay số lượng hoặc thứ tự dự án, hãy cập nhật đồng bộ lưới Arcade, thứ tự hình trong bộ ảnh cửa hàng, danh sách ô `cells` trong `streets.js` (bản đồ tự xếp theo danh sách này) và bài kiểm tra.
 

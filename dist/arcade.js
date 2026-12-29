@@ -18,7 +18,9 @@ const projects = [
   {id:'hankey',title:'HanKey',url:'https://luongic.github.io/HanKey/',repo:'https://github.com/luongic/HanKey',
    type:['Bàn phím','Keyboard'],desc:['Đổi chữ Hàn sang phím QWERTY và ngược lại. Thử gõ tên tiếng Hàn để tạo biệt danh.','Convert Korean to QWERTY keystrokes and back. Try typing your name to create a new username.']},
   {id:'solar',title:'Solar System',url:'https://luongic.github.io/solarity-system-planet/',repo:'https://github.com/luongic/solarity-system-planet',
-   type:['Thiên văn','Astronomy'],desc:['Bay quanh mô hình 3D Hệ Mặt Trời với kích thước, khoảng cách và vị trí các hành tinh đúng theo từng ngày.','Fly around a 3D Solar System with true sizes, distances and planet positions for any date.']}
+   type:['Thiên văn','Astronomy'],desc:['Bay quanh mô hình 3D Hệ Mặt Trời với kích thước, khoảng cách và vị trí các hành tinh đúng theo từng ngày.','Fly around a 3D Solar System with true sizes, distances and planet positions for any date.']},
+  {id:'sessio',title:'Sessio',url:'https://sessio-training.vercel.app/',
+   type:['Quản lý lớp học','Class management'],desc:['Xếp lịch lớp, điểm danh và theo dõi tiến độ từng học viên đến buổi cuối. Đăng nhập bằng tài khoản Google.','Schedule classes, take attendance and follow each trainee to the last session. Sign in with Google.']}
 ];
 const labels={
   clockTitle:['Giờ Sài Gòn','Saigon time'],live:['Giờ thực','Live time'],previewTime:['Xem thử','Preview'],
@@ -150,7 +152,7 @@ document.addEventListener('keydown',e=>{
     deselect();beep('back');return
   }
   const moves={ArrowLeft:-1,ArrowRight:1};
-  if(window.matchMedia('(max-width:800px)').matches){moves.ArrowUp=-5;moves.ArrowDown=5}
+  if(window.matchMedia('(max-width:800px)').matches){moves.ArrowUp=-6;moves.ArrowDown=6}
   if(Object.hasOwn(moves,e.key)||onTab&&['Home','End'].includes(e.key)){
     e.preventDefault();select(e.key==='Home'?0:e.key==='End'?tabs.length-1:neighbour(moves[e.key]),true);beep();return;
   }

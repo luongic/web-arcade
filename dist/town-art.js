@@ -4,14 +4,14 @@ const townArt=(()=>{
     [10,28,404,360],[431,1,392,389],[845,0,409,389],
     [24,417,363,389],[417,459,418,347],[846,415,402,392],
     [0,879,406,366],[413,808,423,437],[841,866,413,380],
-    [0,0,184,176]
+    [0,0,184,176],[0,0,184,176]
   ];
   const propRects=[
     [12,0,393,406],[409,0,428,404],[840,8,411,403],
     [138,418,124,409],[408,490,405,332],[844,415,384,412],
     [13,927,380,269],[400,920,442,258],[913,895,219,298]
   ];
-  const heights=[159,169,161,175,150,168,159,179,157,172];
+  const heights=[159,169,161,175,150,168,159,179,157,172,166];
   const buildings=streets.doors.map((p,i)=>{
     const height=heights[i], width=Math.round(height*shopRects[i][2]/shopRects[i][3]);
     return {x:p.x,y:p.y-28,height,width,id:i}
@@ -123,7 +123,7 @@ const townArt=(()=>{
   const parkLayers=[];
   function parkLayer(i){
     if(parkLayers[i])return parkLayers[i];
-    const {x:cx,top,bottom,water:w,lake}=parks[i],h=bottom-top;
+    const {x:cx,top,bottom,water:w}=parks[i],h=bottom-top;
     const tile=document.createElement('canvas');tile.width=580;tile.height=(h+80)*2;
     const g=tile.getContext('2d');g.scale(2,2);g.translate(145-cx,60-top);
     let seed=77+i;const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)};
@@ -142,26 +142,13 @@ const townArt=(()=>{
       const a=rnd(628)/100,d=rnd(80)/100;
       rect(g,w.x+Math.cos(a)*d*w.rx,w.y+Math.sin(a)*d*w.ry,4+rnd(7),1,rnd(2)?'#8fd6e3':'#3b86b2')
     }
-    if(lake){
-      for(const [dx,dy,s] of [[-44,14,7],[-34,22,5],[40,-18,7],[50,-10,5],[8,30,6]]){
-        oval(g,w.x+dx,w.y+dy,s,s*.55,'#3f8f58');rect(g,w.x+dx-1,w.y+dy-3,4,3,'#ff9cc0');rect(g,w.x+dx,w.y+dy-3,2,2,'#fff0c2')
-      }
-    }else{
-      // Stone fountain.
-      oval(g,w.x,w.y+4,15,7,'#7b5a72');oval(g,w.x,w.y+2,15,7,'#e9c0b0');oval(g,w.x,w.y+1,12,5,'#8fd6e3');
-      rect(g,w.x-3,w.y-17,6,18,'#a87889');rect(g,w.x-2,w.y-17,3,18,'#f0c6b0');
-      oval(g,w.x,w.y-17,9,4,'#a87889');oval(g,w.x,w.y-18,9,4,'#f0c6b0');oval(g,w.x,w.y-18,6,2,'#c9f3f2')
+    for(const [dx,dy,s] of [[-44,14,7],[-34,22,5],[40,-18,7],[50,-10,5],[8,30,6]]){
+      oval(g,w.x+dx,w.y+dy,s,s*.55,'#3f8f58');rect(g,w.x+dx-1,w.y+dy-3,4,3,'#ff9cc0');rect(g,w.x+dx,w.y+dy-3,2,2,'#fff0c2')
     }
-    if(lake){
-      prop(g,1,cx-72,top+86,100);prop(g,2,cx+72,top+88,96);
-      prop(g,0,cx-88,bottom-22,84);prop(g,0,cx+90,bottom-24,84,true);
-      prop(g,6,cx-44,bottom-38,27);prop(g,8,cx-70,bottom-30,19);prop(g,5,cx+48,bottom-26,48);
-      for(const x of [-88,-52,52,88])prop(g,7,cx+x,bottom-3,23)
-    }else{
-      prop(g,1,cx-80,top+58,82);prop(g,2,cx+80,top+60,82);
-      prop(g,6,cx-72,bottom-24,25);prop(g,6,cx+72,bottom-24,25);
-      for(const x of [-88,-52,52,88])prop(g,7,cx+x,bottom-2,22)
-    }
+    prop(g,1,cx-72,top+86,100);prop(g,2,cx+72,top+88,96);
+    prop(g,0,cx-88,bottom-22,84);prop(g,0,cx+90,bottom-24,84,true);
+    prop(g,6,cx-44,bottom-38,27);prop(g,8,cx-70,bottom-30,19);prop(g,5,cx+48,bottom-26,48);
+    for(const x of [-88,-52,52,88])prop(g,7,cx+x,bottom-3,23);
     return parkLayers[i]=tile
   }
   function drawParks(g,view){
@@ -252,7 +239,7 @@ const townArt=(()=>{
   }
   // Cache each furnished shop in its own high-resolution layer so the camera can
   // move smoothly without decoding/scaling the full sprite sheets every frame.
-  const shopLayers=[];
+  const shopLayers=[],painted={9:()=>solarShop.get(),10:()=>sessioShop.get()};
   function shopLayer(i){
     if(shopLayers[i])return shopLayers[i];
     const tile=document.createElement('canvas');tile.width=580;tile.height=416;
@@ -266,7 +253,7 @@ const townArt=(()=>{
     g.fillStyle='#5b304f32';g.beginPath();g.moveTo(x-b.width/2,base-2);
     g.lineTo(x-b.width/2-27,base+19);g.lineTo(x+b.width/2-25,base+19);
     g.lineTo(x+b.width/2,base);g.closePath();g.fill();
-    image(g,i===9?solarShop.get():stores,shopRects[i],x,base,b.height);
+    image(g,painted[i]?.()??stores,shopRects[i],x,base,b.height);
     prop(g,7,x-96,base+1,17);prop(g,7,x+96,base+1,17,true);
     if(i%3===1)prop(g,5,x+96,base+4,48);
     else if(i%3===2)prop(g,6,x-95,base+3,28);

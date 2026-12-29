@@ -235,9 +235,9 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
  #clock-choices button{min-height:33px}
 }
 
-/* Ten projects make two rows of five on small screens. */
+/* Eleven projects make two rows of six on small screens. */
 @media(max-width:800px){
- .gallery .projects{grid-template-columns:repeat(5,1fr);width:min(100%,460px);max-width:none;gap:14px 9px}
+ .gallery .projects{grid-template-columns:repeat(6,1fr);width:min(100%,500px);max-width:none;gap:14px 8px}
  .gallery .socket{inset:6px;border-width:2px}
 }
 

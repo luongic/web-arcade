@@ -1,15 +1,14 @@
-// The walkable city: two avenues cross four streets, with two parks between the shops.
+// The walkable city: two avenues cross four streets, with a lake park between the shops.
 // Coordinates are in scene pixels. A character's position is the midpoint of their feet.
 const streets=(()=>{
   const width=1084,half=48;
   const columns=[170,542,914],rows=[310,630,950,1270];
   const avenues=[356,728],crossings=rows.map(y=>y+96);
   const bounds={l:19,r:width-19,t:311,b:1440};
-  // Shops by [column, row]. The two free cells hold parks.
-  const cells=[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[0,3],[1,3],[2,3]];
+  // Shops by [column, row]. The free cell holds a park.
+  const cells=[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[0,3],[1,3],[2,3],[1,1]];
   const parks=[
-    {cell:[1,1],lake:false,x:542,top:482,bottom:632,water:{x:542,y:562,rx:42,ry:24}},
-    {cell:[2,2],lake:true,x:914,top:802,bottom:1098,water:{x:914,y:952,rx:74,ry:42}}
+    {cell:[2,2],x:914,top:802,bottom:1098,water:{x:914,y:952,rx:74,ry:42}}
   ];
   // Which parts of each street exist: west of, between and east of the avenues.
   // Missing parts turn a crossroads into a T-junction or a corner.

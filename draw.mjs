@@ -181,3 +181,12 @@ layer(()=>{rect(6,9,3,3,'c9483f');rect(6,9,2,2,'ff8a5c')})
 layer(()=>{rect(20,7,2,2,'ffdf9a')})
 layer(()=>{oval(8,24,2,2,'d99a55');oval(8,23,2,1,'ffd796');rect(4,24,9,1,'fff0c4')})
 save('solar')
+// A class calendar with the Sessio mark: an S that starts from a dot
+cut(4,6,25,24,2,'8f86c9');cut(4,5,24,23,2,white);cut(4,5,24,7,2,'5a52d6');rect(4,9,24,3,'5a52d6');rect(6,5,20,1,'a7a4ff');rect(4,11,24,1,'3f389f')
+rect(6,14,2,12,'ece4f7')
+rect(13,14,8,2,'221a4a');rect(11,15,2,4,'221a4a');rect(12,18,8,2,'221a4a');rect(19,19,2,5,'221a4a');rect(14,23,6,2,'221a4a')
+rect(10,23,2,2,'ff9d2e');rect(10,23,2,1,gold)
+border()
+for(let x of [9,21]){layer(()=>{rect(x,2,2,5,lilac);rect(x,2,1,4,white)})}
+layer(()=>{line(22,25,24,27,'2f9e63',2);line(24,27,28,22,'2f9e63',2);line(22,24,24,26,lime);line(24,26,28,21,lime)})
+save('sessio')

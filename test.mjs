@@ -12,7 +12,7 @@ for(let i=0;i<11172;i++){
 }
 const projects=vm.runInNewContext(read('arcade.js').split('const labels=')[0]+'; projects');
 const demos=vm.runInNewContext(read('demos.js')+'; demos');
-assert.equal(new Set(projects.map(p=>p.url)).size,10);
+assert.equal(new Set(projects.map(p=>p.url)).size,11);
 assert.deepEqual(Object.keys(demos).sort(),Array.from(projects,p=>p.id).sort());
 for(const p of projects)assert.ok(fs.existsSync('dist/art/'+p.id+'.svg'));
 const ids=[...read('index.html').matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
@@ -21,7 +21,7 @@ for(const [,name] of read('index.html').matchAll(/(?:href|src)="([^"]+)"/g)){
  if(name.startsWith('#'))assert.ok(ids.includes(name.slice(1)));
  else if(!name.startsWith('https:'))assert.ok(fs.existsSync('dist/'+name));
 }
-console.log('10 projects, required artwork, demos, links, IDs and all 11,172 Hangul syllables passed.');
+console.log('11 projects, required artwork, demos, links, IDs and all 11,172 Hangul syllables passed.');
 
 const streets=vm.runInNewContext(read('streets.js')+'; streets');
 assert.equal(streets.doors.length,projects.length);
@@ -49,7 +49,7 @@ streets.doors.forEach((start,i)=>{
     count++
   }
 });
-assert.equal(count,90);
+assert.equal(count,110);
 const {doors}=streets;
 let seed=75029;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -76,7 +76,7 @@ for(const a of ['saigon','skyline','props','shops'])assert.ok(fs.existsSync('dis
 const skyline=vm.runInNewContext(read('skyline.js')+'; skyline');
 assert.deepEqual([skyline.W,skyline.H],[418,235]);
 assert.ok(streets.riverside(streets.ground({x:542,y:1700}))&&!doors.some(streets.riverside));
-console.log('City passed tests for 90 inter-building routes, 250 ground points, keyboard collisions and ten entrances.');
+console.log('City passed tests for 110 inter-building routes, 250 ground points, keyboard collisions and eleven entrances.');
 
 const light=vm.runInNewContext(read('city-light.js')+'; cityLight',{streets});
 assert.equal(light.clockText(light.localHour(Date.parse('2026-12-27T16:59:59.999Z'))),'23:59');
