@@ -72,6 +72,8 @@ Thành phố có bốn đại lộ cắt bốn con phố, chia thành bốn hàn
 - `dist/music.js` soạn và phát nhạc nền lo-fi bằng Web Audio, không dùng tệp âm thanh. `BPM` là nhịp, `LEVEL` là âm lượng.
 - `dist/demos.js` chứa mười một bản minh họa độc lập. Câu đố tìm đường lấy cảm hứng từ tên Way to Office. Mục so sánh dùng số liệu minh họa năm 2023 hiển thị trên CiCo.
 - `dist/hankey.js` chuyển đổi Hangul và phím QWERTY theo bố cục hai bộ.
+- Nút hình con mắt cạnh nút ngôn ngữ ẩn toàn bộ giao diện để chỉ xem cảnh. Bấm vào màn hình hoặc nhấn Esc để hiện lại. Trạng thái này không được lưu.
+- Nền Arcade chạy trọn một ngày từ hoàng hôn, đêm, bình minh đến trưa trong 100 giây rồi lặp lại. Bảng `DAY` trong `dist/skyline.js` đặt nhịp: số giây và giờ tương ứng.
 - `dist/skyline.js` vẽ nền Sài Gòn theo lưới 418 × 235 pixel và phóng to đúng số nguyên lần để luôn nét. Mây, sông, thuyền, máy bay, chim, đèn cửa sổ, cây lá và đuôi mèo đều chuyển động. Bầu trời của Thành phố dùng chung phần này.
 - `dist/streets.js` định nghĩa đại lộ, phố, giao lộ, công viên, vùng va chạm, vị trí cửa và thuật toán tìm đường ngắn nhất giữa các góc phố.
 - `dist/heroes.js` vẽ bốn siêu anh hùng ở tháp Avengers và hoạt ảnh khi bấm vào họ: Hulk dậm nứt đất, Thor gọi sấm chớp, Cap quăng khiên, Iron Man bay lên rồi đáp xuống sân bay của tháp. `LENGTH` là độ dài mỗi hoạt ảnh, tính bằng giây.

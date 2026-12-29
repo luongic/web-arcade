@@ -33,6 +33,7 @@ const labels={
   open:['Mở website','Open site'],demo:['Thử nhanh','Quick demo'],random:['Ngẫu nhiên','Random pick'],
   clear:['Bỏ chọn','Clear'],choose:['Chọn dự án','Select project'],on:['Bật nhạc và âm thanh','Turn on music and sounds'],off:['Tắt nhạc và âm thanh','Turn off music and sounds'],
   fishing:['Câu cá','Fishing'],river:['Bờ sông','Riverside'],fishbook:['Sổ câu cá','Fishing log'],
+  hideUi:['Ẩn giao diện, chỉ xem cảnh','Hide the interface and enjoy the view'],showUi:['Bấm vào màn hình hoặc nhấn Esc để hiện lại','Click anywhere or press Esc to bring everything back'],
   close:['Đóng','Close'],note:['Bản minh họa riêng cho Web Arcade.','A mini demo created for Web Arcade.']
 };
 const $=s=>document.querySelector(s);
@@ -115,11 +116,30 @@ function translate(){
   document.documentElement.lang=lang?'en':'vi';
   document.querySelectorAll('[data-t]').forEach(node=>node.textContent=t(node.dataset.t));
   $('#lang').textContent=lang?'VI':'EN';$('#lang').setAttribute('aria-label',tr('Switch to English','Chuyển sang tiếng Việt'));
+  $('#hide-ui').title=t('hideUi');$('#hide-ui').setAttribute('aria-label',t('hideUi'));
   $('#close').setAttribute('aria-label',t('close'));tablist.setAttribute('aria-label',t('choose'));
   $('.gallery').setAttribute('aria-label',t('choose'));audioLabel();select(selected,false,false);
 }
 $('#lang').onclick=()=>{lang=1-lang;storage.write('lang',lang?'en':'vi');translate();beep()};
 $('#audio').onclick=()=>{enabled=!enabled;storage.write('audio',enabled?'on':'off');audioLabel();beep('go');playMusic()};
+// Scenery only: everything but the moving picture is hidden until the next click or Esc.
+// Nothing is stored, so a reload always starts with the interface in place.
+const veil=$('#show-ui');
+function scenery(on){
+  if(on===!veil.hidden)return;
+  veil.hidden=!on;document.body.classList.toggle('scenery',on);beep(on?'go':'back');
+  (on?veil:$('#hide-ui')).focus({preventScroll:true})
+}
+$('#hide-ui').onclick=()=>scenery(true);
+veil.onclick=()=>scenery(false);
+// Hidden controls must not react to keys. In the city, walking still works.
+window.addEventListener('keydown',e=>{
+  if(veil.hidden||e.altKey||e.metaKey||e.ctrlKey)return;
+  const walk=document.body.classList.contains('exploring')&&/^(Arrow(Up|Down|Left|Right)|Key[WASD])$/.test(e.code);
+  if(walk)return;
+  e.stopPropagation();
+  if(['Escape','Enter',' ','Tab'].includes(e.key)){e.preventDefault();if(!e.repeat&&e.key!=='Tab')scenery(false)}
+},true);
 $('#random').onclick=()=>{select(selected<0?Math.floor(Math.random()*tabs.length):neighbour(1+Math.floor(Math.random()*(tabs.length-1))));beep('go')};
 $('#launch').onclick=$('#demo-link').onclick=()=>beep('go');
 let clearDemo;

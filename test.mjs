@@ -83,6 +83,18 @@ art.buildings.forEach((b,i)=>{
 for(const a of ['saigon','skyline','props','shops'])assert.ok(fs.existsSync('dist/art/'+a+'.webp'));
 const skyline=vm.runInNewContext(read('skyline.js')+'; skyline');
 assert.deepEqual([skyline.W,skyline.H],[418,235]);
+{
+  // The Arcade day opens at dusk, loops without a jump, and always has the sun or moon in turn.
+  const length=skyline.DAY.at(-1)[0],hours=new Set();
+  assert.ok(Math.abs(skyline.hourAt(0)-skyline.hourAt(length-.001))<.01);
+  for(let s=0;s<length*2;s+=.05){
+    const a=skyline.hourAt(s),b=skyline.hourAt(s+.05);hours.add(Math.floor(a));
+    assert.ok((b-a+24)%24<.05,'time runs smoothly');
+    for(const place of ['sunAt','moonAt']){const p=skyline[place](a),q=skyline[place](b);if(p&&q)assert.ok(Math.abs(p.x-q.x)<4&&Math.abs(p.y-q.y)<14)}
+    if(a>7&&a<17)assert.ok(skyline.sunAt(a)&&!skyline.moonAt(a));if(a>20||a<4)assert.ok(skyline.moonAt(a)&&!skyline.sunAt(a))
+  }
+  assert.equal(hours.size,24)
+}
 assert.ok(streets.riverside(streets.ground({x:542,y:1700}))&&!doors.some(streets.riverside));
 console.log('City passed tests for 110 inter-building routes, 250 ground points, keyboard collisions and eleven entrances.');
 

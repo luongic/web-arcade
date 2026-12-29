@@ -72,35 +72,54 @@ const skyline=(()=>{
   function disc(g,cx,cy,r,color){
     for(let y=-r;y<=r;y++){const d=round(Math.sqrt((r+.35)**2-y*y));px(g,cx-d,cy+y,2*d,1,color)}
   }
+  const blend=(a,b,k)=>{
+    const part=(c,i)=>parseInt(c.slice(i,i+2),16);
+    return 'rgb('+[1,3,5].map(i=>round(part(a,i)+(part(b,i)-part(a,i))*k)).join()+')'
+  };
+  // --- A whole day, over and over, for the Arcade ---
+  // Each stop is a number of seconds and the hour reached by then. The day opens at dusk
+  // and lingers there; the quiet middle of the day and of the night pass faster.
+  const DAY=[[0,17.55],[12,17.8],[24,19.1],[48,28.7],[64,31.3],[90,40],[100,41.55]];
+  const LENGTH=DAY.at(-1)[0];
+  function hourAt(seconds){
+    const s=seconds%LENGTH,i=DAY.findIndex(([at])=>at>s),[a,from]=DAY[i-1],[b,to]=DAY[i];
+    return (from+(to-from)*(s-a)/(b-a))%24
+  }
+  // Sun and moon rise on the left and set on the right, behind the city. Without an hour
+  // they keep the place they have in the painting.
+  function arc(hour,rise,set,x0,x1,low,high,bend){
+    const f=((hour-rise+24)%24)/(set-rise);
+    return f>1?null:{x:round(x0+(x1-x0)*f),y:round(low-(low-high)*Math.sin(Math.PI*f)**bend)}
+  }
+  const sunAt=hour=>hour===undefined?{x:317,y:107}:arc(hour,5.2,18.6,70,336,162,30,.68);
+  const moonAt=hour=>hour===undefined?{x:317,y:101}:arc(hour,18.7,29.6,66,372,158,30,.6);
   function sun(g,t,light){
-    const x=317,y=107,dusk=1-Math.max(light.day,light.night);
+    const s=sunAt(light.hour),m=moonAt(light.hour),bright=clamp(light.day,0,1);
     g.save();
-    if(light.night<1){
-      g.globalAlpha=1-light.night;
+    if(s&&light.night<1){
+      const {x,y}=s,alpha=light.hour===undefined?1-light.night:1;
       // Glow in stepped rings that breathe slowly.
       const breathe=round(Math.sin(t*.8)*1.6);
-      for(const [r,a] of [[30,.1],[24,.13],[19,.18]]){
-        const alpha=g.globalAlpha;g.globalAlpha=alpha*a;disc(g,x,y,r+breathe,light.day>.5?'#fffbe0':'#ff9a6b');g.globalAlpha=alpha
-      }
-      disc(g,x,y,12,light.day>.5?'#fffde0':'#ffe27c');disc(g,x-1,y-2,9,light.day>.5?'#ffffff':'#ffef9c')
+      for(const [r,a] of [[30,.1],[24,.13],[19,.18]]){g.globalAlpha=alpha*a;disc(g,x,y,r+breathe,blend('#ff9a6b','#fffbe0',bright))}
+      g.globalAlpha=alpha;
+      disc(g,x,y,12,blend('#ffe27c','#fffde0',bright));disc(g,x-1,y-2,9,blend('#ffef9c','#ffffff',bright))
     }
-    if(light.night>.72){
-      g.globalAlpha=(light.night-.72)/.28;
-      const my=101;
-      g.save();g.globalAlpha*=.13;disc(g,x,my,20,'#98c4ff');disc(g,x,my,15,'#b9d8ff');g.restore();
+    if(m&&light.night>.72){
+      const {x,y}=m,alpha=(light.night-.72)/.28;
+      g.globalAlpha=alpha*.13;disc(g,x,y,20,'#98c4ff');disc(g,x,y,15,'#b9d8ff');g.globalAlpha=alpha;
       for(let j=-9;j<=9;j++){
         const edge=round(Math.sqrt(86-j*j)),cut=6-round(Math.sqrt(Math.max(0,74-(j+3)**2)));
-        px(g,x-edge,my+j,Math.max(0,edge+Math.min(edge,cut)),1,'#fff6cf')
+        px(g,x-edge,y+j,Math.max(0,edge+Math.min(edge,cut)),1,'#fff6cf')
       }
     }
-    g.restore();return dusk
+    g.restore()
   }
   function stars(g,t,light){
-    const count=light.night>.35?150:46;
     g.save();
-    for(let i=0;i<count;i++){
-      const x=round(noise(i+1)*W),y=round(noise(i+71)**1.4*(light.night>.35?120:62));
-      const power=light.night>.35?light.night:(1-light.day)*.85*(1-y/90);
+    for(let i=0;i<150;i++){
+      const x=round(noise(i+1)*W),y=round(noise(i+71)**1.4*120);
+      // At dusk only the highest ones show; the rest come out with the night.
+      const power=Math.max(light.night,i<80?(1-light.day)*.85*(1-y/62):0);
       const twinkle=.45+.55*Math.sin(t*(1.1+noise(i)*2)+i*2.3);
       if(power*twinkle<.08)continue;
       g.globalAlpha=clamp(power*twinkle,0,1);
@@ -121,7 +140,8 @@ const skyline=(()=>{
     for(const x of [high,high-W])g.drawImage(source,0,0,W,108,x,0,W,108);
     for(const x of [low,low-W])g.drawImage(source,0,108,W,32,x,108,W,32)
   }
-  function birds(g,t){
+  function birds(g,t,show){
+    g.globalAlpha=show;
     for(let f=0;f<2;f++){
       const span=W+90,x0=W+30-((t*(7+f*2.5)+f*210)%span),y0=52+f*27+Math.sin(t*.5+f)*4;
       for(let i=0;i<(f?4:6);i++){
@@ -129,6 +149,7 @@ const skyline=(()=>{
         px(g,x-1,y,3,1,'#3a1d5c');px(g,x-3,y+(flap?-1:1),2,1,'#3a1d5c');px(g,x+2,y+(flap?-1:1),2,1,'#3a1d5c')
       }
     }
+    g.globalAlpha=1
   }
   function plane(g,t){
     const x=(t*9)%(W+260)-60,y=27-x*.02;
@@ -143,6 +164,7 @@ const skyline=(()=>{
   // Each row of the river slides by itself; the result is cut to the river's own shape.
   function river(g,source,t,light){
     scratch??=canvas(W,60);
+    const shine=(light.night>.5?moonAt(light.hour):sunAt(light.hour))?.x??-99;
     const top=155,q=scratch.getContext('2d');
     q.globalCompositeOperation='source-over';q.clearRect(0,0,W,60);
     for(let y=0;y<54;y++){
@@ -151,9 +173,9 @@ const skyline=(()=>{
     }
     for(let i=0;i<46;i++){
       const phase=t*(.5+noise(i)*.6)+noise(i+40)*9,life=phase%1,n=i+Math.floor(phase)*47;
-      const x=214+noise(n)*158,y=3+noise(n+5)*48,near=Math.abs(x-318)<12;
+      const x=214+noise(n)*158,y=3+noise(n+5)*48,near=Math.abs(x-shine)<12;
       q.globalAlpha=Math.sin(life*Math.PI)*(near?.95:.65);
-      px(q,x,y,2+round(noise(n+2)*(y>20?5:2)),1,light.day>.5?'#ffffff':near?'#fff3a6':'#ffc7a0')
+      px(q,x,y,2+round(noise(n+2)*(y>20?5:2)),1,blend(near?'#fff3a6':'#ffc7a0','#ffffff',clamp(light.day,0,1)))
     }
     q.globalAlpha=1;
     // A lantern-lit sampan heads downstream, with a slower barge the other way.
@@ -169,17 +191,19 @@ const skyline=(()=>{
     g.drawImage(scratch,0,top)
   }
   // Windows switch on and off, a few at a time.
-  function lights(g,source,t){
+  function lights(g,source,t,show){
     windows.forEach(([x,y,w,h],i)=>{
       const period=9+noise(i)*16,phase=(t+noise(i+30)*period)%period;
       const off=phase<period*.24&&i%2===0||i%11===0&&Math.sin(t*23+i)>.55&&phase<1.4;
       if(off)g.drawImage(source,x,y,w,h,x,y,w,h)
     });
     // Aviation lights on the two tall towers.
+    g.globalAlpha=show;
     if(t%2<1){px(g,85,69,1,1,'#ff3d52');px(g,85,70,1,1,'#ff8a7a')}
     if((t+1)%2<1)px(g,377,110,1,1,'#ff3d52')
   }
-  function road(g,t){
+  function road(g,t,show){
+    g.globalAlpha=show;
     // Traffic along the embankment, following its gentle slope.
     for(let i=0;i<17;i++){
       const out=i%2,f=((t*(.02+noise(i)*.013)+noise(i+8))%1),x=out?268+f*100:368-f*100;
@@ -187,14 +211,15 @@ const skyline=(()=>{
       px(g,x,169+(x-266)*.087+(out?1:0),2,1,out?'#ff5a4d':'#fff6b8')
     }
     for(let i=0;i<4;i++){const f=(t*.05+i/4)%1;px(g,238+f*28,165,1,1,i%2?'#ff6a55':'#fff6b8')}
+    g.globalAlpha=1
   }
-  function neon(g,t){
+  function neon(g,t,show){
     const signs=[[108,192,16,'#7ffcf0'],[149,199,10,'#ff7af0'],[395,157,16,'#7ffcf0']];
     signs.forEach(([x,y,w,color],i)=>{
       const buzz=Math.sin(t*31+i*4)>.2&&(t+i*3.1)%7<.7;
       g.save();
-      if(buzz){g.globalAlpha=.6;px(g,x,y,w,3,'#3b2a63')}
-      else{g.globalAlpha=.13+.07*Math.sin(t*2+i);px(g,x-3,y-2,w+6,7,color);g.globalAlpha*=.8;px(g,x-1,y+5,w+2,5,color)}
+      if(buzz){g.globalAlpha=.6*show;px(g,x,y,w,3,'#3b2a63')}
+      else{g.globalAlpha=(.13+.07*Math.sin(t*2+i))*show;px(g,x-3,y-2,w+6,7,color);g.globalAlpha*=.8;px(g,x-1,y+5,w+2,5,color)}
       g.restore()
     })
   }
@@ -236,7 +261,7 @@ const skyline=(()=>{
   // Paint one frame. The city view leaves out the rooftop in the foreground.
   function paint(g,t,light=none,rooftop=true){
     const modes=[['dusk',1],['day',light.day],['night',light.night]].filter(([mode,a])=>a>.001&&(mode!=='dusk'||Math.max(light.day,light.night)<.999));
-    const each=draw=>{for(const [mode,a] of modes){g.globalAlpha=a;draw(sheet(mode))}g.globalAlpha=1};
+    const each=(draw,show=1)=>{for(const [mode,a] of modes){g.globalAlpha=a*show;draw(sheet(mode))}g.globalAlpha=1};
     each(s=>g.drawImage(s.sky,0,0));
     stars(g,t,light);sun(g,t,light);
     if(light.dawn>.01){
@@ -245,10 +270,11 @@ const skyline=(()=>{
     }
     plane(g,t);
     each(s=>clouds(g,s.clouds,t+20));
-    if(light.night<.6)birds(g,t);
+    if(light.night<.7)birds(g,t,clamp((.7-light.night)/.4,0,1));
     each(s=>g.drawImage(s.front,0,0));
     each(s=>river(g,s.water,t,light));
-    if(light.day<.5){each(s=>lights(g,s.dim,t));road(g,t);neon(g,t)}
+    const lit=clamp((.65-light.day)/.4,0,1);
+    if(lit){each(s=>lights(g,s.dim,t,lit),lit);road(g,t,lit);neon(g,t,lit)}
     if(rooftop){each(s=>plants(g,s.plants,t));cat(g,t);petals(g,t)}
   }
 
@@ -257,7 +283,7 @@ const skyline=(()=>{
     const scene=document.querySelector('.scene'),stage=document.querySelector('#backdrop'),g=stage.getContext('2d',{alpha:false});
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const body=document.body,frame=1000/24;
-    let left=0,top=0,last=0,waiting=0,started=false;
+    let left=0,top=0,last=0,played=0,waiting=0,started=false;
     function fit(){
       const w=scene.clientWidth,h=scene.clientHeight,ratio=window.devicePixelRatio||1;
       if(!w||!h)return;
@@ -270,13 +296,18 @@ const skyline=(()=>{
       if(started)draw(last||performance.now())
     }
     function draw(now){
-      g.setTransform(1,0,0,1,-left,-top);paint(g,reduced.matches?4:now/1000)
+      g.setTransform(1,0,0,1,-left,-top);
+      // Without motion the scene stays at dusk, as painted.
+      let light=none;
+      if(!reduced.matches&&typeof cityLight!=='undefined'){const hour=api.hourAt(played);light={...cityLight.lighting(hour),hour}}
+      paint(g,reduced.matches?4:now/1000,light)
     }
     const resting=()=>document.hidden||reduced.matches||body.classList.contains('exploring')||!!document.querySelector('dialog[open]');
     function tick(now){
       waiting=0;
       if(resting())return;
-      if(now-last>=frame-2){last=now;draw(now)}
+      // The day waits while the scene is hidden, so it never jumps ahead.
+      if(now-last>=frame-2){played+=Math.min(.1,(now-last)/1000);last=now;draw(now)}
       waiting=requestAnimationFrame(tick)
     }
     function wake(){if(started&&!waiting&&!resting())waiting=requestAnimationFrame(tick)}
@@ -288,6 +319,7 @@ const skyline=(()=>{
     new MutationObserver(wake).observe(body,{attributes:true,attributeFilter:['class']});
     for(const box of document.querySelectorAll('dialog'))box.addEventListener('close',wake)
   }
-  return {W,H,load,paint,backdrop}
+  const api={W,H,DAY,load,paint,backdrop,hourAt,sunAt,moonAt};
+  return api
 })();
 if(typeof document!=='undefined')skyline.backdrop();
