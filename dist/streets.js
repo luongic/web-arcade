@@ -5,7 +5,7 @@ const streets=(()=>{
   // place from venues.js. Swap two names to move them. The skyline starts right behind the
   // first row, so tall things such as the tower and the wheel look best there.
   const plan=[
-    ['styles','color','farm','tower','wheel'],
+    ['tower','styles','color','farm','wheel'],
     ['badminton','office','sessio','match','football'],
     ['orbit','maru','lake','pool','market'],
     ['city','hankey','solar','fountain','stage']

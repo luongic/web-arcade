@@ -341,7 +341,7 @@
       }
     }
     for(const {v,sign} of spots){
-      const x=(v.x-view.x)*view.zoom,y=(v.top-(venues.list[v.id].rise??33)-view.y)*view.zoom;
+      const x=(v.x-view.x)*view.zoom,y=(v.top-(venues.list[v.id].sign??venues.list[v.id].rise??33)-view.y)*view.zoom;
       const hide=y<0||y>view.ch||x<4||x>view.cw-4||p.y<v.top+30||p.y>v.bottom+203;
       if(sign.hidden!==hide)sign.hidden=hide;
       if(!hide){

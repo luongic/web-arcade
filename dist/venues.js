@@ -199,6 +199,8 @@ const venues=(()=>{
     },
     tower:{
       name:['Tháp Avengers','Avengers Tower'],note:['Đội siêu anh hùng đang trực chiến.','Earth’s heroes are on duty.'],rise:128,
+      // Its name hangs above the lobby: over the roof it would collide with the page header.
+      sign:-86,
       paint(g,h,rnd,from){
         lot(g,h,rnd,'#8f86a6',['#9c93b4','#81789a'],from);
         prop(g,1,-88,h-30,76);prop(g,2,90,h-30,76);
