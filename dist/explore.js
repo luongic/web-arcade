@@ -142,6 +142,11 @@
   function resume(){if(active&&loaded&&!frame&&!document.hidden&&!covered())frame=requestAnimationFrame(render)}
   function focusGame(){if(active&&!covered())world.focus({preventScroll:true})}
   const signs=[],places=[];
+  // The couple's name tag is a real link; a press on either of them follows it too.
+  const tag=el('a','couple-name');
+  tag.href=couple.url;tag.target='_blank';tag.rel='noopener';tag.hidden=true;
+  tag.append(couple.names[0],el('i','','♥'),couple.names[1]);
+  tag.addEventListener('click',()=>beep('go'));$('#signs').append(tag);
   projects.forEach((project,i)=>{
     const sign=el('button','building-name',project.title);
     const place=el('button','destination');
@@ -348,6 +353,13 @@
         if(s.style.transform!==transform)s.style.transform=transform
       }
     }
+    {
+      const n=crowd.pair,x=(n.x-view.x)*view.zoom,y=(n.y-38-n.lift-view.y)*view.zoom,hide=y<0||y>view.ch||x<0||x>view.cw;
+      if(tag.hidden!==hide)tag.hidden=hide;
+      // Near the edge the tag stays whole, like the signs on the buildings.
+      const reach=Math.min(76,view.cw/2);
+      if(!hide)tag.style.transform='translate('+round(clamp(x,reach,view.cw-reach))+'px,'+round(y)+'px) translate(-50%,-100%)'
+    }
     for(const {v,sign} of spots){
       const x=(v.x-view.x)*view.zoom,y=(v.top-(venues.list[v.id].sign??venues.list[v.id].rise??33)-view.y)*view.zoom;
       const hide=y<0||y>view.ch||x<4||x>view.cw-4||p.y<v.top+30||p.y>v.bottom+203;
@@ -425,13 +437,14 @@
   world.addEventListener('pointermove',e=>{
     if(!active||!loaded||e.pointerType!=='mouse')return;
     const point={x:view.x+e.offsetX/view.zoom,y:view.y+e.offsetY/view.zoom};
-    world.style.cursor=townArt.pickBuilding(point)<0&&!venues.pickHero(point)?'crosshair':'pointer'
+    world.style.cursor=townArt.pickBuilding(point)<0&&!venues.pickHero(point)&&!couple.hit(crowd.pair,point)?'crosshair':'pointer'
   });
   world.addEventListener('click',e=>{
     if(playing){playing=false;findBuilding();return}
     if(!active||!loaded)return;
     const bounds=world.getBoundingClientRect();
     const point={x:view.x+(e.clientX-bounds.left)/view.zoom,y:view.y+(e.clientY-bounds.top)/view.zoom};
+    if(couple.hit(crowd.pair,point)){tag.click();focusGame();return}
     const hero=venues.pickHero(point);
     if(hero){callHero(hero);return}
     const i=townArt.pickBuilding(point);

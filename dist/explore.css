@@ -277,3 +277,10 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
 @media(max-height:530px) and (orientation:landscape){:is(#river-tip,#door-bonus){display:none}#river{width:390px;justify-content:center}#town.at-river #pad{bottom:16px}}
 @media(prefers-reduced-motion:reduce){#river.alert #cast{animation:none}}
 @media(max-width:720px) and (min-height:731px){#pad{bottom:calc(207px + env(safe-area-inset-bottom))}}
+.couple-name{position:absolute;top:0;left:0;width:max-content;pointer-events:auto;display:flex;align-items:center;gap:5px;padding:2px 9px;background:#3a1836e6;color:#ffe3ee;font-size:.8125rem;line-height:1.5;text-decoration:none;clip-path:var(--notch)}
+.couple-name[hidden]{display:none}
+.couple-name i{color:#ff6b9c;font-style:normal}
+.couple-name:hover,.couple-name:focus-visible{background:#ff5d8f;color:#fff}
+.couple-name:is(:hover,:focus-visible) i{color:#fff}
+/* Focusing a sign near the edge must not scroll the city sideways. */
+#town,#signs{overflow:clip}

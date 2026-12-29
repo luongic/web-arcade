@@ -148,9 +148,34 @@ const cityLife=(()=>{
       return {x:a.x+(l.to.x-a.x)*f+ox,y:a.y+(l.to.y-a.y)*f+oy,ox,oy,from:a,to:l.to,zebra:null,style,
         pace:[31,40,27,36,38,33][style]*.9,step:i*22,pause:0,waited:0,still:false,dir:'right',detour:0}
     });
+    // Two people hand in hand (couple.js). They start by the second shop, next to where the
+    // player begins, and wander at an easy pace.
+    const start=nodes.find(n=>n.door&&n.x===doors[1].x&&n.y===doors[1].y+5);
+    const pair={x:start.x-70,y:start.y,ox:0,oy:0,from:start,to:start,zebra:null,together:true,turn:1,act:null,rest:5,lift:0,
+      pace:21,step:0,pause:0,waited:0,still:false,dir:'right',detour:0};
+    // Every scene comes up once, in a new order each time, before any is repeated.
+    let program=[];
+    const REACH=48;
+    function roomy(n){
+      return !n.zebra&&!n.crossing&&n.pause<=0&&n.from.y===n.to.y&&Math.abs(n.y-n.to.y)<1&&Math.abs(n.turn)===1&&
+        avenues.every(x=>Math.abs(n.x-x)>CURB+REACH-8)&&[-REACH,REACH].every(d=>streets.free({x:n.x+d,y:n.y}))
+    }
+    function perform(n,dt){
+      if(!n.act){
+        n.rest-=dt;
+        if(n.rest>0||!roomy(n))return false;
+        if(!program.length)program=Object.keys(couple.scenes).map(name=>[random(),name]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
+        n.act={name:program.pop(),t:0}
+      }
+      n.act.t+=dt;n.still=true;
+      if(n.act.t>=couple.scenes[n.act.name].length){n.act=null;n.rest=7+random()*6}
+      return true
+    }
     function walk(n,dt,hero){
       n.still=false;
-      if(n.pause>0){n.pause-=dt;n.dir='up';n.still=true;return}
+      if(n.together){n.lift+=((n.act?couple.scenes[n.act.name].lift?.(n.act.t)??10:0)-n.lift)*(1-Math.exp(-dt*6));if(perform(n,dt))return}
+      if(n.together){const to=n.dir==='up'||n.dir==='right'?1:-1;n.turn=clamp(n.turn+clamp(to-n.turn,-dt*5,dt*5),-1,1)}
+      if(n.pause>0){n.pause-=dt;n.dir=n.together?'down':'up';n.still=true;return}
       const tx=n.to.x+n.ox,ty=n.to.y+n.oy,dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);
       if(d>.01)n.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
       if(n.zebra&&!n.crossing){
@@ -251,12 +276,13 @@ const cityLife=(()=>{
         const delta=Math.min(rest,1/60);
         for(const z of zebras)z.wait=0;
         for(const n of walkers)walk(n,delta,hero);
+        walk(pair,delta,hero);
         admit(delta,hero);
         for(const v of cars)drive(v,delta,hero)
       }
     }
     advance(.001,doors[0]);
-    return {cars,walkers,advance,active}
+    return {cars,walkers,pair,advance,active}
   }
 
   // Each look has its own outfit, hairstyle and accessory. Keep red for the player.
@@ -361,7 +387,7 @@ const cityLife=(()=>{
   function draw(g,view,state,t,lit,sheet,hero,drawHero){
     const visible=o=>o.y>view.y-40&&o.y<view.y+view.h+80&&o.x>view.x-88&&o.x<view.x+view.w+88;
     const ground=o=>o.path?o.y+(o.dir==='up'||o.dir==='down'?o.long*.36:9):o.y;
-    const crowd=[...state.cars,...state.walkers].filter(visible);
+    const crowd=[...state.cars,...state.walkers,state.pair].filter(visible);
     crowd.push(hero);
     crowd.sort((a,b)=>ground(a)-ground(b));
     g.save();g.beginPath();g.rect(6,210,width-12,streets.bounds.b-180);g.clip();
@@ -375,8 +401,9 @@ const cityLife=(()=>{
         car(g,n,sheet,lit)
       }else{
         const d=Math.hypot((n.x-hero.x)*1.45,n.y-hero.y);
-        g.globalAlpha=.19+.81*clamp((d-10)/20,0,1);
-        pedestrian(g,n,t)
+        const least=n.together?.6:.19;
+        g.globalAlpha=least+(1-least)*clamp((d-10)/20,0,1);
+        if(n.together)couple.draw(g,n,t);else pedestrian(g,n,t)
       }
     }
     g.restore()

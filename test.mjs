@@ -155,7 +155,7 @@ for(let m=1;m<=1440;m++){
 }
 console.log('Saigon time, midnight rollover, dawn, dusk and 1,440 lighting transitions passed.');
 
-const life=vm.runInNewContext(read('city-life.js')+';cityLife',{streets});
+const life=vm.runInNewContext(read('couple.js')+read('city-life.js')+';cityLife',{streets,townArt:art});
 assert.ok(fs.existsSync('dist/art/traffic.webp'));
 const lengthOf=v=>v.path.across?v.w:v.long;
 for(const seed of [2026,7]){
@@ -190,6 +190,22 @@ for(const seed of [2026,7]){
   assert.ok(crossed.size>life.WALKERS*.8);
   assert.ok(walkers.every(n=>n.step>2600),'All walkers continue to move');
   assert.ok(driven.every(d=>d>2600),'Traffic continues after three minutes');
+}
+// The couple stroll, cross at the stripes, and play every scene on open pavement.
+{
+  const {scenes,places}=vm.runInNewContext(read('couple.js')+';couple',{townArt:art}),sim=life.create(11),n=sim.pair,seen=new Set();
+  let last=places(n),travelled=0,act=null;
+  for(const [name,{length,play}] of Object.entries(scenes))for(let s=0;s<length;s+=.02)for(const who of ['him','her']){
+    const a=play(s)[who],b=play(Math.min(length,s+.02))[who];
+    assert.ok(Math.abs(a.x)<=46&&Math.hypot(a.x-b.x,a.y-b.y)<3.5,name+' has no jumps');assert.ok(a.dir&&isFinite(a.phase))
+  }
+  for(const {play,length} of Object.values(scenes))for(const s of [0,length-.001]){const p=play(s);assert.ok(Math.abs(p.him.x+9.5)<.1&&Math.abs(p.her.x-9.5)<.1,'Scenes begin and end side by side')}
+  for(let t=0;t<6000;t++){
+    sim.advance(.05,doors[0]);assert.ok(streets.free(n));
+    if(n.act){seen.add(n.act.name);for(const x of places(n)){assert.ok(streets.free({x,y:n.y}));assert.ok(!streets.roads.some(r=>x>r.x&&x<r.x+r.w&&n.y>r.y&&n.y<r.y+r.h),'Scenes stay off the road')}}
+  }
+  assert.equal(seen.size,Object.keys(scenes).length);assert.ok(n.step>2500);
+  console.log('Couple: '+seen.size+' scenes, smooth and on the pavement, passed.')
 }
 // A vehicle stops for the player in its lane, then drives on.
 const yieldTest=life.create();
