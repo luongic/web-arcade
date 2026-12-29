@@ -77,7 +77,7 @@ Thành phố có bốn đại lộ cắt bốn con phố, chia thành bốn hàn
 - Nền Arcade chạy trọn một ngày từ hoàng hôn, đêm, bình minh đến trưa trong 100 giây rồi lặp lại. Bảng `DAY` trong `dist/skyline.js` đặt nhịp: số giây và giờ tương ứng.
 - `dist/skyline.js` vẽ nền Sài Gòn theo lưới 418 × 235 pixel và phóng to đúng số nguyên lần để luôn nét. Mây, sông, thuyền, máy bay, chim, đèn cửa sổ, cây lá và đuôi mèo đều chuyển động. Bầu trời của Thành phố dùng chung phần này.
 - `dist/streets.js` định nghĩa đại lộ, phố, giao lộ, công viên, vùng va chạm, vị trí cửa và thuật toán tìm đường ngắn nhất giữa các góc phố.
-- `dist/couple.js` vẽ henley và maihuonggw nắm tay đi dạo trong Thành phố. Bấm vào hai người hoặc bảng tên để mở liên kết `url` trong tệp này. Các cảnh diễn (đuổi bắt, chụp hình, đội mũ, xoay vòng, ôm) nằm trong `scenes`. Cách đi và nhịp giữa các cảnh nằm ở `pair` và `perform` trong `city-life.js`.
+- `dist/couple.js` vẽ henley và maihuonggw nắm tay đi dạo trong Thành phố. Bấm vào hai người để mở liên kết `url` trong tệp này; trên màn hình không có gợi ý, để người chơi tự khám phá. Các cảnh diễn (đuổi bắt, chụp hình, đội mũ, xoay vòng, ôm) nằm trong `scenes`. Cách đi và nhịp giữa các cảnh nằm ở `pair` và `perform` trong `city-life.js`.
 - `dist/heroes.js` vẽ bốn siêu anh hùng ở tháp Avengers và hoạt ảnh khi bấm vào họ: Hulk dậm nứt đất, Thor gọi sấm chớp, Cap quăng khiên, Iron Man bay lên rồi đáp xuống sân bay của tháp. `LENGTH` là độ dài mỗi hoạt ảnh, tính bằng giây.
 - `dist/venues.js` vẽ các công trình không phải dự án và nhân vật trong đó. Mỗi công trình có `name`, `note`, `paint` (phần tĩnh), `live` (phần động) và `glow` (đèn đêm, nếu có).
 - `dist/town-art.js` vẽ nền, tòa nhà, cảnh vật, nhân vật và chuyển động theo từng hướng.

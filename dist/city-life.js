@@ -151,7 +151,7 @@ const cityLife=(()=>{
     // Two people hand in hand (couple.js). They start by the second shop, next to where the
     // player begins, and wander at an easy pace.
     const start=nodes.find(n=>n.door&&n.x===doors[1].x&&n.y===doors[1].y+5);
-    const pair={x:start.x-70,y:start.y,ox:0,oy:0,from:start,to:start,zebra:null,together:true,turn:1,act:null,rest:5,lift:0,
+    const pair={x:start.x-70,y:start.y,ox:0,oy:0,from:start,to:start,zebra:null,together:true,turn:1,act:null,rest:5,
       pace:21,step:0,pause:0,waited:0,still:false,dir:'right',detour:0};
     // Every scene comes up once, in a new order each time, before any is repeated.
     let program=[];
@@ -173,7 +173,7 @@ const cityLife=(()=>{
     }
     function walk(n,dt,hero){
       n.still=false;
-      if(n.together){n.lift+=((n.act?couple.scenes[n.act.name].lift?.(n.act.t)??10:0)-n.lift)*(1-Math.exp(-dt*6));if(perform(n,dt))return}
+      if(n.together){if(perform(n,dt))return}
       if(n.together){const to=n.dir==='up'||n.dir==='right'?1:-1;n.turn=clamp(n.turn+clamp(to-n.turn,-dt*5,dt*5),-1,1)}
       if(n.pause>0){n.pause-=dt;n.dir=n.together?'down':'up';n.still=true;return}
       const tx=n.to.x+n.ox,ty=n.to.y+n.oy,dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);

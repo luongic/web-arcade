@@ -1,7 +1,7 @@
 // henley and maihuonggw, strolling through the city hand in hand. Now and then they stop
 // for a little scene. city-life.js moves them and picks the scenes; this file draws them.
 const couple=(()=>{
-  const names=['henley','maihuonggw'],url='https://henleyy.github.io/ourendlesslove/';
+  const url='https://henleyy.github.io/ourendlesslove/';
   const ink='#241931',SIZE=.84,APART=9.5;
   const c={hood:'#cfcbd4',fold:'#a29cae',light:'#e9e6ec',tee:'#ffffff',trousers:'#a86c46',crease:'#7d4a30',shoe:'#efb765',
     cap:'#37343f',brim:'#201e28',hair:'#2a1d22',glint:'#574048',skin:'#f0ae78',blush:'#e8806a',
@@ -42,8 +42,7 @@ const couple=(()=>{
       return {him,her,hold:s>7.9,hearts:caught?[-31,s-4.5]:null,laugh:between(s,.2,1.7)?her:caught?her:null}
     }},
     // He steps back with the camera; she strikes three poses, then they look at the picture.
-    // `lift` raises the name tag so that it does not cover the picture.
-    photo:{length:12,lift:s=>between(s,8.6,11.8)?25:10,play(s){
+    photo:{length:12,play(s){
       const him=actor(s,[[0,-9.5],[1.2,-37],[8,-37],[9,-9.5]],'right');
       const her=actor(s,[[0,9.5],[1,17],[8,17],[9,9.5]]);
       if(between(s,1.2,8)){him.inner=him.outer='camera';him.duck=between(s,3.6,5.4)?3:0}
@@ -260,5 +259,5 @@ const couple=(()=>{
     const [a,b]=places(n);
     return p.y>n.y-38&&p.y<n.y+7&&p.x>Math.min(a,b)-12&&p.x<Math.max(a,b)+12
   }
-  return {names,url,scenes,draw,hit,places}
+  return {url,scenes,draw,hit,places}
 })();
