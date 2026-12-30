@@ -254,25 +254,32 @@ obbdbbooooooobbdbbbbo.
       box(g,x+Math.cos(a)*size*k,y-Math.sin(k*Math.PI)*size*.8+Math.sin(a)*3,2,2,i%2?'#e6fbff':'#8fd6e3')
     }
   }
-  // Rod, line, float, prompts and the fight, drawn over the finished city.
+  // Rod, line, float, prompts and the fight, drawn over the finished city. Whatever the player has
+  // to read keeps its size on the screen while they zoom.
   function draw(g,view,s,p,t){
     if(!s.busy)return;
     const {phase}=s,x=Math.round(p.x),y=Math.round(p.y),side=streets.shore(p)||1,water=edge(p.x+30,side);
     if(phase==='caught'){
-      const f=s.result.fish,tile=sprite(f),lift=Math.min(1,s.time*4)*62,w=tile.width*1.5,h=tile.height*1.5;
-      g.save();g.imageSmoothingEnabled=false;
-      if(!f.junk)for(let i=0;i<8;i++){
-        const a=i*Math.PI/4+t*.8,d=24+Math.sin(t*4+i)*3;box(g,x+Math.cos(a)*d-1,y-lift+Math.sin(a)*d*.7-1,3,3,i%2?'#fff4b0':'#ffc94f')
-      }
-      g.drawImage(tile,Math.round(x-w/2),Math.round(y-lift-h/2),w,h);g.restore();return
+      const f=s.result.fish,tile=sprite(f),rise=Math.min(1,s.time*4),w=tile.width*1.5,h=tile.height*1.5;
+      townArt.steady(g,view,x,y-47*rise,()=>{
+        const up=-15*rise;g.imageSmoothingEnabled=false;
+        if(!f.junk)for(let i=0;i<8;i++){
+          const a=i*Math.PI/4+t*.8,d=24+Math.sin(t*4+i)*3;box(g,Math.cos(a)*d-1,up+Math.sin(a)*d*.7-1,3,3,i%2?'#fff4b0':'#ffc94f')
+        }
+        g.drawImage(tile,Math.round(-w/2),Math.round(up-h/2),w,h)
+      });
+      return
     }
     const pull=phase==='reel'?Math.sin(t*22)*1.5:phase==='bite'?3:0;
     // The rod is held back while the power builds up, then points at the water.
     const raised=phase==='charge',tipX=x+(raised===side>0?20:24),tipY=y-(raised===side>0?47:23)+pull;
     line(g,x+8,y-14,tipX,tipY,phase==='reel'?-4:0,3,'#3a2135');line(g,x+8,y-15,tipX,tipY-1,phase==='reel'?-4:0,1,'#e5a55f');
     if(raised){
-      box(g,x-25,y-60,50,10,'#25162f');box(g,x-23,y-58,46,6,'#5b4883');
-      box(g,x-23,y-58,46*s.power,6,s.power>.95?'#fff27a':s.power>.6?'#8ce06a':s.power>.3?'#ffc94f':'#ff7b54');return
+      townArt.steady(g,view,x,y-50,()=>{
+        box(g,-25,-10,50,10,'#25162f');box(g,-23,-8,46,6,'#5b4883');
+        box(g,-23,-8,46*s.power,6,s.power>.95?'#fff27a':s.power>.6?'#8ce06a':s.power>.3?'#ffc94f':'#ff7b54')
+      });
+      return
     }
     let fx=x+30,fy=water+side*(24+s.power*100);
     if(phase==='cast'){
@@ -289,18 +296,23 @@ obbdbbooooooobbdbbbbo.
       const sunk=phase==='bite'?3:0;
       box(g,fx-3,fy-5+sunk,7,9-sunk,'#25162f');box(g,fx-2,fy-4+sunk,5,4,'#f0485a');if(!sunk)box(g,fx-2,fy,5,3,'#fff6e0')
     }
-    if(phase==='bite'){
-      const hop=Math.round(Math.abs(Math.sin(s.time*12))*4),b=y-76-hop;
-      box(g,x-6,b,12,29,'#25162f');box(g,x-4,b+2,8,15,'#ffd83f');box(g,x-4,b+20,8,7,'#ffd83f');box(g,x-4,b+2,3,13,'#fff7b4')
-    }
+    if(phase==='bite')townArt.steady(g,view,x,y-47,()=>{
+      const b=-29-Math.round(Math.abs(Math.sin(s.time*12))*4);
+      box(g,-6,b,12,29,'#25162f');box(g,-4,b+2,8,15,'#ffd83f');box(g,-4,b+20,8,7,'#ffd83f');box(g,-4,b+2,3,13,'#fff7b4')
+    });
     if(phase==='reel')meter(g,view,s,x,y,t)
   }
+  // Stands on the player's left, or on the right where the edge of the view is too close.
   function meter(g,view,s,x,y,t){
-    const height=150,k=height/TRACK,left=x-74<view.x+4?x+46:x-74,top=y-128;
+    const flip=x-40-39*view.normal/view.zoom<view.x-1;
+    townArt.steady(g,view,flip?x+41:x-40,y+27,size=>gauge(g,s,flip?5:-34,-155,size*view.sy,t))
+  }
+  function gauge(g,s,left,top,pixel,t){
+    const height=150,k=height/TRACK;
     // Moving parts land on whole screen pixels rather than whole city pixels.
-    const fine=(a,b,w,h,c)=>{const q=v=>Math.round(v*view.sy)/view.sy;g.fillStyle=c;g.fillRect(a,q(b),w,q(h))};
+    const fine=(a,b,w,h,c)=>{const q=v=>Math.round(v*pixel)/pixel;g.fillStyle=c;g.fillRect(a,q(b),w,q(h))};
     const shake=s.inside?0:Math.round(Math.sin(t*40));
-    g.save();g.translate(shake,0);
+    g.translate(shake,0);
     box(g,left-5,top-5,39,height+10,'#25162f');box(g,left-3,top-3,35,height+6,'#c98a55');box(g,left-3,top-3,35,2,'#f3c07f');
     box(g,left-1,top-1,20,height+2,'#25162f');
     for(let i=0;i<10;i++)box(g,left,top+i*15,18,15,['#74c6e2','#69badb','#5eaed4','#54a1cc','#4a94c4','#4187ba','#397aaf','#326da3','#2c6097','#27548a'][i]);
@@ -312,8 +324,7 @@ obbdbbooooooobbdbbbbo.
     fine(left+3,fy-3,9,6,'#ff9d4d');fine(left+13,fy-4,3,8,'#ff7440');fine(left+4,fy+1,8,2,'#ffe3a0');fine(left+4,fy-2,2,2,'#25162f');
     box(g,left+21,top-1,9,height+2,'#25162f');
     const full=(height-2)*s.progress;
-    fine(left+23,top+height-1-full,5,full,'hsl('+Math.round(s.progress*115)+' 85% 56%)');
-    g.restore()
+    fine(left+23,top+height-1-full,5,full,'hsl('+Math.round(s.progress*115)+' 85% 56%)')
   }
   return {TRACK,FISH,TURNS,stock,fish,junk,shapes,create,show,river,sign,draw}
 })();

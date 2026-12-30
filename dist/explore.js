@@ -317,18 +317,16 @@
       if(i>=0&&!dx&&!dy)dir='down'
     }
   }
-  // Near one of the towers the camera steps back until the whole tower fits above the player.
-  // near is 1 at its gate and falls to 0 a street away.
-  const FAR=430,CLOSE=110;
+  // How far the player sees: 1 is the usual distance, less is farther away, and 0 asks for the
+  // distance that shows all of the Avengers tower. The camera never zooms by itself: only the
+  // wheel and two fingers change this.
+  const FARTHEST=.45,CLOSEST=2;
+  let scale=1,zoomed=false;
+  const limit=()=>{scale=clamp(scale||view.tall,Math.max(FARTHEST,view.cw/streets.width/view.normal),CLOSEST)};
+  function zoom(by){zoomed=true;scale*=by;limit()}
   function lens(){
-    const low=view.cw<700?.66:.72;
-    let near=0,whole=0;
-    if(!game.busy)for(const v of towers){
-      const k=clamp((FAR-distance(p,v.gate))/(FAR-CLOSE),0,1),ease=k*k*(3-2*k);
-      if(ease>near){near=ease;whole=(landmarks.size[v.id][2]+110)/low}
-    }
-    const scale=Math.min(1,view.ch/view.normal/whole);
-    return {zoom:Math.max(view.cw/streets.width,view.normal*(1+(scale-1)*near)),anchor:view.level+(low-view.level)*near}
+    // From farther away the player stands lower on the screen, which leaves room for the towers.
+    return {zoom:view.normal*scale,anchor:view.level+(view.low-view.level)*clamp((1-scale)/(1-view.tall),0,1)}
   }
   function focus(to,share){
     for(const k of ['zoom','anchor'])view[k]+=(to[k]-view[k])*share;
@@ -346,12 +344,17 @@
     const w=world.clientWidth,h=world.clientHeight;
     if(!w||!h)return;
     const normal=Math.min(Math.max(w/streets.width,h/603),h/455),level=w<700 ? .568 : Math.max(.63,310*normal/h);
+    const low=w<700 ? .66 : .72,tall=h/normal*low/(landmarks.size.tower[2]+110);
     const size=Math.min(window.devicePixelRatio||1,2);
     world.width=round(w*size);world.height=round(h*size);ctx.imageSmoothingEnabled=true;
     // Names step aside for the controls at the top.
     const bars=[face,mapButton,$('.modes')].map(e=>e.getBoundingClientRect());
-    view={cw:w,ch:h,normal,level,zoom:normal,anchor:level,bars};
-    focus(lens(),1);Object.assign(view,position());
+    // The skyline has to be wide enough at both ends of the camera's travel, and tall enough
+    // behind the northernmost row from the farthest zoom.
+    const usual=w/normal,wide=Math.max(740,usual+Math.max(0,streets.width-usual)*.15+8)*normal;
+    const grain=cityLight.grain(wide*size,(low*h-84*normal*FARTHEST)*size);
+    view={cw:w,ch:h,normal,level,low,tall,grain,zoom:normal,anchor:level,bars};
+    limit();focus(lens(),1);Object.assign(view,position());
     if(loaded)paint();
     if(directory.open)drawAtlas()
   }
@@ -365,7 +368,7 @@
     if(cheer&&age>cheer.until){cheer=null;sync()}
     // Changing the zoom keeps the player where they are on the screen.
     const share=rate=>reduced.matches?1:1-Math.exp(-rate*dt),at=[(p.x-view.x)*view.zoom,(p.y-view.y)*view.zoom];
-    focus(lens(),share(5));view.x=p.x-at[0]/view.zoom;view.y=p.y-at[1]/view.zoom;
+    focus(lens(),share(10));view.x=p.x-at[0]/view.zoom;view.y=p.y-at[1]/view.zoom;
     const to=position(),factor=share(13);
     view.x+=(to.x-view.x)*factor;view.y+=(to.y-view.y)*factor;
     arrow=minimap.turn(arrow,heading,share(11));
@@ -403,12 +406,15 @@
     people.splice(behind<0?people.length:behind,0,{y:p.y,draw:g=>townArt.character(g,p,clock,dir,moving,step)});
     cityScene.draw(ctx,view,{time:clock,lighting:currentLight,near,hero:p},people,reduced.matches);
     townArt.motes(ctx,view,clock);
-    const marker=round(p.y)-48+round(Math.sin(clock*4)*1.7);
     fishing.draw(ctx,view,game,p,age);
-    if(!game.busy)for(let i=0;i<7;i++){
-      rect(ctx,p.x-7+i,marker+i,15-2*i,2,'#2a153b');
-      if(i>0&&i<6)rect(ctx,p.x-5+i,marker+i,11-2*i,1,i===1?'#fff8bb':'#ffda36')
-    }
+    // The arrow over the player is as easy to find from far away.
+    if(!game.busy)townArt.steady(ctx,view,round(p.x),round(p.y)-40,()=>{
+      const top=round(Math.sin(clock*4)*1.7)-8;
+      for(let i=0;i<7;i++){
+        rect(ctx,i-7,top+i,15-2*i,2,'#2a153b');
+        if(i>0&&i<6)rect(ctx,i-5,top+i,11-2*i,1,i===1?'#fff8bb':'#ffda36')
+      }
+    });
     // Names hang over whatever is next to the player. On a long lot the name slides along.
     townArt.buildings.forEach((b,i)=>hang(signs[i],b.x,b.y-181,p.y>=b.y-99&&p.y<=b.y+205));
     for(const {v,sign} of spots){
@@ -429,7 +435,8 @@
   }
   function hang(sign,left,top,close){
     const x=(left-view.x)*view.zoom,y=(top-view.y)*view.zoom;
-    const hide=!close||y<0||y>view.ch||x<4||x>view.cw-4||view.bars.some(b=>y>b.top&&y-34<b.bottom&&x+64>b.left&&x-64<b.right);
+    // The bar of a fight stands where the names hang.
+    const hide=!close||game.phase==='reel'||y<0||y>view.ch||x<4||x>view.cw-4||view.bars.some(b=>y>b.top&&y-34<b.bottom&&x+64>b.left&&x-64<b.right);
     if(sign.hidden!==hide)sign.hidden=hide;
     if(hide)return;
     const side=clamp(x,Math.min(85,view.cw*.18),view.cw-Math.min(85,view.cw*.18));
@@ -457,7 +464,8 @@
     if(active){
       // Start at the chosen project, or in front of the tower while nothing is chosen.
       if(!p||selected>=0&&lastProject!==selected||reset){
-        p={...(doors[selected]??streets.hub)};lastProject=selected;dir='down';heading=arrow=180
+        p={...(doors[selected]??streets.hub)};lastProject=selected;dir='down';heading=arrow=180;
+        if(!zoomed)scale=doors[selected]?1:0
       }
       // Arriving again at the same door also chooses its project again.
       near=-1;
@@ -516,7 +524,15 @@
   castButton.addEventListener('contextmenu',e=>e.preventDefault());
   // At the railing, a press on the water casts; once the line is out, any press counts.
   let playing=false;
+  // Two fingers zoom like the wheel. The first one may already have started a walk or a cast.
+  const fingers=new Map();
+  let pinch=0;
+  const spread=()=>{const [a,b]=[...fingers.values()];return Math.max(20,distance(a,b))};
   world.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'&&active&&loaded){
+      fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(fingers.size>1&&(!game.busy||game.phase==='charge')){game.drop();playing=false;lead=null;led=true;pinch=spread();return}
+    }
     playing=active&&loaded&&bank&&!e.button&&(game.busy||streets.wet({x:view.x+e.offsetX/view.zoom,y:view.y+e.offsetY/view.zoom}));
     if(playing){world.setPointerCapture(e.pointerId);pull();return}
     if(!active||!loaded||lead||e.button||e.ctrlKey)return;
@@ -524,12 +540,21 @@
     world.setPointerCapture(e.pointerId);focusGame();resume()
   });
   world.addEventListener('pointermove',e=>{
+    if(pinch&&fingers.has(e.pointerId)){
+      fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      const now=spread();zoom(now/pinch);pinch=now;return
+    }
     if(lead?.id!==e.pointerId)return;
     // Dragging clearly means "follow me", so there is no need to wait.
     if(!lead.on&&Math.hypot(e.offsetX-lead.x,e.offsetY-lead.y)>12)lead.since=0;
     if(lead.on||!lead.since){lead.x=e.offsetX;lead.y=e.offsetY}
   });
-  for(const type of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(type,e=>{if(lead?.id===e.pointerId)lead=null});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(type,e=>{if(lead?.id===e.pointerId)lead=null;if(fingers.delete(e.pointerId))pinch=0});
+  // Firefox counts the wheel in lines instead of pixels. With Ctrl it still zooms the browser's page.
+  for(const area of [town,$('#show-ui')])area.addEventListener('wheel',e=>{
+    if(!active||!loaded||e.ctrlKey)return;
+    e.preventDefault();zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode?33:1),-240,240)*.0012))
+  },{passive:false});
   // A long touch would otherwise open the browser's own menu.
   world.addEventListener('contextmenu',e=>{if(lead||led)e.preventDefault()});
   for(const type of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(type,()=>{if(playing)game.release()});

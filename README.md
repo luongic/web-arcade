@@ -36,6 +36,7 @@ Chọn Thành phố ở đầu trang. Lương xuất hiện ở cửa dự án �
 | Đi theo chuột hoặc ngón tay | Nhấn giữ trên thành phố, thả ra để dừng |
 | Tự đi tới đích | Bấm vào mặt đường, tòa nhà, biển tên hoặc một điểm bất kỳ trên bản đồ lớn |
 | Dừng chuyến đi tự động | Esc hoặc tự điều khiển |
+| Nhìn gần hơn hoặc xa hơn | Cuộn chuột, hoặc chụm hai ngón tay trên màn hình cảm ứng |
 | Xem giờ và đổi ánh sáng | Bấm đồng hồ ở đầu màn hình, chọn một buổi hoặc Giờ thực |
 | Bản đồ lớn và danh sách nơi đã ghé | M, nút bản đồ hoặc bản đồ nhỏ |
 | Mở website khi tới cửa | Enter, E hoặc Mở website |
@@ -45,7 +46,7 @@ Chọn Thành phố ở đầu trang. Lương xuất hiện ở cửa dự án �
 
 Bản đồ nhỏ ở góc phải dưới hiện vị trí, hướng đi, tọa độ và đường tới đích của nhân vật. Ô vàng là dự án chưa ghé, ô xanh là dự án đã ghé. Tọa độ là số mô phỏng quanh trung tâm Sài Gòn, không phải vị trí của người xem.
 
-Khi nhân vật tới gần tháp Avengers, Landmark 81 hoặc Bitexco, khung hình lùi ra để thấy trọn tòa tháp.
+Tầm nhìn chỉ thay đổi khi người chơi cuộn chuột hoặc chụm ngón tay, không tự đổi khi nhân vật di chuyển. Nếu người chơi chưa tự chỉnh, khung hình bắt đầu ở tháp Avengers đủ xa để thấy trọn tòa tháp, và gần hơn khi bắt đầu ở cửa một dự án. Chỉnh `FARTHEST` và `CLOSEST` trong `explore.js` để đổi giới hạn xa nhất và gần nhất.
 
 Chuyển sang Arcade để xem mô tả dự án ở cửa vừa ghé. Nếu quay lại Thành phố mà chưa đổi dự án, nhân vật trở lại vị trí trước đó. Chọn dự án khác trong Arcade rồi vào Thành phố để bắt đầu ngay trước cửa tương ứng.
 

@@ -99,6 +99,11 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
  #how-to-walk{font-size:.875rem;gap:14px}
  .building-name{font-size:.875rem}
 }
+/* The row of keys is smaller where it would touch the small map or the edges of the window. */
+@media(pointer:fine) and (max-width:800px),(pointer:fine) and (min-width:1081px) and (max-width:1220px){
+ #how-to-walk{font-size:.8125rem;gap:10px}
+ #how-to-walk>span{gap:6px}
+}
 @media(pointer:coarse),(max-width:720px){
  #pad{display:grid;grid-template-columns:repeat(3,var(--key));grid-template-rows:repeat(3,var(--key));--key:clamp(39px,5.15svh,54px);position:absolute;z-index:3;left:max(4vw,env(safe-area-inset-left));bottom:calc(169px + env(safe-area-inset-bottom));pointer-events:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 3px #20143a);opacity:.91}
  #pad:before{content:"";grid-area:2/2/3/3;background:radial-gradient(circle at center,#332350 0 27%,#5b4883 29% 100%);margin:-1px}

@@ -26,11 +26,13 @@ const cityLight=(()=>{
   // number of screen pixels so that it stays as crisp as the Arcade backdrop.
   const SKY=179;
   let strip,painted;
-  function sky(g,center,ground,width,scale,time,light){
+  // Screen pixels for each pixel of the skyline, so that it covers a width and a height there.
+  const grain=(w,h=0)=>Math.ceil(Math.max(w/skyline.W,h/SKY)-.02);
+  function sky(g,center,ground,size,scale,time,light){
     strip??=canvas(skyline.W,SKY);
     const tick=[Math.floor(time*24),light.day,light.night,light.dawn].join();
     if(tick!==painted){painted=tick;skyline.paint(strip.getContext('2d'),time,light,false)}
-    const size=Math.ceil(width*scale/skyline.W-.02)/scale,w=skyline.W*size,h=SKY*size;
+    const w=skyline.W*size,h=SKY*size;
     g.save();g.imageSmoothingEnabled=false;
     g.drawImage(strip,Math.round((center-w/2)*scale)/scale,ground-h,w,h);
     g.restore()
@@ -163,5 +165,5 @@ const cityLight=(()=>{
     townArt.light(g,x,y-13,33+Math.sin(t*1.6+id)*1.5,'#ffbe4373');
     g.restore()
   }
-  return {lighting,localHour,clockText,sky,shade,storefront,lamp,facade,mix}
+  return {lighting,localHour,clockText,grain,sky,shade,storefront,lamp,facade,mix}
 })();

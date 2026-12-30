@@ -42,6 +42,12 @@ const townArt=(()=>{
   function oval(g,x,y,w,h,c){
     g.fillStyle=c;g.beginPath();g.ellipse(round(x),round(y),w,h,0,0,Math.PI*2);g.fill()
   }
+  // Draws around 0, 0 at the size things have from the usual distance, however near or far the
+  // player looks from. x, y is the spot in the city where 0, 0 lands.
+  function steady(g,view,x,y,paint){
+    const k=view.normal/view.zoom;
+    g.save();g.translate(round(x*view.sx)/view.sx,round(y*view.sy)/view.sy);g.scale(k,k);paint(k);g.restore()
+  }
   function light(g,x,y,r,color){
     const gradient=g.createRadialGradient(x,y,0,x,y,r);
     gradient.addColorStop(0,color);gradient.addColorStop(1,'#ff904400');
@@ -119,12 +125,12 @@ const townArt=(()=>{
   }
   function backdrop(g,view,time,lighting){
     if(view.y<232){
-      // The skyline is far away, so it follows the camera and slides by only slowly.
-      const middle=view.x+view.w/2,far=.15,center=middle-(middle-streets.width/2)*far;
+      // The skyline is far away: zooming leaves its size on the screen alone (view.grain), and
+      // it slides by only slowly, less so from close by, where it has little width to spare.
+      const size=view.grain/view.sx,spare=size*skyline.W-view.w-8;
+      const middle=view.x+view.w/2,far=Math.min(.15,spare/Math.max(1,streets.width-view.w));
       rect(g,view.x-1,view.y-1,view.w+2,cityFloor.TOP+20-view.y,'#4941be');
-      // Wide enough at both ends of the camera's travel, and tall enough on narrow screens.
-      const width=Math.ceil(Math.max(740,view.w+Math.max(0,streets.width-view.w)*far+8));
-      cityLight.sky(g,center,227,width,view.sx,time,lighting);
+      cityLight.sky(g,middle-(middle-streets.width/2)*far,227,size,view.sx,time,lighting);
     }
     cityFloor.draw(g,view);
     riverLife.water(g,view,time,lighting);
@@ -221,5 +227,5 @@ const townArt=(()=>{
     r(-8,-38,8,2,'#ff935c');r(-5,-40,6,2,'#ffae6e');r(-11,-35,4,2,'#ff7359');r(6,-37,3,3,'#ff7654');
     g.restore()
   }
-  return {buildings,shopRects,get traffic(){return traffic},pickBuilding,load,backdrop,shop,motes,character,rect,oval,light,poly,prop,standing,still,tones,toned};
+  return {buildings,shopRects,get traffic(){return traffic},pickBuilding,load,backdrop,shop,motes,character,rect,oval,steady,light,poly,prop,standing,still,tones,toned};
 })();

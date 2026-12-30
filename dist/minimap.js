@@ -56,7 +56,7 @@ const minimap=(()=>{
   }
   function picture(w){
     const [c,g,s]=sheet(w,{alpha:false}),lighting={day:0,night:0,lit:0,dawn:0};
-    const view={...area,zoom:s,sx:s,sy:s};
+    const view={...area,zoom:s,sx:s,sy:s,grain:cityLight.grain(w)};
     g.imageSmoothingQuality='high';
     townArt.backdrop(g,view,7,lighting);
     cityScene.draw(g,view,{time:7,lighting,near:-1,hero:{x:-999,y:-999}},[],true);
