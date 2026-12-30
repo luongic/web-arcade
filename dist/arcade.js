@@ -190,6 +190,8 @@ tablist.addEventListener('touchend',e=>{
   if(!touchStart)return;const dx=e.changedTouches[0].clientX-touchStart.clientX,dy=e.changedTouches[0].clientY-touchStart.clientY;
   if(Math.abs(dx)>42&&Math.abs(dy)<Math.abs(dx)*.68){select(neighbour(dx<0?1:-1));beep()}touchStart=null
 },{passive:true});
+// A right click opens no browser menu. Long touches keep theirs, for links and for pasting.
+document.addEventListener('contextmenu',e=>{if(e.pointerType!=='touch')e.preventDefault()});
 // A press on the empty backdrop clears the choice; scrolling and text selection do not.
 let pressed=null;
 const outside=e=>!document.body.classList.contains('exploring')&&!e.target.closest?.('.cartridge,.frame,button,a,dialog');
