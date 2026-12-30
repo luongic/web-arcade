@@ -28,28 +28,32 @@ Bấm nút loa để bật hoặc tắt nhạc cùng hiệu ứng âm thanh. Tr�
 
 ## Thành phố
 
-Chọn Thành phố ở đầu trang. Lương xuất hiện ở cửa dự án đang chọn. Khi di chuyển, hãy đi theo vỉa hè, đường phố hoặc lối đi trong công viên. Không đi xuyên qua tòa nhà và hồ nước.
+Chọn Thành phố ở đầu trang. Lương xuất hiện ở cửa dự án đang chọn, hoặc trước tháp Avengers ở giữa bản đồ nếu chưa chọn dự án nào. Khi di chuyển, hãy đi theo vỉa hè, đường phố, hẻm hoặc lối đi trong công viên. Không đi xuyên qua tòa nhà và mặt nước; muốn sang bờ bên kia, hãy đi qua một trong hai cây cầu.
 
 | Thao tác | Điều khiển |
 | --- | --- |
 | Đi bộ | WASD, phím mũi tên hoặc cụm nút cảm ứng |
 | Đi theo chuột hoặc ngón tay | Nhấn giữ trên thành phố, thả ra để dừng |
-| Tự đi tới đích | Bấm vào mặt đường, tòa nhà, biển tên hoặc chọn từ bản đồ |
+| Tự đi tới đích | Bấm vào mặt đường, tòa nhà, biển tên hoặc một điểm bất kỳ trên bản đồ lớn |
 | Dừng chuyến đi tự động | Esc hoặc tự điều khiển |
 | Xem giờ và đổi ánh sáng | Bấm đồng hồ ở đầu màn hình, chọn một buổi hoặc Giờ thực |
-| Bản đồ và danh sách nơi đã ghé | M hoặc nút bản đồ |
+| Bản đồ lớn và danh sách nơi đã ghé | M, nút bản đồ hoặc bản đồ nhỏ |
 | Mở website khi tới cửa | Enter, E hoặc Mở website |
 | Trải nghiệm bản minh họa | Space hoặc Thử nhanh |
 | Câu cá ở bờ sông | Giữ rồi thả Space, Enter, E, nút Quăng câu hoặc mặt nước |
 | Trở lại màn hình chọn dự án | Arcade hoặc Esc khi đang đứng yên |
 
+Bản đồ nhỏ ở góc phải dưới hiện vị trí, hướng đi, tọa độ và đường tới đích của nhân vật. Ô vàng là dự án chưa ghé, ô xanh là dự án đã ghé. Tọa độ là số mô phỏng quanh trung tâm Sài Gòn, không phải vị trí của người xem.
+
+Khi nhân vật tới gần tháp Avengers, Landmark 81 hoặc Bitexco, khung hình lùi ra để thấy trọn tòa tháp.
+
 Chuyển sang Arcade để xem mô tả dự án ở cửa vừa ghé. Nếu quay lại Thành phố mà chưa đổi dự án, nhân vật trở lại vị trí trước đó. Chọn dự án khác trong Arcade rồi vào Thành phố để bắt đầu ngay trước cửa tương ứng.
 
-Liên kết có thể trỏ tới một dự án cụ thể, chẳng hạn `#hankey` trong Arcade và `#explore/hankey` trong Thành phố. Liên kết `#explore` đưa khách đến dãy phố đầu tiên.
+Liên kết có thể trỏ tới một dự án cụ thể, chẳng hạn `#hankey` trong Arcade và `#explore/hankey` trong Thành phố. Liên kết `#explore` đưa khách đến trước tháp Avengers.
 
 ## Câu cá
 
-Bờ sông nằm ở cuối thành phố, phía nam con phố dưới cùng. Mở bản đồ và chọn **Bờ sông · Câu cá** để tự đi tới.
+Sông chảy ngang giữa thành phố. Có thể câu ở lan can cả hai bờ, trừ trên cầu. Sáu bảng gỗ có hình con cá đánh dấu những chỗ câu dễ tìm. Mở bản đồ và chọn **Câu cá** để tự đi tới bờ sông trước tháp Avengers.
 
 1. Giữ để nạp lực, thả ra để quăng. Quăng càng xa càng dễ gặp cá to và cá hiếm.
 2. Khi dấu chấm than hiện lên, giật cần trong vòng một giây.
@@ -65,7 +69,11 @@ Mặc định, đồng hồ lấy thời gian trên thiết bị và quy đổi 
 
 Chọn **Bình minh**, **Ban ngày**, **Hoàng hôn** hoặc **Ban đêm** để khám phá thành phố với ánh sáng của buổi đã chọn. Đồng hồ chuyển sang màu xanh khi xem thử. Chọn **Giờ thực**, quay về Arcade hoặc tải lại trang để kết thúc xem thử.
 
-Thành phố có bốn đại lộ cắt bốn con phố, chia thành bốn hàng, mỗi hàng năm lô: 12 tòa nhà dự án và tám công trình (sân cầu lông, sân bóng đá, hồ bơi, tháp Avengers, đu quay, chợ đêm, sân khấu và công viên hồ sen). 10 xe chạy hai chiều, rẽ ở giao lộ, giữ khoảng cách và nhường 10 người đi bộ qua đường. Số lượng nằm ở `CARS` và `WALKERS` trong `city-life.js`. Người chơi luôn có thể di chuyển qua phố. Khi bật tuỳ chọn giảm chuyển động của hệ điều hành, người và xe trong cảnh nền đứng yên, đồng hồ vẫn hoạt động. Thành phố tạm dừng khi mở bản đồ, mở bản thử dự án hoặc chuyển thẻ trình duyệt.
+Sông uốn quanh tháp Avengers ở giữa bản đồ. Hai cây cầu nối hai bờ: cầu dây văng trắng ở phía tây và cầu vòm sắt xanh ở phía đông. Hầu hết đường phố dừng lại ở một con phố khác, tạo thành 29 ngã ba và không có ngã tư nào. Giữa các dãy nhà liền nhau có 36 đoạn hẻm để đi tắt.
+
+Trên các dãy phố có 12 tòa nhà dự án và 11 địa điểm: tháp Avengers, Landmark 81, Bitexco, phố đi bộ, công viên hồ sen, chợ đêm, sân khấu, đu quay, hồ bơi, sân bóng đá và sân cầu lông.
+
+20 xe chạy hai chiều, rẽ ở giao lộ, giữ khoảng cách và nhường 30 người đi bộ qua đường. Số lượng nằm ở `CARS` và `WALKERS` trong `city-life.js`. Tàu thuyền chạy trên sông, danh sách nằm ở `boats` trong `river.js`. Người chơi luôn có thể di chuyển qua phố. Khi bật tuỳ chọn giảm chuyển động của hệ điều hành, người và xe trong cảnh nền đứng yên, đồng hồ vẫn hoạt động. Thành phố tạm dừng khi mở bản đồ, mở bản thử dự án hoặc chuyển thẻ trình duyệt.
 
 ## Mã nguồn
 
@@ -76,14 +84,20 @@ Thành phố có bốn đại lộ cắt bốn con phố, chia thành bốn hàn
 - Nút hình con mắt cạnh nút ngôn ngữ ẩn toàn bộ giao diện để chỉ xem cảnh. Bấm vào màn hình hoặc nhấn Esc để hiện lại. Trạng thái này không được lưu.
 - Nền Arcade chạy trọn một ngày từ hoàng hôn, đêm, bình minh đến trưa trong 100 giây rồi lặp lại. Bảng `DAY` trong `dist/skyline.js` đặt nhịp: số giây và giờ tương ứng.
 - `dist/skyline.js` vẽ nền Sài Gòn theo lưới 418 × 235 pixel và phóng to đúng số nguyên lần để luôn nét. Mây, sông, thuyền, máy bay, chim, đèn cửa sổ, cây lá và đuôi mèo đều chuyển động. Bầu trời của Thành phố dùng chung phần này.
-- `dist/streets.js` định nghĩa đại lộ, phố, giao lộ, công viên, vùng va chạm, vị trí cửa và thuật toán tìm đường ngắn nhất giữa các góc phố.
+- `dist/streets.js` chứa sơ đồ thành phố: đường phố, giao lộ, hẻm, dãy nhà, bờ sông, cầu, vùng va chạm, vị trí cửa và thuật toán tìm đường ngắn nhất giữa các góc phố.
+- `dist/ground.js` vẽ mặt đất một lần khi mở thành phố: vỉa hè, lòng đường, hẻm, công viên, lòng sông, bờ kè và mặt cầu.
+- `dist/houses.js` vẽ các dãy nhà phố liền nhau từ một bộ mẫu nhà.
+- `dist/landmarks.js` vẽ tháp Avengers, Landmark 81 và Bitexco.
+- `dist/river.js` vẽ tàu thuyền, sóng, lục bình, bóng nước và phần nổi của hai cây cầu.
+- `dist/scenery.js` đặt cây, đèn, hàng quán và đồ vật trên phố, rồi vẽ mọi thứ từ xa đến gần. Vật che khuất nhân vật sẽ mờ đi.
+- `dist/minimap.js` vẽ bản đồ nhỏ và bản đồ lớn, tính hướng đi và tọa độ mô phỏng. `HOME` là tọa độ gốc.
 - `dist/couple.js` vẽ henley và maihuonggw nắm tay đi dạo trong Thành phố. Bấm vào hai người để mở liên kết `url` trong tệp này; trên màn hình không có gợi ý, để người chơi tự khám phá. Các cảnh diễn (đuổi bắt, chụp hình, đội mũ, xoay vòng, ôm) nằm trong `scenes`. Cách đi và nhịp giữa các cảnh nằm ở `pair` và `perform` trong `city-life.js`.
 - `dist/heroes.js` vẽ bốn siêu anh hùng ở tháp Avengers và hoạt ảnh khi bấm vào họ: Hulk dậm nứt đất, Thor gọi sấm chớp, Cap quăng khiên, Iron Man bay lên rồi đáp xuống sân bay của tháp. `LENGTH` là độ dài mỗi hoạt ảnh, tính bằng giây.
-- `dist/venues.js` vẽ các công trình không phải dự án và nhân vật trong đó. Mỗi công trình có `name`, `note`, `paint` (phần tĩnh), `live` (phần động) và `glow` (đèn đêm, nếu có).
-- `dist/town-art.js` vẽ nền, tòa nhà, cảnh vật, nhân vật và chuyển động theo từng hướng.
+- `dist/venues.js` vẽ các công trình không phải dự án và nhân vật trong đó. Mỗi công trình có `name`, `note`, `paint` (phần tĩnh), `live` (phần động) và `glow` (đèn đêm, nếu có). Ba tòa tháp nằm trong `landmarks.js`; ở đây chỉ có quảng trường dưới chân tháp.
+- `dist/town-art.js` tải các bộ ảnh, vẽ bầu trời, tòa nhà dự án, cảnh vật, nhân vật và chuyển động theo từng hướng.
 - `dist/city-life.js` quản lý tuyến đi bộ, làn xe, quyền vào giao lộ, phản ứng khi gặp người qua đường và cách vẽ NPC. Kích thước xe nằm trong `sprites`, kích thước NPC là `PERSON`.
 - `dist/solar-shop.js`, `dist/sessio-shop.js` và `dist/daymark-shop.js` vẽ tòa nhà Solar System, Sessio và DayMark, vì bộ ảnh cửa hàng chỉ có chín tòa.
-- `dist/vehicle-art.js` vẽ mặt trước và mặt sau của xe khi chạy dọc đại lộ.
+- `dist/vehicle-art.js` vẽ mặt trước và mặt sau của xe khi chạy trên các phố dọc.
 - `dist/city-light.js` định nghĩa lịch ánh sáng, bảng màu, vùng cửa sổ, đèn và bầu trời.
 - `dist/fishing.js` chứa luật câu cá, danh sách cá (`fish`), hình pixel và cách vẽ cần câu.
 - `dist/explore.js` quản lý đồng hồ, điều khiển, bản đồ, camera và chuyển chế độ.
@@ -91,10 +105,16 @@ Thành phố có bốn đại lộ cắt bốn con phố, chia thành bốn hàn
 - `font.mjs` chứa hình các chữ và bảng màu của font Arcade. Lệnh `node font.mjs` dựng lại `arcade.woff` (font màu nhiều lớp) và `arcade-face.woff` (chỉ mặt chữ, dùng cho vệt sáng). Font có A–Z, 0–9 và dấu câu cơ bản, chưa có dấu tiếng Việt.
 - `dist/title.js` điều khiển hiệu ứng của logo Web Arcade.
 - `dist/fonts/` chứa font Arcade, Nunito và giấy phép SIL Open Font License của Nunito.
-- `node test.mjs` kiểm tra mười hai dự án, bộ chuyển đổi, các đường đi, vùng va chạm, lưu lượng xe, câu cá, thời gian và ánh sáng trong ngày. Dùng Node.js 18 trở lên.
+- `node test.mjs` kiểm tra mười hai dự án, bộ chuyển đổi, sơ đồ thành phố, các đường đi, vùng va chạm, bản đồ nhỏ, lưu lượng xe, tàu thuyền, câu cá, thời gian và ánh sáng trong ngày. Dùng Node.js 18 trở lên.
 
-Để đổi chỗ các công trình, đổi tên trong bảng `plan` ở đầu `streets.js`; đường phố và bản đồ tự cập nhật. `fountain` (công viên đài phun nước) vẫn có sẵn trong `venues.js` để đặt lại vào `plan`. Để thêm loại công trình mới, thêm một mục trong `venues.js` và vùng va chạm `solid` trong `streets.js`.
+Sơ đồ thành phố nằm ở đầu `streets.js`; mặt đất, dãy nhà, cây, đèn và hai bản đồ tự vẽ theo.
+
+- `lines` là các con phố, ghi theo điểm đầu và điểm cuối của đường tim. Hai giao lộ trên cùng một phố nên cách nhau ít nhất 290 pixel để xe có chỗ dừng.
+- `plan` là các dãy nhà: đầu trái, đầu phải, mặt tiền, những gì nằm trên dãy và độ sâu của lô. Trong đó `~` là dãy nhà phố tự lấp chỗ trống, `|` là một con hẻm. Đổi chỗ hai tên để đổi chỗ hai công trình. Sân bóng đá sâu gấp đôi các lô khác, nên cần chỗ trống phía sau. `fountain` (công viên đài phun nước) vẫn có sẵn trong `venues.js` để đặt vào `plan`.
+- `alone` là các công trình có lô riêng: tháp Avengers, phố đi bộ và hồ sen.
+
+Để thêm loại công trình mới, thêm một mục trong `venues.js` và vùng va chạm `solid` trong `streets.js`.
 
 Nếu thay số lượng hoặc thứ tự dự án, hãy cập nhật đồng bộ lưới Arcade, thứ tự hình trong bộ ảnh cửa hàng, danh sách `shops` và bảng `plan` trong `streets.js` và bài kiểm tra.
 
-Ảnh thành phố được tải khi mở chế độ này. Trình duyệt lưu ngôn ngữ, tùy chọn âm thanh danh sách địa điểm đã ghé và sổ câu cá trên thiết bị. Chế độ khám phá không dùng dữ liệu vị trí địa lý.
+Ảnh thành phố được tải khi mở chế độ này. Trình duyệt lưu ngôn ngữ, tùy chọn âm thanh, danh sách địa điểm đã ghé và sổ câu cá trên thiết bị. Chế độ khám phá không đọc vị trí của thiết bị; tọa độ trên bản đồ nhỏ chỉ là mô phỏng.

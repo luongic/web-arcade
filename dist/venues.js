@@ -1,4 +1,4 @@
-// Places between the shops: sports courts, parks, the pool, the tower and more.
+// Places between the houses: sports courts, parks, the pool, the towers and more.
 // Where they stand is set by `plan` in streets.js. To add one, write its id there and an
 // entry here. Drawing starts at the middle of the top edge of the lot: x runs from -108
 // to 108 and y from 0 to h.
@@ -99,6 +99,11 @@ const venues=(()=>{
   const cape=(color,dark)=>r=>{r(-10,-18,3,15,ink);r(-9,-17,2,13,color);r(7,-18,3,15,ink);r(8,-17,2,13,dark)};
   // The heroes at the tower, who perform when pressed.
   const squad=heroes({rect,oval,light,line,person,hash,clamp,ease,ink,cape});
+  // Granite paving around a tower.
+  function square(g,h,rnd,w=W){
+    rect(g,-w/2-1,-1,w+2,h+3,'#7d7196');rect(g,-w/2,0,w,h,'#a79dbd');
+    for(let y=0;y<h;y+=14)for(let x=0;x<w;x+=20){rect(g,x-w/2+1,y+1,Math.min(19,w-x-2),13,['#b9afca','#c4bad3','#afa5c3','#bdb2cc'][rnd(4)]);rect(g,x-w/2+1,y+1,Math.min(19,w-x-2),1,'#ffffff50')}
+  }
   const stripes=(g,x,y,w,a,b)=>{rect(g,x-2,y-2,w+4,15,ink);for(let i=0;i<w/7;i++){const c=Math.min(7,w-i*7);rect(g,x+i*7,y,c,9,i%2?b:a);rect(g,x+i*7+1,y+9,c-2,2,i%2?b:a)}rect(g,x,y,w,2,'#ffffff60')};
   // The swimmers, all women.
   const bathers=[
@@ -199,45 +204,72 @@ const venues=(()=>{
         person(g,-88+((t*9)%180>90?180-(t*9)%180:(t*9)%180),139,{...bathers[1],dir:(t*9)%180>90?'left':'right',run:t*8})
       }
     },
+    // The three towers rise from paved squares. The towers themselves are in landmarks.js.
     tower:{
-      name:['Tháp Avengers','Avengers Tower'],note:['Đội siêu anh hùng đang trực chiến.','Earth’s heroes are on duty.'],rise:128,
+      name:['Tháp Avengers','Avengers Tower'],note:['Đội siêu anh hùng đang trực chiến.','Earth’s heroes are on duty.'],
       // Its name hangs above the lobby: over the roof it would collide with the page header.
-      sign:-86,
-      paint(g,h,rnd,from){
-        lot(g,h,rnd,'#8f86a6',['#9c93b4','#81789a'],from);
-        prop(g,1,-88,h-30,76);prop(g,2,90,h-30,76);
-        const glass=(x,y,w,b)=>{
-          rect(g,x-2,y-2,w+4,b-y+2,ink);rect(g,x,y,w,b-y,'#3f78b8');
-          for(let j=y;j<b;j+=6)for(let i=0;i<w;i+=7){rect(g,x+i,j,Math.min(6,w-i),5,['#4f93d2','#5aa6df','#437fbf','#6fbbe8'][rnd(4)]);if(!rnd(9))rect(g,x+i,j,Math.min(6,w-i),5,'#a7e4f7')}
-          rect(g,x,y,3,b-y,'#b7e6fa');rect(g,x+w-5,y,5,b-y,'#2c5790')
-        };
-        // The slim shaft, a lower wing and the sloping crown.
-        glass(24,16,34,112);glass(-36,-66,64,112);
-        for(let j=0;j<34;j++)rect(g,-38,-100+j,36+j,1,ink);
-        for(let j=0;j<34;j++){const w=30+j;rect(g,-36,-99+j,w,1,j%6?'#5aa6df':'#3a6ca8');rect(g,-36,-99+j,3,1,'#b7e6fa')}
-        rect(g,-38,-101,34,3,ink);
-        rect(g,-30,-122,3,24,ink);rect(g,-29,-122,1,22,'#dfe8f7');
-        // Landing deck.
-        rect(g,24,-34,52,9,ink);rect(g,24,-32,50,5,'#d5dced');rect(g,24,-28,50,2,'#8d99b8');line(g,30,-24,48,-26,3,ink);rect(g,56,-32,10,1,'#ffb347');
-        // Emblem.
-        oval(g,-3,-44,22,22,ink);oval(g,-3,-44,20,20,'#dff3ff');oval(g,-3,-44,16,16,'#2a4f86');
-        line(g,-12,-32,-2,-56,4,'#fff');line(g,5,-32,-1,-56,4,'#fff');rect(g,-9,-41,18,4,'#fff');rect(g,7,-43,5,8,'#fff');
-        // Podium and lobby.
-        rect(g,-72,92,144,58,ink);rect(g,-70,94,140,54,'#cfd6ea');for(let i=0;i<9;i++)rect(g,-70+i*16,94,1,54,'#a9b3cf');rect(g,-70,94,140,3,'#fff');
-        rect(g,-60,106,38,34,ink);rect(g,-58,108,34,30,'#7ec7ee');rect(g,22,106,38,34,ink);rect(g,24,108,34,30,'#7ec7ee');for(const x of [-47,-36,35,46])rect(g,x,108,1,30,'#466f9f');
-        rect(g,-18,102,36,48,ink);rect(g,-16,104,32,46,'#ffd772');rect(g,-1,104,2,46,'#8c6a3a');rect(g,-24,96,48,7,ink);rect(g,-22,97,44,4,'#f0484e');
-        rect(g,-26,147,52,5,'#e8dff2')
+      sign:-70,
+      paint(g,h,rnd){
+        square(g,h,rnd);
+        prop(g,2,-96,h-86,84);prop(g,1,98,h-92,96);for(const x of [-97,97])prop(g,7,x,h-3,22)
       },
-      glow(g){
-        let n=5;for(let y=-60;y<108;y+=12)for(let x=-29;x<22;x+=7)if(hash(n++)>.45)rect(g,x-(x+36)%7,y-(y+66)%6,6,5,'#ffe28a');
-        for(let y=22;y<108;y+=12)for(let x=31;x<52;x+=7)if(hash(n++)>.4)rect(g,x,y,6,5,'#ffe28a');
-        oval(g,-3,-44,20,20,'#bff4ff');oval(g,-3,-44,16,16,'#1f6fc0');line(g,-12,-32,-2,-56,4,'#fff');line(g,5,-32,-1,-56,4,'#fff');rect(g,-9,-41,18,4,'#fff');rect(g,7,-43,5,8,'#fff');
-        rect(g,-58,108,34,30,'#ffdf8f');rect(g,24,108,34,30,'#ffdf8f');rect(g,-16,104,32,46,'#fff0a8');rect(g,-1,104,2,46,'#8c6a3a')
+      live(){}
+    },
+    landmark:{
+      name:['Landmark 81','Landmark 81'],note:['Tòa nhà cao nhất Việt Nam, 461 mét.','The tallest building in Vietnam, 461 metres.'],sign:-40,
+      paint(g,h,rnd){
+        square(g,h,rnd,200);
+        for(const s of [-1,1]){prop(g,s<0?0:2,s*84,h-62,88,s>0);prop(g,1,s*86,h-14,72,s>0);prop(g,7,s*82,h-2,20)}
+      },
+      live(){}
+    },
+    bitexco:{
+      name:['Tháp Bitexco','Bitexco Tower'],note:['Búp sen giữa lòng Sài Gòn, có sân bay trực thăng.','Saigon’s lotus bud, with a helipad on its side.'],sign:-40,
+      paint(g,h,rnd){
+        square(g,h,rnd,210);
+        for(const s of [-1,1]){prop(g,s<0?1:0,s*88,h-58,86,s>0);prop(g,2,s*88,h-12,66,s>0);prop(g,7,s*84,h-2,20)}
+      },
+      live(){}
+    },
+    walk:{
+      name:['Phố đi bộ','Walking street'],note:['Đài phun nước, hoa và nhạc đường phố.','Fountains, flowers and street music.'],
+      paint(g,h,rnd){
+        // Bands of light and dark granite, laid like woven cloth.
+        rect(g,-109,-1,W+2,h+3,'#7d7196');rect(g,-108,0,W,h,'#c4bad3');
+        for(let y=0;y<h;y+=12)for(let x=-108;x<108;x+=24){const k=((x+108)/24+y/12)%4;rect(g,x,y,23,11,k===0?'#8f84a6':k===2?'#d8d0e2':['#bdb2cc','#c4bad3','#b9afca'][rnd(3)]);rect(g,x,y,23,1,'#ffffff40')}
+        for(const x of [-106,102]){rect(g,x,0,4,h,'#7d7196');rect(g,x+1,0,1,h,'#e9e2f0')}
+        // Stone beds for the trees, which are planted in scenery.js.
+        for(const s of [-1,1])for(let y=26;y<h;y+=74){rect(g,s*107-11,y-7,22,13,'#6b5f80');rect(g,s*107-9,y-6,18,10,'#88a95d');rect(g,s*107-9,y-6,18,2,'#b9d07a')}
+        // An oval pool, the lotus fountain, and two flower beds.
+        const bed=(y,w,d)=>{rect(g,-w-3,y-3,2*w+6,d+8,'#6b5f80');rect(g,-w-2,y-2,2*w+4,d+4,'#e9e2f0');rect(g,-w,y,2*w,d,'#5d7a4a');for(let i=0;i<w*d/7;i++)rect(g,-w+rnd(2*w-3),y+rnd(d-3),3,3,['#ff6fa5','#ffd15c','#fff3dc','#ff8a5c','#c79bff','#79bd55'][rnd(6)])};
+        bed(315,46,42);bed(425,46,42);
+        oval(g,0,68,52,27,'#6b5f80');oval(g,0,66,52,27,'#e9e2f0');oval(g,0,66,47,23,'#2f6f9d');oval(g,0,67,44,20,'#4b9fc4');
+        for(let i=0;i<40;i++){const a=rnd(628)/100,d=rnd(85)/100;rect(g,Math.cos(a)*d*42,66+Math.sin(a)*d*18,4+rnd(6),1,rnd(2)?'#8fd6e3':'#3b86b2')}
+        oval(g,0,204,58,48,'#6b5f80');oval(g,0,201,58,48,'#e9e2f0');oval(g,0,201,52,43,'#2f6f9d');oval(g,0,203,49,40,'#4b9fc4');
+        for(let i=0;i<70;i++){const a=rnd(628)/100,d=rnd(90)/100;rect(g,Math.cos(a)*d*47,203+Math.sin(a)*d*38,4+rnd(8),1,rnd(2)?'#8fd6e3':'#3b86b2')}
+        for(let i=0;i<9;i++){const a=i*.7;oval(g,Math.cos(a)*38,204+Math.sin(a)*30,6,3.5,'#3f8f58');if(i%2)rect(g,Math.cos(a)*38-1,200+Math.sin(a)*30,4,4,'#ff9cc0')}
+        // A stone lotus in the middle.
+        for(const [w,y,c] of [[20,206,'#c98aa8'],[16,200,'#e8a9c2'],[11,193,'#ffd0de']]){oval(g,0,y+2,w+1.5,w*.42+1.5,ink);oval(g,0,y,w,w*.42,c);for(let k=-2;k<3;k++){rect(g,k*w*.36-2,y-w*.42-3+Math.abs(k),5,w*.4+3,ink);rect(g,k*w*.36-1,y-w*.42-2+Math.abs(k),3,w*.4+1,c)}}
+        // The lower end, open towards the tower.
+        for(let i=0;i<7;i++)rect(g,-72+i*22,h-26,14,14,i%2?'#e8505b':'#f2b632');
+        for(let i=0;i<7;i++)rect(g,-70+i*22,h-24,10,10,i%2?'#f2b632':'#e8505b')
       },
       live(g,t,lit){
-        light(g,-3,-44,34+Math.sin(t*2)*3,'rgba(120,230,255,'+(.18+.4*lit)+')');
-        if(t%1.6<.8){rect(g,-31,-125,5,5,'#ff4d5e');light(g,-28,-122,14,'#ff3c4ea0')}
-        squad.draw(g,t)
+        glints(g,66,42,18,t);glints(g,203,46,36,t+3);
+        const jets=(x,y,high,n,shift)=>{for(let i=0;i<n;i++){const k=(t*.9+i/n+shift)%1,s=i%2?1:-1,d=(3+i%4*3)*k;rect(g,x+s*d-1,y-Math.sin(k*Math.PI)*high+k*k*8,2,3,i%3?'#e6fbff':'#8fd6e3')}};
+        const dance=.6+.4*Math.sin(t*.9);
+        jets(0,188,34*dance+8,16,0);for(let i=0;i<8;i++){const a=i*Math.PI/4;jets(Math.cos(a)*34,203+Math.sin(a)*27,14+10*Math.sin(t*1.3+i),6,i*.13)}
+        for(const x of [-26,0,26])jets(x,66,12+6*Math.sin(t*1.4+x),7,x);
+        if(lit>.05){g.save();g.globalAlpha*=lit;for(let i=0;i<8;i++){const a=i*Math.PI/4,c=['#ff7ab0a0','#7df0e0a0','#ffd84aa0','#8fb0ffa0'][(i+Math.floor(t))%4];light(g,Math.cos(a)*34,200+Math.sin(a)*27,17,c)}light(g,0,186,30,'#ffd0f088');for(const x of [-26,0,26])light(g,x,62,16,'#8fe0ffa0');g.restore()}
+        // A guitarist with a few listeners, a balloon seller, children on scooters.
+        person(g,-30,272,{top:'#3a2b58',bottom:'#4652ac',hair:'#d08a3e',extra:r=>{r(-9,-15,19,8,ink);r(-8,-14,8,6,'#ff7a4d');r(0,-13,14,3,'#e9c9a0')}});
+        for(const [x,y,o] of [[-54,290,{top:'#ffd04a',bottom:'#4d4777',dir:'up'}],[-36,294,{top:'#ff93c0',bottom:'#7a4b8a',dir:'up',long:true,hair:'#5b3427'}],[-12,291,{top:'#8fd0f0',bottom:'#4d4777',dir:'up',hair:'#8a4b2f'}]])person(g,x,y+Math.sin(t*4+x)*.6,o);
+        for(let i=0;i<3;i++){const k=(t*.35+i/3)%1;g.globalAlpha=1-k;rect(g,-24+i*7+Math.sin(k*7+i)*4,240-k*28,2,8,'#fff3a8');rect(g,-27+i*7+Math.sin(k*7+i)*4,246-k*28,4,3,'#fff3a8');g.globalAlpha=1}
+        const sway=Math.sin(t*1.2)*2;
+        for(const [a,b,c] of [[-9,-54,'#ff6b8f'],[0,-60,'#ffd84a'],[9,-55,'#6fd9ff'],[-4,-47,'#9fdc8a'],[6,-46,'#c79bff']]){line(g,45,378,45+a+sway,400+b+6-6,1,'#5b4a70');oval(g,45+a+sway,398+b,6,7,ink);oval(g,45+a+sway,398+b,5,6,c);rect(g,43+a+sway,394+b,2,2,'#ffffffb0')}
+        person(g,40,398,{top:'#fff3dc',bottom:'#35b5a4',arm:1,hair:'#2c2440'});
+        for(const [i,c] of ['#5fd0c0','#ff8f6b'].entries()){const run=(t*.13+i*.55)%2,x=(run<1?run:2-run)*120-60,way=run<1?1:-1;rect(g,x-7,504+i*16,15,2,ink);rect(g,x+way*7-1,492+i*16,2,13,ink);rect(g,x-7,506+i*16,3,3,'#fff');rect(g,x+5,506+i*16,3,3,'#fff');person(g,x,504+i*16,{top:c,bottom:'#4652ac',dir:way>0?'right':'left',size:.58,run:t*3,long:!!i})}
+        person(g,-34,566,{top:'#c79bff',bottom:'#4d4777',arm:Math.sin(t*3)>0?1:0,long:true,hair:'#392a4e'});person(g,-16,567,{top:'#fff0c8',bottom:'#4652ac',arm:Math.sin(t*3+1)>0?1:0})
       }
     },
     fountain:{
@@ -353,40 +385,51 @@ const venues=(()=>{
   };
 
   // --- Cached pictures, shaded for the time of day ---
-  const SIDE=145,BELOW=24,layers=new Map();
+  const SIDE=145,ABOVE=60,BELOW=24,layers=new Map();
   function layer(v){
     if(layers.has(v.id))return layers.get(v.id);
-    const art=list[v.id],h=v.bottom-v.top,up=art.rise??60;
-    const make=paint=>{const c=document.createElement('canvas');c.width=SIDE*4;c.height=(h+up+BELOW)*2;const g=c.getContext('2d');g.scale(2,2);g.translate(SIDE,up);paint(g);return c};
+    const art=list[v.id],h=v.bottom-v.top;
+    const make=paint=>{const c=document.createElement('canvas');c.width=SIDE*4;c.height=(h+ABOVE+BELOW)*2;const g=c.getContext('2d');g.scale(2,2);g.translate(SIDE,ABOVE);paint(g);return c};
     let seed=77+[...v.id].reduce((n,c)=>n*31+c.charCodeAt(0)|0,7);
     const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)};
-    const day=make(g=>art.paint(g,h,rnd,v.cell[1]?0:54));
+    const day=make(g=>art.paint(g,h,rnd,v.top<211?54:0));
     const tone=color=>{const c=document.createElement('canvas');c.width=day.width;c.height=day.height;const g=c.getContext('2d');g.drawImage(day,0,0);g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,c.width,c.height);return c};
-    const made={day,night:tone('#0c184c'),sun:tone('#ffeeb4'),glow:art.glow?make(art.glow):null,h,up};
+    const made={day,night:tone('#0c184c'),sun:tone('#ffeeb4'),glow:art.glow?make(art.glow):null,h};
     layers.set(v.id,made);return made
   }
   function draw(g,view,t,lighting){
     for(const v of streets.venues){
-      const up=list[v.id].rise??60;
-      if(v.top-up>view.y+view.h||v.bottom+BELOW<view.y||v.x+SIDE<view.x||v.x-SIDE>view.x+view.w)continue;
-      const jolt=v.id==='tower'?squad.jolt(t):0;
-      const {day,night,sun,glow}=layer(v),put=(image,alpha)=>{if(alpha>.002){g.globalAlpha=alpha;g.drawImage(image,v.x-SIDE+jolt,v.top-up,SIDE*2,image.height/2);g.globalAlpha=1}};
+      if(v.top-ABOVE>view.y+view.h||v.bottom+BELOW<view.y||v.x+SIDE<view.x||v.x-SIDE>view.x+view.w)continue;
+      const {day,night,sun,glow}=layer(v),put=(image,alpha)=>{if(alpha>.002){g.globalAlpha=alpha;g.drawImage(image,v.x-SIDE,v.top-ABOVE,SIDE*2,image.height/2);g.globalAlpha=1}};
       put(day,1);put(night,lighting.night*.6);put(sun,lighting.day*.14);if(glow)put(glow,lighting.lit);
-      g.save();g.translate(v.x,v.top);list[v.id].live(g,t,lighting.lit);g.restore();
-      const base=v.bottom+3;
-      for(const s of [-1,1]){prop(g,3,v.x+s*104,base,58);cityLight.lamp(g,v.x+s*104,base,58,lighting.lit)}
+      g.save();g.translate(v.x,v.top);list[v.id].live(g,t,lighting.lit);g.restore()
     }
   }
+  // A tower on its square. Iron Man passes behind this one or in front of it.
+  function standing(g,v,t,lighting){
+    const foot=v.bottom-2,home=v.id==='tower',jolt=home?squad.jolt(t):0;
+    if(home){g.save();g.translate(v.x,v.top);squad.behind(g,t);g.restore()}
+    landmarks.draw(g,v.id,v.x+jolt,foot,lighting);
+    const [x,y]=beacons[v.id],{lit}=lighting;
+    if(home)light(g,v.x-56,foot-361,40+Math.sin(t*2)*4,'rgba(120,230,255,'+(.1+.16*lit)+')');
+    if(t%1.6<.8)light(g,v.x+x,foot-y,15,'#ff3c4ea0')
+  }
+  const beacons={tower:[-93,550],landmark:[-6,520],bitexco:[-25,424]};
+  function crew(g,t){g.save();g.translate(tower.x,tower.top);squad.draw(g,t);g.restore()}
   // A small picture for the map.
   function thumbnail(canvas,v){
-    const {day,h,up}=layer(v),art=list[v.id];
-    const top=art.rise?0:up-6,tall=art.rise?h+up:Math.min(h,150)+8,w=art.rise?tall*1.3:224;
+    const {day,h}=layer(v),g=canvas.getContext('2d'),reach=landmarks.size[v.id];
+    if(reach){
+      const {day:high}=landmarks.picture(v.id);canvas.height=132;canvas.width=Math.round(132*high.width/high.height);
+      g.drawImage(high,0,0,canvas.width,132);return
+    }
+    const from=v.id==='walk'?120:0,top=ABOVE-6,tall=Math.min(h,150)+8,w=224;
     canvas.width=132;canvas.height=Math.round(132*tall/w);
-    const g=canvas.getContext('2d');g.drawImage(day,(SIDE-w/2)*2,top*2,w*2,tall*2,0,0,canvas.width,canvas.height);
-    if(!art.rise){g.scale(132/w,132/w);g.translate(w/2,6);art.live(g,3.4,0)}
+    g.drawImage(day,(SIDE-w/2)*2,(top+from)*2,w*2,tall*2,0,0,canvas.width,canvas.height);
+    g.scale(132/w,132/w);g.translate(w/2,6-from);list[v.id].live(g,3.4,0)
   }
   // The hero at a point in the city, or null.
   const tower=streets.venues.find(v=>v.id==='tower');
   const pickHero=p=>tower?squad.pick(p.x-tower.x,p.y-tower.top):null;
-  return {squad,pickHero,list,draw,thumbnail,shuttler,footballer,ballAt}
+  return {squad,pickHero,list,draw,tower:standing,heroes:crew,thumbnail,person,shuttler,footballer,ballAt}
 })();

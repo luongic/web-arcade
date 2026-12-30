@@ -245,8 +245,8 @@ kbd{min-width:29px;height:26px;padding:1px 7px 2px;text-align:center;background:
  footer{padding:0;min-height:42px}
 }
 /* Scenery only: the interface fades away and a see-through button covers the page. */
-header,main,footer,#signs,#city-tools,#pad,#town-bottom,#city-shade,.scene:after{transition:opacity .3s}
-.scenery :is(header,main,footer,#signs,#city-tools,#pad,#town-bottom,#city-shade),.scenery .scene:after{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+header,main,footer,#signs,#city-tools,#minimap,#pad,#town-bottom,#city-shade,.scene:after{transition:opacity .3s}
+.scenery :is(header,main,footer,#signs,#city-tools,#minimap,#pad,#town-bottom,#city-shade),.scenery .scene:after{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 #show-ui{position:fixed;inset:0;z-index:50;width:100%;height:100%;background:none;border:0;padding:0;outline:none;cursor:default}
 #show-ui[hidden]{display:none}
 #show-ui span{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:88vw;padding:9px 16px;background:#21163fe0;color:var(--cream);font:700 1rem/1.4 Nunito,sans-serif;animation:hint-away 4s forwards}

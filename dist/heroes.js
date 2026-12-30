@@ -3,7 +3,7 @@
 // `kit` holds the drawing helpers of venues.js.
 const heroes=kit=>{
   const {rect,oval,light,line,person,hash,clamp,ease,ink}=kit;
-  const FLOOR=163,DECK={x:60,y:-33},SKY=-430;
+  const FLOOR=163,DECK={x:89,y:-182},SKY=-660;
   const spots={cap:[-46,FLOOR],thor:[44,FLOOR],hulk:[74,FLOOR]};
   const LENGTH={cap:2.5,thor:3.6,hulk:4.6,iron:9};
   const cheers={
@@ -27,8 +27,8 @@ const heroes=kit=>{
   // --- Iron Man: circles the tower until he is called ---
   const turn=.8;
   function orbit(t){
-    const a=t*turn,x=Math.cos(a)*84-4,front=Math.sin(a)>0;
-    return {x,y:-26+Math.sin(a)*22+Math.sin(t*3)*2,way:front?-1:1,seen:front||Math.abs(x+4)>50}
+    const a=t*turn,front=Math.sin(a)>0;
+    return {x:Math.cos(a)*138-6,y:-196+Math.sin(a)*34+Math.sin(t*3)*2,way:front?-1:1,seen:front||Math.abs(Math.cos(a))>.68,back:!front}
   }
   // Up at 1.5 s, down on the deck at 3.6 s, then back to his round for the last 1.2 s.
   function iron(t){
@@ -62,8 +62,8 @@ const heroes=kit=>{
       r(-2,-16,4,4,'#bff4ff');r(-1,-15,2,2,'#fff')
     }})
   }
-  function drawIron(g,t){
-    const p=iron(t);if(!p.seen)return;
+  function drawIron(g,t,back=false){
+    const p=iron(t);if(!p.seen&&!back||!!p.back!==back)return;
     if(p.mode==='orbit'){flyer(g,p.x,p.y,p.way);return}
     if(p.mode==='up')for(let i=1;i<9;i++){const q=iron(t-i*.05);if(q.mode==='up')oval(g,p.x+Math.sin(i*2.3)*3,q.y+12,2+i*.7,2+i*.6,`rgba(255,246,232,${.55-i*.055})`)}
     const power=p.mode==='up'?1:p.mode==='down'?.35+.3*clamp((p.y-DECK.y)/-120,0,1):p.mode==='hover'?.4:0;
@@ -178,6 +178,8 @@ const heroes=kit=>{
     now=t;
     drawCap(g,t);drawThor(g,t);drawHulk(g,t);drawIron(g,t);drawShield(g,t)
   }
+  // Before the tower is drawn: Iron Man on the far side of his round.
+  const behind=(g,t)=>drawIron(g,t,true);
   // The hero under a point, or null.
   function pick(x,y){
     let best=null,near=1;
@@ -222,5 +224,5 @@ const heroes=kit=>{
       if(id==='iron'){noise(.2,1.3,500,3800,.07);noise(2.1,1.5,2600,300,.05);tone('sine',3.6,.22,130,48,.16)}
     }catch{}
   }
-  return {draw,pick,start,play,jolt,cheers,iron,shieldAt,LENGTH}
+  return {draw,behind,pick,start,play,jolt,cheers,iron,shieldAt,LENGTH,FLOOR}
 };

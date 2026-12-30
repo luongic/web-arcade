@@ -39,13 +39,19 @@
   <script src="daymark-shop.js" defer></script>
   <script src="skyline.js" defer></script>
   <script src="town-art.js" defer></script>
+  <script src="ground.js" defer></script>
+  <script src="houses.js" defer></script>
+  <script src="landmarks.js" defer></script>
   <script src="heroes.js" defer></script>
   <script src="venues.js" defer></script>
   <script src="city-light.js" defer></script>
   <script src="vehicle-art.js" defer></script>
   <script src="couple.js" defer></script>
   <script src="city-life.js" defer></script>
+  <script src="river.js" defer></script>
+  <script src="scenery.js" defer></script>
   <script src="fishing.js" defer></script>
+  <script src="minimap.js" defer></script>
   <script src="explore.js" defer></script>
 </head>
 <body>
@@ -155,6 +161,11 @@
         <span class="count">0/12</span>
       </button>
     </div>
+    <button id="minimap" aria-haspopup="dialog" aria-controls="directory">
+      <span class="heading"><i aria-hidden="true"></i><span id="heading">Nam</span><small>GPS</small></span>
+      <canvas id="radar" aria-hidden="true"></canvas>
+      <span id="gps" aria-hidden="true"></span>
+    </button>
     <div id="pad" aria-label="Di chuyển" role="group">
       <button data-step="up" aria-label="Lên"></button><button data-step="left" aria-label="Trái"></button>
       <button data-step="right" aria-label="Phải"></button><button data-step="down" aria-label="Xuống"></button>
@@ -200,10 +211,14 @@
       <div><div class="eyebrow"><span data-t="visited">Đã ghé</span> <span class="count">0/12</span></div><h2 id="directory-title" data-t="mapTitle">Bản đồ thành phố</h2></div>
       <button class="square" id="map-close" aria-label="Đóng" autofocus><svg class="icon"><use href="#x-mark"/></svg></button>
     </div>
-    <p data-t="mapTip">Chọn một điểm đến để Lương tự đi tới cửa.</p>
-    <p class="earn"><b class="casts"></b> <span data-t="earn"></span></p>
-    <div class="locations"></div>
-    <button class="destination" id="go-fishing"><canvas width="20" height="11" aria-hidden="true"></canvas><span><span data-t="river">Bờ sông</span> · <span data-t="fishing">Câu cá</span></span></button>
+    <p data-t="mapTip">Chọn một điểm đến hoặc bấm lên bản đồ, Lương sẽ tự đi tới.</p>
+    <div class="atlas">
+      <canvas id="atlas" aria-hidden="true"></canvas>
+      <div>
+        <div class="locations"><button class="destination" id="go-fishing"><canvas width="20" height="11" aria-hidden="true"></canvas><span data-t="fishing">Câu cá</span></button></div>
+        <p class="earn"><b class="casts"></b> <span data-t="earn"></span></p>
+      </div>
+    </div>
   </dialog>
   <dialog id="fishbook" aria-labelledby="fishbook-title">
     <div class="dialog-head">

@@ -23,12 +23,19 @@ for(const [,name] of read('index.html').matchAll(/(?:href|src)="([^"]+)"/g)){
 }
 console.log('12 projects, required artwork, demos, links, IDs and all 11,172 Hangul syllables passed.');
 
-const streets=vm.runInNewContext(read('streets.js')+'; streets');
+// The modules of the city run together, in the order of the page. None may touch the page itself.
+const modules=['streets','town-art','ground','houses','landmarks','heroes','venues','city-light','couple','city-life','river','scenery','fishing','minimap'];
+const page=[...read('index.html').matchAll(/<script src="([^"]+)\.js"/g)].map(m=>m[1]);
+assert.deepEqual(page.filter(name=>modules.includes(name)),modules);
+const city=vm.runInNewContext(modules.map(name=>read(name+'.js')).join('\n')+';({streets,townArt,houses,landmarks,venues,cityLight,couple,cityLife,riverLife,cityScene,fishing,minimap})',{Image:class{}});
+const {streets,townArt:art,venues,cityLight:light,cityLife:life,fishing,minimap}=city;
 assert.equal(streets.doors.length,projects.length);
 assert.deepEqual([...streets.shops],Array.from(projects,p=>p.id),'Shops follow the order of the projects');
-assert.ok(streets.plan.every(row=>row.length===5));
-assert.equal(streets.plan[1][0],'badminton');
-assert.equal(new Set(streets.plan.flat()).size,20);
+{
+  const names=Array.from(streets.plan).flatMap(row=>row[3].split(' ')).filter(id=>id!=='~'&&id!=='|');
+  assert.equal(new Set(names).size,names.length,'Nothing is built twice');
+  assert.deepEqual([...names,'lake','tower','walk'].sort(),[...streets.shops,...Array.from(streets.venues,v=>v.id)].sort());
+}
 let count=0;
 function testWalk(start,finish){
   const route=streets.route(start,finish);
@@ -58,24 +65,88 @@ const {doors}=streets;
 let seed=75029;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 for(let i=0;i<250;i++){
-  const start=streets.ground({x:rng()*(streets.width+60)-50,y:rng()*900+210});
+  const start=streets.ground({x:rng()*(streets.width+60)-50,y:rng()*2600+210});
   assert.ok(streets.free(start));
   const end=streets.walk(start,rng()*520-260,rng()*520-260);
   assert.ok(streets.free(end));
   testWalk(end,doors[i%doors.length]);
 }
-assert.ok(streets.walk(doors[0],0,-140).y>310);
-assert.equal(streets.entrance(streets.walk(doors[0],doors[1].x-doors[0].x,0)),1);
-assert.equal(streets.entrance(streets.walk(doors[0],0,80)),-1);
-// Four avenues and four streets, with a mix of junctions.
-const arms=streets.junctions.map(j=>Object.values(j.legs).filter(Boolean).length);
-assert.deepEqual([4,3,2].map(n=>arms.filter(a=>a===n).length),[5,10,1]);
+for(const door of doors){
+  assert.ok(streets.walk(door,0,-140).y>door.y-30,'Nobody walks through a shop');
+  assert.equal(streets.entrance({x:door.x,y:door.y+40}),-1);assert.equal(streets.entrance({x:door.x+70,y:door.y}),-1)
+}
+// The pavement in front of a row is open from one shop to the next.
+let along=0;
+doors.forEach((a,i)=>doors.forEach((b,j)=>{if(i!==j&&a.y===b.y){along++;assert.equal(streets.entrance(streets.walk(a,b.x-a.x,0)),j)}}));
+assert.ok(along>2);
+{
+  // Streets end against each other: T-junctions and corners, but no crossroads.
+  const arms=Array.from(streets.junctions,j=>Object.values(j.legs).filter(Boolean).length);
+  assert.deepEqual([4,3,2].map(n=>arms.filter(a=>a===n).length),[0,29,2]);
+  // Alleys cut through the rows. Both ends are open, and so is the way between them.
+  assert.ok(streets.alleys.length>30);
+  for(const [x,y,u,v] of streets.alleys)assert.ok(streets.clear({x:x+(x<u?4:0),y},{x:u-(x<u?4:0),y:v}),'alley at '+x+','+y);
+  // One river through the middle, crossed only by its two bridges.
+  const {bridges,north,south,bounds,width}=streets,over=x=>bridges.find(b=>x>=b.l&&x<=b.r);
+  assert.equal(bridges.length,2);
+  for(let x=20;x<width-20;x+=7){
+    const middle=(north(x)+south(x))/2;
+    assert.ok(south(x)-north(x)>200&&middle>bounds.b*.45&&middle<bounds.b*.65);
+    if(!over(x))assert.ok(streets.wet({x,y:middle})&&!streets.free({x,y:middle}),'Nobody walks on the water');
+  }
+  for(const b of bridges)assert.ok(streets.clear({x:b.x,y:north(b.x)-60},{x:b.x,y:south(b.x)+60})&&!streets.wet({x:b.x,y:1420}));
+  for(let i=0;i<120;i++){
+    const from=streets.ground({x:rng()*width,y:320+rng()*900}),to=streets.ground({x:rng()*width,y:1800+rng()*900});
+    let last=from;
+    for(const next of streets.route(from,to)){
+      if(last.y<1420&&next.y>=1420)assert.ok(over(last.x+(next.x-last.x)*(1420-last.y)/(next.y-last.y)),'Routes use a bridge');
+      last=next
+    }
+  }
+  // Boats stay on the water and sail smoothly. The ferry calls at the pier by the tower.
+  const {boats,sail}=city.riverLife;
+  let moored=0;
+  for(const b of boats)for(let t=0;t<300;t+=.1){
+    const a=sail(b,t),c=sail(b,t+.1),x=Math.min(width,Math.max(0,a.x));
+    assert.ok(a.y>north(x)+18&&a.y<south(x)-8,'A boat ran aground');
+    if(Math.abs(c.x-a.x)<width)assert.ok(Math.hypot(c.x-a.x,c.y-a.y)<6);
+    if(!a.moving){moored+=.1;assert.ok(Math.abs(a.x-width/2)<1)}
+  }
+  assert.ok(moored>10);
+  // The Avengers tower stands in the middle and is the tallest.
+  const tower=streets.venues.find(v=>v.id==='tower'),{size}=city.landmarks;
+  assert.equal(tower.x,width/2);assert.ok(size.tower[2]>size.landmark[2]&&size.landmark[2]>size.bitexco[2]);
+  assert.ok(streets.free(streets.hub)&&streets.venues[streets.venueAt(streets.hub)].id==='tower');
+  // Houses stand wall to wall and fill every terrace.
+  for(const t of streets.terraces){
+    const row=Array.from(city.houses.list).filter(h=>h.y===t.y&&h.x>=t.l-1&&h.x<t.r).sort((a,b)=>a.x-b.x);
+    assert.ok(row.length&&Math.abs(row[0].x-t.l)<1.5&&Math.abs(row.at(-1).x+row.at(-1).w-t.r)<1.5,'terrace at '+t.l+','+t.y);
+    row.forEach((h,i)=>assert.ok(!i||Math.abs(row[i-1].x+row[i-1].w-h.x)<1.5,'No gaps between houses'))
+  }
+  // Trees, lamps and carts keep off the streets, out of the water and away from the doors.
+  let things=0;
+  for(const i of city.cityScene.list)if(i.lamp||i.prop!==undefined){
+    things++;
+    assert.ok(!streets.onRoad(i)&&!streets.wet(i),'Something stands in the way at '+i.x+','+i.y);
+    for(const door of doors)assert.ok(Math.abs(i.x-door.x)>30||Math.abs(i.y-door.y)>25,'A door is blocked')
+  }
+  console.log('Map: '+streets.junctions.length+' junctions, '+streets.alleys.length+' alleys, 2 bridges, '+city.houses.list.length+' houses and '+things+' trees, lamps and carts passed.')
+}
+{
+  // GPS and heading of the small map.
+  const {gps,bearing,wind,turn}=minimap,{hub}=streets,near=(a,b)=>Math.abs(a-b)<1e-9;
+  assert.ok(near(gps(hub).lat,10.7735)&&near(gps(hub).lng,106.706));
+  assert.ok(gps({x:hub.x,y:hub.y-100}).lat>gps(hub).lat&&gps({x:hub.x+100,y:hub.y}).lng>gps(hub).lng);
+  assert.deepEqual([[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]].map(([x,y])=>wind(bearing(x,y))[0]),['Bắc','Đông Bắc','Đông','Đông Nam','Nam','Tây Nam','Tây','Tây Bắc']);
+  assert.equal(wind(359)[1],'North');
+  // The arrow turns the short way round.
+  assert.ok(near(turn(350,10,.5)%360,0)&&near(turn(10,350,.5)%360,0)&&near(turn(90,180,1),180))
+}
 for(const v of streets.venues){
   assert.ok(streets.free(v.gate),v.id+' has a gate');assert.equal(streets.venues[streets.venueAt(v.gate)].id,v.id);
   for(const b of v.solid)assert.ok(!streets.free({x:(b.l+b.r)/2,y:(b.t+b.b)/2}),'Nobody walks onto the court or the water');
   for(const door of doors)testWalk(door,v.gate)
 }
-const art=vm.runInNewContext(read('town-art.js')+'; townArt',{streets,Image:class{}});
 art.buildings.forEach((b,i)=>{
   assert.equal(art.pickBuilding({x:b.x,y:b.y-45}),i);
   assert.equal(streets.entrance({x:b.x,y:b.y+20}),i);
@@ -95,10 +166,11 @@ assert.deepEqual([skyline.W,skyline.H],[418,235]);
   }
   assert.equal(hours.size,24)
 }
-assert.ok(streets.riverside(streets.ground({x:542,y:1700}))&&!doors.some(streets.riverside));
+// People can fish from both banks: 1 has the river below on the screen, -1 above.
+assert.deepEqual([[542,1290],[1480,1470],[542,1560],[1480,1740],[2000,1420]].map(([x,y])=>streets.shore(streets.ground({x,y}))),[1,1,-1,-1,0]);
+assert.ok(!doors.some(streets.shore));
 console.log('City passed tests for 132 inter-building routes, 250 ground points, keyboard collisions and twelve entrances.');
 
-const venues=vm.runInNewContext(read('heroes.js')+read('venues.js')+'; venues',{streets,townArt:art});
 for(const {id} of streets.venues){const v=venues.list[id];assert.ok(v.name.length===2&&v.note.length===2&&v.paint&&v.live,id)}
 // Players stay on their side of the net and on the pitch, and never jump.
 for(let t=0;t<240;t+=.05){
@@ -117,14 +189,14 @@ for(let t=0;t<240;t+=.05){
   const tower=streets.venues.find(v=>v.id==='tower'),at=(x,y)=>venues.pickHero({x:tower.x+x,y:tower.top+y});
   for(const begin of [1,3.3,6,8.4]){
     const t0=begin*100;squad.draw(quiet,t0);
-    assert.deepEqual([at(-46,150),at(44,150),at(78,145),at(0,60)],['cap','thor','hulk',null]);
+    assert.deepEqual([at(-46,150),at(44,150),at(78,148),at(0,60)],['cap','thor','hulk',null]);
     for(const id of ['cap','thor','hulk','iron']){assert.ok(squad.start(id));assert.ok(!squad.start(id),'no restart while busy')}
     let high=0,deck=0,last=squad.iron(t0);
     for(let t=t0;t<t0+18;t+=.02){
       squad.draw(quiet,t);const p=squad.iron(t);high=Math.min(high,p.y);if(p.mode==='stand')deck+=.02;
-      if(p.seen&&last.seen)assert.ok(Math.hypot(p.x-last.x,p.y-last.y)<24,'Iron Man never jumps');last=p
+      if(p.seen&&last.seen)assert.ok(Math.hypot(p.x-last.x,p.y-last.y)<30,'Iron Man never jumps');last=p
     }
-    assert.ok(high<-300&&deck>2&&last.mode==='orbit')
+    assert.ok(high<-600&&deck>2&&last.mode==='orbit','Up past the top of the tower, then down on its deck')
   }
   const out=squad.shieldAt(0),back=squad.shieldAt(9),far=squad.shieldAt(1.15);
   assert.ok(Math.hypot(out.x-back.x,out.y-back.y)<1&&far.x-out.x>100)
@@ -132,7 +204,6 @@ for(let t=0;t<240;t+=.05){
 console.log('Heroes: four acts start on a press, end and can run again passed.');
 console.log('Venues: '+streets.venues.length+' places reachable from every shop, badminton and football passed.');
 
-const light=vm.runInNewContext(read('city-light.js')+'; cityLight',{streets});
 assert.equal(light.clockText(light.localHour(Date.parse('2026-12-27T16:59:59.999Z'))),'23:59');
 assert.equal(light.clockText(light.localHour(Date.parse('2026-12-27T17:00:00.000Z'))),'00:00');
 assert.equal(light.clockText(light.localHour(Date.parse('2026-12-28T05:00:00Z'))),'12:00');
@@ -155,8 +226,18 @@ for(let m=1;m<=1440;m++){
 }
 console.log('Saigon time, midnight rollover, dawn, dusk and 1,440 lighting transitions passed.');
 
-const life=vm.runInNewContext(read('couple.js')+read('city-life.js')+';cityLife',{streets,townArt:art});
 assert.ok(fs.existsSync('dist/art/traffic.webp'));
+{
+  // Pavements, crossings and alleys join up into one network that stays on open ground.
+  const {nodes}=life,seen=new Set([nodes[0]]);
+  for(const n of seen)for(const l of n.links)seen.add(l.to);
+  assert.equal(seen.size,nodes.length,'Walkers can reach every corner');
+  for(const n of nodes){
+    assert.ok(streets.free(n));
+    for(const l of n.links){assert.ok(streets.clear(n,l.to));if(streets.onRoad({x:(n.x+l.to.x)/2,y:(n.y+l.to.y)/2}))assert.ok(l.zebra)}
+  }
+  assert.equal(nodes.filter(n=>n.door).length,12)
+}
 const lengthOf=v=>v.path.across?v.w:v.long;
 for(const seed of [2026,7]){
   const sim=life.create(seed),{cars,walkers}=sim;
@@ -193,7 +274,7 @@ for(const seed of [2026,7]){
 }
 // The couple stroll, cross at the stripes, and play every scene on open pavement.
 {
-  const {scenes,places}=vm.runInNewContext(read('couple.js')+';couple',{townArt:art}),sim=life.create(11),n=sim.pair,seen=new Set();
+  const {scenes,places}=city.couple,sim=life.create(11),n=sim.pair,seen=new Set();
   let last=places(n),travelled=0,act=null;
   for(const [name,{length,play}] of Object.entries(scenes))for(let s=0;s<length;s+=.02)for(const who of ['him','her']){
     const a=play(s)[who],b=play(Math.min(length,s+.02))[who];
@@ -221,7 +302,7 @@ assert.ok(lead.v<.1&&Math.abs(lead.x-player.x)>lead.w/2,'The vehicle stops befor
 const waitingAt=lead.x;
 for(let j=0;j<20;j++)yieldTest.advance(.1,doors[0]);
 assert.ok(Math.abs(lead.x-waitingAt)>10,'The vehicle moves away after the player leaves');
-console.log('All '+life.WALKERS+' NPCs, '+life.CARS+' vehicles, 16 junctions, turning, crossings, braking and restarting passed.');
+console.log('All '+life.WALKERS+' NPCs, '+life.CARS+' vehicles, '+streets.junctions.length+' junctions, turning, crossings, braking and restarting passed.');
 
 const music=vm.runInNewContext(read('music.js')+'; music');
 const heard=new Set();
@@ -237,7 +318,6 @@ for(let bar=0;bar<music.SONG*3;bar++){
 assert.equal(heard.size,6);
 console.log('Music: 96 bars in key, with keys, bass, lead and drums passed.');
 
-const fishing=vm.runInNewContext(read('fishing.js')+'; fishing');
 assert.equal(new Set(fishing.fish.map(f=>f.id)).size,10);
 for(const f of [...fishing.fish,...fishing.junk])assert.match(fishing.shapes[f.shape],/^[.obdlfwek\n]+$/);
 let dice=99;

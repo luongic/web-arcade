@@ -4,7 +4,8 @@
   const world=$('#world'),ctx=world.getContext('2d',{alpha:false});
   const town=$('#town'),directory=$('#directory'),mapButton=$('#map-open');
   const {doors,distance,clamp}=streets;
-  const {buildings,rect,oval}=townArt;
+  const {rect,oval}=townArt;
+  const corner=$('#minimap'),radar=$('#radar'),atlas=$('#atlas');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const crowd=cityLife.create();
   const face=$('#clock-face'),choices=$('#clock-choices'),clockWidget=$('#clock');
@@ -46,7 +47,8 @@
   document.addEventListener('focusin',e=>{if(!choices.hidden&&!clockWidget.contains(e.target))setChoices(false)});
   const river=$('#river'),castButton=$('#cast'),fishbook=$('#fishbook');
   const covered=()=>modal.open||directory.open||fishbook.open;
-  let bank=false;
+  // The bank the player can fish from: 1 north of the river, -1 south of it, 0 anywhere else.
+  let bank=0;
   const game=fishing.create(storage.read('fish-log')||'',(phase,note)=>{
     const sound={cast:'tap',bite:'bite',reel:'go',caught:'win'}[phase]??(note==='lost'?'miss':phase==='wait'&&!note?'splash':'');
     if(sound)beep(sound);
@@ -118,7 +120,7 @@
     fishbook.showModal()
   }
   function shore(){
-    const at=loaded&&!path.length&&streets.riverside(p);
+    const at=loaded&&!path.length?streets.shore(p):0;
     const here=path.length?-1:streets.venueAt(p);
     if(at!==bank||here!==spot){if(!at)game.cancel();bank=at;spot=here;sync()}
   }
@@ -129,6 +131,8 @@
   const command=e=>/^Key[WASDEM]$/.test(e.code||'')?e.code.slice(3).toLowerCase():e.key.toLowerCase();
   let active=false,loaded=false,error=false,frame=0,stamp=0;
   let p=null,near=-1,target=-1,path=[],lastProject=-1,view,age=1,cheer=null,step=0,dir='down',moving=false;
+  // Where the player is heading, in degrees from north, and where the arrow on the maps points.
+  let heading=180,arrow=180,told=-1;
   const visited=new Set((storage.read('city-visits')||'').split(',').filter(id=>projects.some(q=>q.id===id)));
   // A held press on the city: the character walks after the pointer until it is let go.
   let lead=null,led=false;
@@ -144,7 +148,13 @@
   function freeze(){resetInput();cancelAnimationFrame(frame);frame=0;stamp=0}
   function resume(){if(active&&loaded&&!frame&&!document.hidden&&!covered())frame=requestAnimationFrame(render)}
   function focusGame(){if(active&&!covered())world.focus({preventScroll:true})}
-  const signs=[],places=[];
+  // Each project and each place is a sign in the street, a button in the list and a pin on the maps.
+  const signs=[],places=[],pins=[];
+  const mark=(pin,button,visit)=>{
+    const n=pins.push({...pin,visit})-1;
+    for(const type of ['pointerenter','focus'])button.addEventListener(type,()=>drawAtlas(n));
+    for(const type of ['pointerleave','blur'])button.addEventListener(type,()=>drawAtlas())
+  };
   // Pressing the couple opens their page. Nothing on screen says so: it is there to be found.
   const secret=el('a');secret.href=couple.url;secret.target='_blank';secret.rel='noopener';
   projects.forEach((project,i)=>{
@@ -155,22 +165,21 @@
     sign.tabIndex=-1;sign.hidden=true;
     sign.onclick=()=>{focusGame();go(i)};
     place.onclick=()=>{directory.close();go(i)};
-    $('#signs').append(sign);$('.locations').append(place);
-    // On wide screens the map mirrors the streets.
-    const [column,row]=streets.cells[i];
-    place.style.setProperty('--cell',(row+1)+'/'+(column+1));
-    signs.push(sign);places.push(place)
+    $('#signs').append(sign);$('#go-fishing').before(place);
+    signs.push(sign);places.push(place);
+    mark({x:doors[i].x,y:doors[i].y-40,shop:i},place,()=>go(i))
   });
-  // Sports courts, parks and the rest: a sign, a place on the map and a line of text.
+  // Sports courts, parks, towers and the rest also have a line of text.
   const spots=streets.venues.map(v=>{
     const {name}=venues.list[v.id],sign=el('button','building-name venue-name'),place=el('button','destination venue');
     const visit=()=>{focusGame();goVenue(v)},label=el('span');
     sign.tabIndex=-1;sign.hidden=true;sign.onclick=visit;
     const picture=el('canvas');place.append(picture,label);place.onclick=()=>{directory.close();visit()};
-    place.style.setProperty('--cell',(v.cell[1]+1)+'/'+(v.cell[0]+1));
-    $('#signs').append(sign);$('.locations').append(place);
+    $('#signs').append(sign);$('#go-fishing').before(place);
+    mark({x:v.x,y:v.id==='walk'?(v.top+v.bottom)/2-90:v.bottom-(landmarks.size[v.id]?110:22),name},place,visit);
     return {v,name,sign,label,picture}
   });
+  const towers=streets.venues.filter(v=>landmarks.size[v.id]);
   function goVenue(v){if(loaded){resetInput();routeTo(v.gate)}}
   let drawnMap=false,spot=-1;
   function counters(){
@@ -192,6 +201,8 @@
     $('#city-mode').title=t('explore');$('.modes').setAttribute('aria-label',tr('Chế độ','View mode'));
     $('#pad').setAttribute('aria-label',t('move'));
     $('#map-close').setAttribute('aria-label',t('close'));
+    corner.title=tr('Mở bản đồ thành phố','Open the city map');
+    corner.setAttribute('aria-label',tr('Bản đồ nhỏ: vị trí và hướng đi. Nhấn để mở bản đồ lớn.','Small map with your position and heading. Press for the full map.'));
     world.setAttribute('aria-label',tr('Thành phố, dùng W A S D hoặc phím mũi tên để đi. Nhấn M để chọn điểm đến.','City, use W A S D or arrow keys to move. Press M for destinations.'));
     document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-label',lang?b.dataset.step:({up:'Lên',left:'Trái',right:'Phải',down:'Xuống'})[b.dataset.step]));
     counters();
@@ -296,51 +307,78 @@
     if(moving){
       step+=travel;
       const x=p.x-prev.x,y=p.y-prev.y;
-      dir=Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down')
+      dir=Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down');
+      heading=minimap.bearing(x,y)
     }
-    if(game.busy)dir='down';
+    if(game.busy)dir=bank<0?'up':'down';
     if(!path.length){
       const i=streets.entrance(p);
       if(i!==near)arrive(i,true);
       if(i>=0&&!dx&&!dy)dir='down'
     }
   }
+  // Near one of the towers the camera steps back until the whole tower fits above the player.
+  // near is 1 at its gate and falls to 0 a street away.
+  const FAR=430,CLOSE=110;
+  function lens(){
+    const low=view.cw<700?.66:.72;
+    let near=0,whole=0;
+    if(!game.busy)for(const v of towers){
+      const k=clamp((FAR-distance(p,v.gate))/(FAR-CLOSE),0,1),ease=k*k*(3-2*k);
+      if(ease>near){near=ease;whole=(landmarks.size[v.id][2]+110)/low}
+    }
+    const scale=Math.min(1,view.ch/view.normal/whole);
+    return {zoom:Math.max(view.cw/streets.width,view.normal*(1+(scale-1)*near)),anchor:view.level+(low-view.level)*near}
+  }
+  function focus(to,share){
+    for(const k of ['zoom','anchor'])view[k]+=(to[k]-view[k])*share;
+    view.w=view.cw/view.zoom;view.h=view.ch/view.zoom;view.sx=world.width/view.w;view.sy=world.height/view.h
+  }
   function position(){
     const {w,h}=view;
-    // Keep the hero above the controls, the roofline below the top bar, and
-    // the camera still when the whole row fits on the screen.
+    // Keep the hero above the controls, the roofline below the top bar, and the camera inside
+    // the city. While fishing from the north bank, show more of the water below.
     const minX=Math.min(0,(streets.width-w)/2),maxX=Math.max(streets.width-w,minX);
-    return {x:clamp(p.x-w/2,minX,maxX),y:p.y-h*view.anchor+(game.busy?70:0)}
+    return {x:clamp(p.x-w/2,minX,maxX),y:Math.min(cityFloor.height-h,p.y-h*view.anchor+(game.busy&&bank>0?70:0))}
   }
   function resize(){
     if(!active)return;
     const w=world.clientWidth,h=world.clientHeight;
     if(!w||!h)return;
-    const zoom=Math.min(Math.max(w/streets.width,h/603),h/455);
+    const normal=Math.min(Math.max(w/streets.width,h/603),h/455),level=w<700 ? .568 : Math.max(.63,310*normal/h);
     const size=Math.min(window.devicePixelRatio||1,2);
-    world.classList.remove("drawn");world.width=round(w*size);world.height=round(h*size);ctx.imageSmoothingEnabled=true;
-    view={w:w/zoom,h:h/zoom,cw:w,ch:h,zoom,sx:world.width*zoom/w,sy:world.height*zoom/h,
-      anchor:w<700 ? .568 : Math.max(.63,310*zoom/h)};
-    Object.assign(view,position())
+    world.width=round(w*size);world.height=round(h*size);ctx.imageSmoothingEnabled=true;
+    // Names step aside for the controls at the top.
+    const bars=[face,mapButton,$('.modes')].map(e=>e.getBoundingClientRect());
+    view={cw:w,ch:h,normal,level,zoom:normal,anchor:level,bars};
+    focus(lens(),1);Object.assign(view,position());
+    if(loaded)paint();
+    if(directory.open)drawAtlas()
   }
   const round=Math.round;
   function render(now){
     frame=0;
     const elapsed=stamp?(now-stamp)/1000:0;
-    if(stamp&&!lead&&!path.length&&!keys.size&&!touches.size&&!moving&&!game.busy&&elapsed<1/30&&Math.abs(view.x-position().x)+Math.abs(view.y-position().y)<.3){resume();return}
+    if(stamp&&!lead&&!path.length&&!keys.size&&!touches.size&&!moving&&!game.busy&&elapsed<1/30&&Math.abs(view.x-position().x)+Math.abs(view.y-position().y)<.3&&Math.abs(view.zoom-lens().zoom)<.001){resume();return}
     const dt=Math.min(path.length ? .35 : .095,elapsed);stamp=now;
     age+=dt;move(dt);shore();
     if(cheer&&age>cheer.until){cheer=null;sync()}
-    const to=position(),factor=reduced.matches?1:1-Math.exp(-13*dt);
+    // Changing the zoom keeps the player where they are on the screen.
+    const share=rate=>reduced.matches?1:1-Math.exp(-rate*dt),at=[(p.x-view.x)*view.zoom,(p.y-view.y)*view.zoom];
+    focus(lens(),share(5));view.x=p.x-at[0]/view.zoom;view.y=p.y-at[1]/view.zoom;
+    const to=position(),factor=share(13);
     view.x+=(to.x-view.x)*factor;view.y+=(to.y-view.y)*factor;
+    arrow=minimap.turn(arrow,heading,share(11));
+    updateClock(dt);game.advance(dt,currentLight.night);
+    if(!reduced.matches)crowd.advance(dt,p);
+    paint();
+    if(active&&!covered()&&!document.hidden)resume()
+  }
+  function paint(){
     const xView=round(view.x*view.sx),yView=round(view.y*view.sy);
     ctx.setTransform(view.sx,0,0,view.sy,-xView,-yView);
     const clock=reduced.matches?1:age;
-    updateClock(dt);game.advance(dt,currentLight.night);
-    if(!reduced.matches)crowd.advance(dt,p);
     townArt.backdrop(ctx,view,clock,currentLight);
-    townArt.buildingsAndProps(ctx,view,clock,near,p,currentLight);
-    townArt.foliage(ctx,view,currentLight);
     fishing.river(ctx,view,clock);
     if(path.length){
       let last=p,skip=6-((age*22)%6);
@@ -359,41 +397,53 @@
       const {x,y}=lead.goal,r=Math.sin(age*7);
       oval(ctx,x,y,11+r,5.5+r*.5,'#ffbb4acc');oval(ctx,x,y,7.5+r,3.6+r*.5,'#fff4ca')
     }
+    // Everything that stands or moves, from the back of the city to the front.
+    const people=cityLife.actors(view,crowd,clock,currentLight.lit,townArt.traffic,p);
+    const behind=people.findIndex(o=>o.y>p.y);
+    people.splice(behind<0?people.length:behind,0,{y:p.y,draw:g=>townArt.character(g,p,clock,dir,moving,step)});
+    cityScene.draw(ctx,view,{time:clock,lighting:currentLight,near,hero:p},people,reduced.matches);
     townArt.motes(ctx,view,clock);
-    cityLife.draw(ctx,view,crowd,clock,currentLight.lit,townArt.traffic,p,()=>townArt.character(ctx,p,clock,dir,moving,step));
     const marker=round(p.y)-48+round(Math.sin(clock*4)*1.7);
     fishing.draw(ctx,view,game,p,age);
     if(!game.busy)for(let i=0;i<7;i++){
       rect(ctx,p.x-7+i,marker+i,15-2*i,2,'#2a153b');
       if(i>0&&i<6)rect(ctx,p.x-5+i,marker+i,11-2*i,1,i===1?'#fff8bb':'#ffda36')
     }
-    for(let i=0;i<buildings.length;i++){
-      const b=buildings[i],s=signs[i],x=(b.x-view.x)*view.zoom,y=(b.y-181-view.y)*view.zoom;
-      const hide=y<0||y>view.ch||x<4||x>view.cw-4||p.y<b.y-99||p.y>b.y+205;
-      if(s.hidden!==hide)s.hidden=hide;
-      if(!hide){
-        const side=clamp(x,Math.min(85,view.cw*.18),view.cw-Math.min(85,view.cw*.18));
-        const transform='translate('+round(side)+'px,'+round(y)+'px) translate(-50%,-100%)';
-        if(s.style.transform!==transform)s.style.transform=transform
-      }
-    }
+    // Names hang over whatever is next to the player. On a long lot the name slides along.
+    townArt.buildings.forEach((b,i)=>hang(signs[i],b.x,b.y-181,p.y>=b.y-99&&p.y<=b.y+205));
     for(const {v,sign} of spots){
-      const x=(v.x-view.x)*view.zoom,y=(v.top-(venues.list[v.id].sign??venues.list[v.id].rise??33)-view.y)*view.zoom;
-      const hide=y<0||y>view.ch||x<4||x>view.cw-4||p.y<v.top+30||p.y>v.bottom+203;
-      if(sign.hidden!==hide)sign.hidden=hide;
-      if(!hide){
-        const side=clamp(x,Math.min(85,view.cw*.18),view.cw-Math.min(85,view.cw*.18));
-        const transform='translate('+round(side)+'px,'+round(y)+'px) translate(-50%,-100%)';
-        if(sign.style.transform!==transform)sign.style.transform=transform
-      }
+      const high=v.top-(venues.list[v.id].sign??33),low=v.bottom-v.top>250?v.bottom-110:high;
+      hang(sign,v.x,clamp(view.y+150/view.zoom,high,Math.max(high,low)),p.y>=v.top+30&&p.y<=v.bottom+203)
     }
-    if(!world.classList.contains("drawn"))world.classList.add("drawn");
-    if(active&&!covered()&&!document.hidden)resume()
+    minimap.draw(radar,{p,heading:arrow,path,time:reduced.matches?null:age,ratio:Math.min(window.devicePixelRatio||1,2),
+      pins:pins.filter(q=>'shop' in q).map(q=>({x:q.x,y:q.y,seen:visited.has(projects[q.shop].id),goal:target===q.shop}))});
+    if(Math.abs(age-told)>.12){
+      told=age;
+      const {lat,lng}=minimap.gps(p),digits=view.cw<700?4:5,text=lat.toFixed(digits)+', '+lng.toFixed(digits),name=minimap.wind(heading)[lang];
+      const point='rotate('+Math.round(heading/45)*45+'deg)',needle=corner.querySelector('i').style;
+      if($('#gps').textContent!==text)$('#gps').textContent=text;
+      if($('#heading').textContent!==name)$('#heading').textContent=name;
+      if(needle.transform!==point)needle.transform=point
+    }
+    if(!world.classList.contains("drawn"))world.classList.add("drawn")
+  }
+  function hang(sign,left,top,close){
+    const x=(left-view.x)*view.zoom,y=(top-view.y)*view.zoom;
+    const hide=!close||y<0||y>view.ch||x<4||x>view.cw-4||view.bars.some(b=>y>b.top&&y-34<b.bottom&&x+64>b.left&&x-64<b.right);
+    if(sign.hidden!==hide)sign.hidden=hide;
+    if(hide)return;
+    const side=clamp(x,Math.min(85,view.cw*.18),view.cw-Math.min(85,view.cw*.18));
+    const transform='translate('+round(side)+'px,'+round(y)+'px) translate(-50%,-100%)';
+    if(sign.style.transform!==transform)sign.style.transform=transform
   }
   async function openArt(){
     error=false;sync();
-    try{await townArt.load();loaded=true}
-    catch{error=true;sync();return}
+    try{
+      await townArt.load();
+      // The first trip works out which corners can see each other. Do that before it is needed.
+      if(!loaded)streets.route(streets.hub,doors[0]);
+      loaded=true
+    }catch{error=true;sync();return}
     if(!active)return;
     resize();arrive(streets.entrance(p),false);shore();sync();resume()
   }
@@ -405,10 +455,12 @@
     town.hidden=!active;
     if(save){saveAddress();beep(active?'go':'back')}
     if(active){
+      // Start at the chosen project, or in front of the tower while nothing is chosen.
       if(!p||selected>=0&&lastProject!==selected||reset){
-        const start=Math.max(0,selected);
-        p={...doors[start]};lastProject=start;dir='down';near=-1
+        p={...(doors[selected]??streets.hub)};lastProject=selected;dir='down';heading=arrow=180
       }
+      // Arriving again at the same door also chooses its project again.
+      near=-1;
       resize();openArt();if(save)focusGame()
     }else if(save)(tabs[selected]??tabs[0]).focus({preventScroll:true})
   }
@@ -416,8 +468,28 @@
     if(!active||covered())return;
     freeze();counters();beep();
     if(!drawnMap&&loaded){drawnMap=true;for(const {v,picture} of spots)venues.thumbnail(picture,v)}
-    directory.showModal()
+    directory.showModal();drawAtlas()
   }
+  let tags=[];
+  function drawAtlas(chosen=-1){
+    if(!directory.open||!loaded)return;
+    tags=minimap.chart(atlas,{p,heading,path,chosen,ratio:Math.min(window.devicePixelRatio||1,2),
+      pins:pins.map(q=>'shop' in q?{x:q.x,y:q.y,shop:true,name:projects[q.shop].title,seen:visited.has(projects[q.shop].id)}:{x:q.x,y:q.y,name:q.name[lang]})})
+  }
+  // The large map takes presses too: on a pin, or on any spot to walk there.
+  const spotted=e=>({point:minimap.under(atlas,e.offsetX,e.offsetY),pin:minimap.pick(atlas,tags,e.offsetX,e.offsetY)});
+  let marked=-1;
+  atlas.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse')return;
+    const {pin}=spotted(e);atlas.style.cursor=pin<0?'crosshair':'pointer';
+    if(pin!==marked){marked=pin;drawAtlas(pin)}
+  });
+  atlas.addEventListener('pointerleave',()=>{if(marked>=0){marked=-1;drawAtlas()}});
+  atlas.addEventListener('click',e=>{
+    if(!loaded)return;
+    const {point,pin}=spotted(e);marked=-1;directory.close();
+    if(pin>=0)pins[pin].visit();else{resetInput();routeTo(point)}
+  });
   function useDoor(openDemo){
     if(near<0||path.length||!loaded)return;
     if(openDemo)preview();else $('#visit').click()
@@ -428,11 +500,11 @@
   $('#play-demo').onclick=()=>useDoor(true);
   $('#lang').addEventListener('click',()=>{sync();if(active)focusGame()});
   $('#audio').addEventListener('click',()=>{if(active)focusGame()});
-  mapButton.onclick=openMap;
+  mapButton.onclick=corner.onclick=openMap;
   $('#map-close').onclick=()=>directory.close();
   closeOutside(directory);closeOutside(fishbook);
   fishing.show($('#go-fishing canvas'),fishing.fish[2]);
-  $('#go-fishing').onclick=()=>{directory.close();if(loaded){resetInput();routeTo({x:500,y:streets.bounds.b-6})}};
+  $('#go-fishing').onclick=()=>{directory.close();if(loaded){resetInput();routeTo({x:1480,y:1470})}};
   $('#fishbook-open').onclick=openLog;
   $('#fishbook-close').onclick=()=>fishbook.close();
   for(const type of ['pointerup','pointercancel','lostpointercapture'])castButton.addEventListener(type,()=>game.release());
@@ -445,7 +517,7 @@
   // At the railing, a press on the water casts; once the line is out, any press counts.
   let playing=false;
   world.addEventListener('pointerdown',e=>{
-    playing=active&&loaded&&bank&&!e.button&&(game.busy||view.y+e.offsetY/view.zoom>streets.bounds.b+8);
+    playing=active&&loaded&&bank&&!e.button&&(game.busy||streets.wet({x:view.x+e.offsetX/view.zoom,y:view.y+e.offsetY/view.zoom}));
     if(playing){world.setPointerCapture(e.pointerId);pull();return}
     if(!active||!loaded||lead||e.button||e.ctrlKey)return;
     led=false;lead={id:e.pointerId,x:e.offsetX,y:e.offsetY,since:performance.now(),on:false};
@@ -466,8 +538,10 @@
   world.addEventListener('pointermove',e=>{
     if(!active||!loaded||e.pointerType!=='mouse')return;
     const point={x:view.x+e.offsetX/view.zoom,y:view.y+e.offsetY/view.zoom};
-    world.style.cursor=townArt.pickBuilding(point)<0&&!venues.pickHero(point)&&!couple.hit(crowd.pair,point)?'crosshair':'pointer'
+    world.style.cursor=townArt.pickBuilding(point)<0&&!venues.pickHero(point)&&!couple.hit(crowd.pair,point)&&!pickTower(point)?'crosshair':'pointer'
   });
+  // The tower at a point, unless the player stands behind it and sees through it.
+  const pickTower=point=>towers.find(v=>p.y>v.bottom-20&&landmarks.hit(v.id,point.x-v.x,point.y-v.bottom+2));
   world.addEventListener('click',e=>{
     if(playing){playing=false;findBuilding();return}
     // Letting go after leading the character is not a press on what lies beneath.
@@ -478,10 +552,12 @@
     if(couple.hit(crowd.pair,point)){beep('go');secret.click();focusGame();return}
     const hero=venues.pickHero(point);
     if(hero){callHero(hero);return}
+    const tower=pickTower(point);
+    if(tower){goVenue(tower);return}
     const i=townArt.pickBuilding(point);
     if(i>=0){go(i);return}
-    // A tap on a court, a building or anything else solid leads to its gate.
-    const v=streets.venues.find(v=>v.solid.some(b=>point.x>=b.l&&point.x<=b.r&&point.y>=b.t-(venues.list[v.id].rise??0)&&point.y<=b.b));
+    // A tap on a court, a pond or anything else solid leads to its gate.
+    const v=streets.venues.find(v=>v.solid.some(b=>point.x>=b.l&&point.x<=b.r&&point.y>=b.t&&point.y<=b.b));
     if(v)goVenue(v);else routeTo(point)
   });
   document.addEventListener('keydown',e=>{

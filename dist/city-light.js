@@ -130,18 +130,25 @@ const cityLight=(()=>{
     }
     g.restore();
     if(lit<=.001)return;
-    g.save();g.globalAlpha*=lit;
-    const beam=g.createLinearGradient(x,y,x,base+6);
+    const glow=halo(h),alpha=g.globalAlpha;
+    g.globalAlpha=alpha*lit;g.drawImage(glow,x-56,base-h*.75-42,112,h*.75+68);g.globalAlpha=alpha
+  }
+  // The light of a lamp is the same everywhere, so it is painted once for each height.
+  const halos=new Map();
+  function halo(h){
+    if(halos.has(h))return halos.get(h);
+    const c=canvas(224,Math.ceil((h*.75+68)*2)),g=c.getContext('2d'),x=0,y=0,base=h*.75;
+    g.scale(2,c.height/(h*.75+68));g.translate(56,42);
+    const {rect,light}=townArt,beam=g.createLinearGradient(x,y,x,base+6);
     beam.addColorStop(0,'#ffcc6294');beam.addColorStop(1,'#ffb64709');
     g.beginPath();g.moveTo(x-3,y);g.lineTo(x-29,base+9);g.lineTo(x+29,base+9);g.lineTo(x+3,y);g.fillStyle=beam;g.fill();
     pool(g,x,base+6,47,13,'#ffbf62bb');
     light(g,x,y,39,'#ff9d3ac2');light(g,x,y,19,'#ffde5ede');light(g,x,y,8,'#ffffbfe6');
     rect(g,x-2,y-3,5,6,'#fffce0');
-    g.restore()
+    halos.set(h,c);return c
   }
   function facade(g,b,light,t){
     const {x,y,id}=b;
-    lamp(g,x+(id%3===2?103:-102),y+6,65,light.lit);
     if(!light.lit)return;
     g.save();g.globalAlpha*=light.lit;
     const neon=id===4?'#ff3b9569':id===0?'#54edf277':'#ffad4a69';

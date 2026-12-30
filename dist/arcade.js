@@ -28,14 +28,14 @@ const labels={
   clockTitle:['Giờ Sài Gòn','Saigon time'],live:['Giờ thực','Live time'],previewTime:['Xem thử','Preview'],
   dawn:['Bình minh','Dawn'],day:['Ban ngày','Daytime'],sunset:['Hoàng hôn','Sunset'],night:['Ban đêm','Night'],
   cityMode:['Thành phố','City'], explore:['Khám phá thành phố','Explore the city'],
-  map:['Bản đồ','Map'],mapTitle:['Bản đồ thành phố','City map'],mapTip:['Chọn một điểm đến để Lương tự đi tới cửa.','Pick a destination and Lương will walk to the entrance.'],
+  map:['Bản đồ','Map'],mapTitle:['Bản đồ thành phố','City map'],mapTip:['Chọn một điểm đến hoặc bấm lên bản đồ, Lương sẽ tự đi tới.','Pick a destination or press the map, and Lương will walk there.'],
   earn:['Nhấn Enter hoặc Mở website ở cửa mỗi tòa nhà để được thêm 1 lượt câu.','Press Enter or Open site at any building to earn 1 more cast.'],
   visited:['Đã ghé','Visited'],move:['Di chuyển','Move'],holdKey:['Giữ chuột','Hold mouse'],lead:['Đi theo chuột','Follow the pointer'],
   touchHint:['Chạm để đi tới, nhấn giữ để dẫn đường.','Tap to walk there, or hold to lead the way.'],
   subtitle:["Henley's Web Showcase","Henley's Web Showcase"],profile:['Hồ sơ','Profile'],
   open:['Mở website','Open site'],demo:['Thử nhanh','Quick demo'],random:['Ngẫu nhiên','Random pick'],
   clear:['Bỏ chọn','Clear'],choose:['Chọn dự án','Select project'],on:['Bật nhạc và âm thanh','Turn on music and sounds'],off:['Tắt nhạc và âm thanh','Turn off music and sounds'],
-  fishing:['Câu cá','Fishing'],river:['Bờ sông','Riverside'],fishbook:['Sổ câu cá','Fishing log'],
+  fishing:['Câu cá','Fishing'],fishbook:['Sổ câu cá','Fishing log'],
   hideUi:['Ẩn giao diện, chỉ xem cảnh','Hide the interface and enjoy the view'],showUi:['Bấm vào màn hình hoặc nhấn Esc để hiện lại','Click anywhere or press Esc to bring everything back'],
   close:['Đóng','Close'],note:['Bản minh họa riêng cho Web Arcade.','A mini demo created for Web Arcade.']
 };

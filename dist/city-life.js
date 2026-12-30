@@ -1,6 +1,6 @@
 // Scene-space simulation, independent of rendering and player collision boxes.
 const cityLife=(()=>{
-  const {width,half,doors,junctions,avenues,crossings,clamp,distance}=streets;
+  const {width,half,CURB,doors,junctions,clamp,distance}=streets;
   // Atlas bounds, side-view height, cruising speed, headlight (x, y) fractions
   // and the length of road taken when the vehicle drives up or down the screen.
   const sprites=[
@@ -10,8 +10,8 @@ const cityLife=(()=>{
     [7,877,450,294,60,99,.94,.64,66], [475,884,375,287,52,109,.95,.61,50],
     [882,853,319,326,41,62,.88,.56,28]
   ];
-  const LANE=24,STOP=78,CURB=63,GAP=12;
-  const CARS=10,WALKERS=10;
+  const LANE=24,STOP=78,GAP=12;
+  const CARS=20,WALKERS=30;
   const sides={n:[0,-1],e:[1,0],s:[0,1],w:[-1,0]};
   const axis=d=>Math.abs(d[0])>0;
 
@@ -43,7 +43,7 @@ const cityLife=(()=>{
     if(!j.legs[leg])continue;
     const u=sides[leg];
     zebras.push({id:key(j,leg),x:j.x+u[0]*CURB,y:j.y+u[1]*CURB,across:axis(u),walkers:0,wait:0});
-    const other=junctions.find(o=>o.i===j.i+u[0]&&o.k===j.k+u[1]);
+    const other=j.next[leg];
     if(other){
       const lane=addLane(port(j,u,false),port(other,sides[opposite[leg]],true),axis(u),other,opposite[leg]);
       outbound.set(key(j,leg),lane);inbound.set(key(other,opposite[leg]),lane)
@@ -77,39 +77,55 @@ const cityLife=(()=>{
     if(m.junction===n.junction&&traces.get(m).some(p=>traces.get(n).some(q=>distance(p,q)<44)))m.conflicts.add(n)
   }
 
-  // --- Pavement network: street corners, shop doors and zebra crossings ---
-  const nodes=[];
-  function node(x,y,door=false){
-    let n=nodes.find(n=>n.x===x&&n.y===y);
-    if(!n)nodes.push(n={x,y,door,links:[]});
-    return n
-  }
-  function link(a,b,z=null){
-    if(!z&&!streets.clear(a,b))return;
-    if(!z&&a.y===b.y){
-      const door=doors.find(d=>d.y+5===a.y&&d.x>Math.min(a.x,b.x)&&d.x<Math.max(a.x,b.x));
-      if(door){const mid=node(door.x,a.y,true);link(a,mid);link(mid,b);return}
-    }
-    a.links.push({to:b,zebra:z});b.links.push({to:a,zebra:z})
-  }
+  // --- Pavement network: along every street, over the zebras and through the alleys ---
+  // First come straight strips across or down, then a node wherever two of them meet.
+  const EDGE=34,strips=[];
+  const strip=(x,y,u,v,z=null)=>strips.push({x:Math.min(x,u),y:Math.min(y,v),u:Math.max(x,u),v:Math.max(y,v),z});
   for(const j of junctions){
-    const corner=(sx,sy)=>node(j.x+sx*CURB,j.y+sy*CURB);
-    const z=leg=>zebra.get(key(j,leg))??null;
-    link(corner(-1,-1),corner(1,-1),z('n'));link(corner(-1,1),corner(1,1),z('s'));
-    link(corner(-1,-1),corner(-1,1),z('w'));link(corner(1,-1),corner(1,1),z('e'));
-    const right=junctions.find(o=>o.i===j.i+1&&o.k===j.k),below=junctions.find(o=>o.i===j.i&&o.k===j.k+1);
-    for(const s of [-1,1]){
-      if(right)link(corner(1,s),node(right.x-CURB,j.y+s*CURB));
-      if(below)link(corner(s,1),node(j.x+s*CURB,below.y-CURB));
-      if(j.i===0)link(node(34,j.y+s*CURB),corner(-1,s));
-      if(!right)link(corner(1,s),node(width-34,j.y+s*CURB))
+    const [l,r,t,b]=[j.x-CURB,j.x+CURB,j.y-CURB,j.y+CURB],z=leg=>zebra.get(key(j,leg))??null;
+    strip(l,t,r,t,z('n'));strip(l,b,r,b,z('s'));strip(l,t,l,b,z('w'));strip(r,t,r,b,z('e'));
+    for(const y of [t,b]){
+      if(j.legs.e)strip(r,y,j.next.e?j.next.e.x-CURB:width-EDGE,y);
+      if(j.legs.w&&!j.next.w)strip(EDGE,y,l,y)
+    }
+    if(j.legs.s)for(const x of [l,r])strip(x,b,x,j.next.s.y-CURB)
+  }
+  // Along both sides of the city, from one street that runs off it to the next.
+  for(const [x,leg] of [[EDGE,'w'],[width-EDGE,'e']]){
+    const ends=junctions.filter(j=>j.legs[leg]&&!j.next[leg]).map(j=>j.y).sort((a,b)=>a-b);
+    for(let i=1;i<ends.length;i++){
+      const from={x,y:ends[i-1]+CURB},to={x,y:ends[i]-CURB};
+      if(streets.clear(from,to))strip(x,from.y,x,to.y)
     }
   }
-  for(const x of [34,width-34])crossings.forEach((y,k)=>{
-    const leg=x===34?'w':'e',j=junctions.find(j=>j.k===k&&j.i===(x===34?0:avenues.length-1));
-    if(!j.legs[leg])link(node(x,y-CURB),node(x,y+CURB));
-    if(k)link(node(x,crossings[k-1]+CURB),node(x,y-CURB))
-  });
+  for(const w of streets.walks)strip(...w);
+  // An alley reaches as far as the first path that crosses it at either end.
+  const NEAR=30,paved=[...strips],pieces=streets.alleys.map(([x,y,u,v])=>({x,y,u,v}));
+  for(const a of pieces){
+    const flat=a.y===a.v,cross=[...paved,...pieces.filter(p=>p!==a&&(p.y===p.v)!==flat)].filter(p=>!p.z&&(flat
+      ?p.x===p.u&&p.y-NEAR<=a.y&&p.v+NEAR>=a.y:p.y===p.v&&p.x-NEAR<=a.x&&p.u+NEAR>=a.x)).map(p=>flat?p.x:p.y);
+    const [from,to]=flat?[a.x,a.u]:[a.y,a.v];
+    const low=Math.max(...cross.filter(n=>n<=from+NEAR)),high=Math.min(...cross.filter(n=>n>=to-NEAR));
+    if(flat)strip(low,a.y,high,a.y);else strip(a.x,low,a.x,high)
+  }
+  const nodes=[],known=new Map();
+  function node(x,y){
+    const id=x+','+y;
+    if(!known.has(id)){const n={x,y,door:false,links:[]};known.set(id,n);nodes.push(n)}
+    return known.get(id)
+  }
+  function link(a,b,z){a.links.push({to:b,zebra:z});b.links.push({to:a,zebra:z})}
+  for(const a of strips){
+    if(a.z){link(node(a.x,a.y),node(a.u,a.v),a.z);continue}
+    const flat=a.y===a.v,stops=new Set(flat?[a.x,a.u]:[a.y,a.v]);
+    for(const b of strips)if((b.y===b.v)!==flat&&!b.z){
+      if(flat&&b.x>=a.x&&b.x<=a.u&&a.y>=b.y&&a.y<=b.v)stops.add(b.x);
+      if(!flat&&b.y>=a.y&&b.y<=a.v&&a.x>=b.x&&a.x<=b.u)stops.add(b.y)
+    }
+    if(flat)for(const d of doors)if(d.y+5===a.y&&d.x>a.x&&d.x<a.u){node(d.x,a.y).door=true;stops.add(d.x)}
+    const line=[...stops].sort((m,n)=>m-n).map(n=>flat?node(n,a.y):node(a.x,n));
+    for(let i=1;i<line.length;i++)link(line[i-1],line[i],null)
+  }
 
   function create(seed=2026){
     const random=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
@@ -148,17 +164,17 @@ const cityLife=(()=>{
       return {x:a.x+(l.to.x-a.x)*f+ox,y:a.y+(l.to.y-a.y)*f+oy,ox,oy,from:a,to:l.to,zebra:null,style,
         pace:[31,40,27,36,38,33][style]*.9,step:i*22,pause:0,waited:0,still:false,dir:'right',detour:0}
     });
-    // Two people hand in hand (couple.js). They start by the second shop, next to where the
-    // player begins, and wander at an easy pace.
-    const start=nodes.find(n=>n.door&&n.x===doors[1].x&&n.y===doors[1].y+5);
-    const pair={x:start.x-70,y:start.y,ox:0,oy:0,from:start,to:start,zebra:null,together:true,turn:1,act:null,rest:5,
+    // Two people hand in hand (couple.js). They start by the tower, next to where the player
+    // begins, and wander at an easy pace.
+    const start=nodes.reduce((a,b)=>distance(a,streets.hub)<distance(b,streets.hub)?a:b);
+    const pair={x:start.x,y:start.y,ox:0,oy:0,from:start,to:start,zebra:null,together:true,turn:1,act:null,rest:5,
       pace:21,step:0,pause:0,waited:0,still:false,dir:'right',detour:0};
     // Every scene comes up once, in a new order each time, before any is repeated.
     let program=[];
     const REACH=48;
     function roomy(n){
       return !n.zebra&&!n.crossing&&n.pause<=0&&n.from.y===n.to.y&&Math.abs(n.y-n.to.y)<1&&Math.abs(n.turn)===1&&
-        avenues.every(x=>Math.abs(n.x-x)>CURB+REACH-8)&&[-REACH,REACH].every(d=>streets.free({x:n.x+d,y:n.y}))
+        [-REACH,-REACH/2,0,REACH/2,REACH].every(d=>streets.free({x:n.x+d,y:n.y})&&!streets.onRoad({x:n.x+d*1.2,y:n.y}))
     }
     function perform(n,dt){
       if(!n.act){
@@ -384,19 +400,16 @@ const cityLife=(()=>{
     }
     g.restore()
   }
-  function draw(g,view,state,t,lit,sheet,hero,drawHero){
+  // Everyone in view, sorted by the ground line they stand on, for the painter in scenery.js.
+  function actors(view,state,t,lit,sheet,hero){
     const visible=o=>o.y>view.y-40&&o.y<view.y+view.h+80&&o.x>view.x-88&&o.x<view.x+view.w+88;
     const ground=o=>o.path?o.y+(o.dir==='up'||o.dir==='down'?o.long*.36:9):o.y;
-    const crowd=[...state.cars,...state.walkers,state.pair].filter(visible);
-    crowd.push(hero);
-    crowd.sort((a,b)=>ground(a)-ground(b));
-    g.save();g.beginPath();g.rect(6,210,width-12,streets.bounds.b-180);g.clip();
-    for(const n of crowd){
-      if(n===hero){g.globalAlpha=1;drawHero();continue}
+    return [...state.cars,...state.walkers,state.pair].filter(visible).map(n=>({y:ground(n),draw(g){
+      g.save();
       // Fade whatever overlaps the player, so the player is always easy to find.
       if(n.path){
-        const upright=n.dir==='up'||n.dir==='down',base=ground(n);
-        const over=base>hero.y&&base-(upright?n.long*1.1:n.h)<hero.y&&Math.abs(n.x-hero.x)<(upright?20:n.w/2)+8;
+        const upright=n.dir==='up'||n.dir==='down';
+        const over=this.y>hero.y&&this.y-(upright?n.long*1.1:n.h)<hero.y&&Math.abs(n.x-hero.x)<(upright?20:n.w/2)+8;
         n.fade=(n.fade??1)+((over?.5:1)-(n.fade??1))*.2;g.globalAlpha=n.fade;
         car(g,n,sheet,lit)
       }else{
@@ -405,8 +418,8 @@ const cityLife=(()=>{
         g.globalAlpha=least+(1-least)*clamp((d-10)/20,0,1);
         if(n.together)couple.draw(g,n,t);else pedestrian(g,n,t)
       }
-    }
-    g.restore()
+      g.restore()
+    }})).sort((a,b)=>a.y-b.y)
   }
-  return {create,draw,sprites,lanes,movements,zebras,nodes,GAP,PERSON,CARS,WALKERS}
+  return {create,actors,sprites,lanes,movements,zebras,nodes,GAP,PERSON,CARS,WALKERS}
 })();

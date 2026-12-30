@@ -221,22 +221,28 @@ obbdbbooooooobbdbbbbo.
     const tile=sprite(f);canvas.width=tile.width;canvas.height=tile.height;canvas.getContext('2d').drawImage(tile,0,0)
   }
   const box=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
-  const quay=()=>streets.bounds.b+18;
-  // Dark shapes under the water and a signboard, so the spot can be found while walking.
+  const {north,south,bridges}=streets;
+  // Where the water begins on the player's side of the river. side is 1 on the north bank,
+  // with the water below on the screen, and -1 on the south bank, with the water above.
+  const edge=(x,side)=>side>0?north(x)+19:south(x)-4;
+  // Dark shapes under the water, so that good spots can be found while walking.
   function river(g,view,t){
-    const top=quay();
-    if(view.y+view.h<top-60)return;
-    for(let i=0;i<9;i++){
-      const way=i%2?1:-1,span=streets.width+80,x=((i*211+way*t*(9+i%4*4))%span+span)%span-40,y=top+36+i*47%150+Math.sin(t*.8+i)*4;
+    if(view.y+view.h<1300||view.y>1740)return;
+    for(let i=0;i<14;i++){
+      const way=i%2?1:-1,span=streets.width+80,x=((i*211+way*t*(9+i%4*4))%span+span)%span-40;
+      if(x<view.x-20||x>view.x+view.w+20||bridges.some(b=>x>b.l-26&&x<b.r+26))continue;
+      const y=north(x)+40+(south(x)-north(x)-62)*(i*47%100/100)+Math.sin(t*.8+i)*4;
       g.fillStyle='#1d1c4a70';
       g.beginPath();g.ellipse(x,y,9+i%3*3,3+i%3,0,0,Math.PI*2);g.fill();
       const tail=x-way*(11+i%3*3),wag=Math.sin(t*7+i)*2;
       g.beginPath();g.moveTo(tail+way*4,y);g.lineTo(tail-way*4,y-4+wag);g.lineTo(tail-way*4,y+4+wag);g.fill()
     }
-    const x=586,y=top-12;
-    box(g,x-2,y-22,4,24,'#3e2440');box(g,x-1,y-22,2,23,'#a4664f');
-    box(g,x-19,y-42,38,22,'#3e2440');box(g,x-18,y-41,36,20,'#c98a55');box(g,x-18,y-41,36,2,'#f3c07f');box(g,x-16,y-37,32,14,'#ffe9bd');
-    g.drawImage(sprite(fish[2]),x-10,y-36)
+  }
+  // A signboard with a fish on it. Its foot is at 0, 0.
+  function sign(g){
+    box(g,-2,-22,4,24,'#3e2440');box(g,-1,-22,2,23,'#a4664f');
+    box(g,-19,-42,38,22,'#3e2440');box(g,-18,-41,36,20,'#c98a55');box(g,-18,-41,36,2,'#f3c07f');box(g,-16,-37,32,14,'#ffe9bd');
+    g.drawImage(sprite(fish[2]),-10,-36)
   }
   function line(g,x,y,u,v,sag,size,color){
     const n=Math.max(1,Math.ceil(Math.hypot(u-x,v-y)/size));
@@ -251,7 +257,7 @@ obbdbbooooooobbdbbbbo.
   // Rod, line, float, prompts and the fight, drawn over the finished city.
   function draw(g,view,s,p,t){
     if(!s.busy)return;
-    const {phase}=s,x=Math.round(p.x),y=Math.round(p.y);
+    const {phase}=s,x=Math.round(p.x),y=Math.round(p.y),side=streets.shore(p)||1,water=edge(p.x+30,side);
     if(phase==='caught'){
       const f=s.result.fish,tile=sprite(f),lift=Math.min(1,s.time*4)*62,w=tile.width*1.5,h=tile.height*1.5;
       g.save();g.imageSmoothingEnabled=false;
@@ -261,17 +267,18 @@ obbdbbooooooobbdbbbbo.
       g.drawImage(tile,Math.round(x-w/2),Math.round(y-lift-h/2),w,h);g.restore();return
     }
     const pull=phase==='reel'?Math.sin(t*22)*1.5:phase==='bite'?3:0;
-    const raised=phase==='charge',tipX=x+(raised?20:23),tipY=y-(raised?47:23)+pull;
+    // The rod is held back while the power builds up, then points at the water.
+    const raised=phase==='charge',tipX=x+(raised===side>0?20:24),tipY=y-(raised===side>0?47:23)+pull;
     line(g,x+8,y-14,tipX,tipY,phase==='reel'?-4:0,3,'#3a2135');line(g,x+8,y-15,tipX,tipY-1,phase==='reel'?-4:0,1,'#e5a55f');
     if(raised){
       box(g,x-25,y-60,50,10,'#25162f');box(g,x-23,y-58,46,6,'#5b4883');
       box(g,x-23,y-58,46*s.power,6,s.power>.95?'#fff27a':s.power>.6?'#8ce06a':s.power>.3?'#ffc94f':'#ff7b54');return
     }
-    let fx=x+30,fy=quay()+24+s.power*100;
+    let fx=x+30,fy=water+side*(24+s.power*100);
     if(phase==='cast'){
       const k=Math.min(1,s.time/.55);fx=tipX+(fx-tipX)*k;fy=tipY+(fy-tipY)*k-Math.sin(k*Math.PI)*34
     }else if(phase==='reel'){
-      fy-=(fy-quay()-20)*s.progress*.8;fx+=Math.sin(t*5)*5
+      fy+=(water+side*20-fy)*s.progress*.8;fx+=Math.sin(t*5)*5
     }else if(phase==='wait'){
       fy+=Math.sin(t*2.6)*1.5;
       const r=(t*.6)%1;g.strokeStyle='rgba(230,251,255,'+(.6*(1-r))+')';g.lineWidth=1;g.beginPath();g.ellipse(fx+1,fy+3,4+r*13,2+r*5,0,0,Math.PI*2);g.stroke()
@@ -308,5 +315,5 @@ obbdbbooooooobbdbbbbo.
     fine(left+23,top+height-1-full,5,full,'hsl('+Math.round(s.progress*115)+' 85% 56%)');
     g.restore()
   }
-  return {TRACK,FISH,TURNS,stock,fish,junk,shapes,create,show,river,draw}
+  return {TRACK,FISH,TURNS,stock,fish,junk,shapes,create,show,river,sign,draw}
 })();
