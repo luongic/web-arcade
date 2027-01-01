@@ -122,7 +122,7 @@ const minimap=(()=>{
   function chart(canvas,{p,heading,path,pins,chosen,ratio}){
     if(!fit(canvas,ratio))return [];
     const g=canvas.getContext('2d'),k=canvas.width/canvas.clientWidth,roomy=canvas.clientWidth>=430;
-    g.drawImage(base('picture',canvas.width,picture),0,0);
+    g.drawImage(base(townArt.festive?'tet':'picture',canvas.width,picture),0,0);
     way(g,canvas,p,path,k);
     g.textAlign='center';g.textBaseline='middle';g.font=`700 ${11*k}px Nunito,sans-serif`;
     // A name that would cover another one, or the player, steps up or down.

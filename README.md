@@ -24,7 +24,7 @@ Ban đầu chưa có dự án nào được chọn. Nhấn Esc hoặc bấm ra n
 
 ## Nhạc nền
 
-Bấm nút loa để bật hoặc tắt nhạc cùng hiệu ứng âm thanh. Trình duyệt chỉ cho phát tiếng sau một thao tác, nên ở lần ghé sau, nhạc bắt đầu khi khách bấm hoặc nhấn phím lần đầu. Nhạc tự dừng khi chuyển sang thẻ khác.
+Bấm nút loa để bật hoặc tắt nhạc cùng hiệu ứng âm thanh. Khi bật chế độ Tết, Thành phố chuyển sang một bản nhạc xuân nhẹ. Trình duyệt chỉ cho phát tiếng sau một thao tác, nên ở lần ghé sau, nhạc bắt đầu khi khách bấm hoặc nhấn phím lần đầu. Nhạc tự dừng khi chuyển sang thẻ khác.
 
 ## Thành phố
 
@@ -40,6 +40,7 @@ Chọn Thành phố ở đầu trang. Lương xuất hiện ở cửa dự án �
 | Lên xe máy | Bấm chuột phải vào xe cạnh chỗ bắt đầu; trên màn hình cảm ứng thì chạm vào xe |
 | Xuống xe máy | Bấm chuột phải ra ngoài xe hoặc nhấn Esc; trên màn hình cảm ứng thì chạm vào người lái |
 | Xem giờ và đổi ánh sáng | Bấm đồng hồ ở đầu màn hình, chọn một buổi hoặc Giờ thực |
+| Bật hoặc tắt chế độ Tết | T hoặc nút Tết cạnh đồng hồ |
 | Bản đồ lớn và danh sách nơi đã ghé | M, nút bản đồ hoặc bản đồ nhỏ |
 | Mở website khi tới cửa | Enter, E hoặc Mở website |
 | Trải nghiệm bản minh họa | Space hoặc Thử nhanh |
@@ -53,6 +54,17 @@ Tầm nhìn chỉ thay đổi khi người chơi cuộn chuột hoặc chụm ng
 Chuyển sang Arcade để xem mô tả dự án ở cửa vừa ghé. Nếu quay lại Thành phố mà chưa đổi dự án, nhân vật trở lại vị trí trước đó. Chọn dự án khác trong Arcade rồi vào Thành phố để bắt đầu ngay trước cửa tương ứng.
 
 Liên kết có thể trỏ tới một dự án cụ thể, chẳng hạn `#hankey` trong Arcade và `#explore/hankey` trong Thành phố. Liên kết `#explore` đưa khách đến trước tháp Avengers.
+
+## Chế độ Tết
+
+Nút **Tết** khoác cho thành phố không khí Tết Nguyên đán Đinh Mùi 2027 (mùng 1 là ngày 6/2/2027). Tắt đi thì thành phố và nhạc trở lại như ngày thường. Nhân vật giữ nguyên vị trí, lựa chọn được lưu trên thiết bị, và màn hình Arcade không thay đổi.
+
+- Phố đi bộ thành đường hoa có linh vật dê và cổng chào, chợ đêm thành chợ hoa, sân khấu có múa lân, hồ sen thả hoa đăng.
+- Các phố dọc treo đèn lồng và đèn hoa mai, hoa đào; nhà phố treo cờ và câu đối; vỉa hè có ông đồ, nồi bánh chưng, sạp dưa hấu và chậu mai, đào, quất.
+- Sông có thuyền chở hoa và hoa đăng. Người đi bộ mặc áo dài.
+- Từ tối đến sáng có pháo hoa theo từng đợt. Pháo hoa tắt khi hệ điều hành bật giảm chuyển động.
+
+Để dùng cho năm khác, sửa ngày `DATE`, tên năm `NAME`, linh vật `goat` và các dòng chữ trong `dist/tet.js`.
 
 ## Câu cá
 
@@ -81,7 +93,7 @@ Trên các dãy phố có 12 tòa nhà dự án và 15 địa điểm: tháp Ave
 ## Mã nguồn
 
 - `dist/arcade.js` chứa danh mục dự án, URL, giao diện tiếng Việt và tiếng Anh, hiệu ứng âm thanh và thao tác trên màn hình Arcade.
-- `dist/music.js` soạn và phát nhạc nền lo-fi bằng Web Audio, không dùng tệp âm thanh. `BPM` là nhịp, `LEVEL` là âm lượng.
+- `dist/music.js` soạn và phát nhạc nền lo-fi bằng Web Audio, không dùng tệp âm thanh. `BPM` là nhịp, `LEVEL` là âm lượng. `verse` và `bridge` là giai điệu của bản nhạc Tết.
 - `dist/demos.js` chứa mười hai bản minh họa độc lập. Câu đố tìm đường lấy cảm hứng từ tên Way to Office. Mục so sánh dùng số liệu minh họa năm 2023 hiển thị trên CiCo.
 - `dist/hankey.js` chuyển đổi Hangul và phím QWERTY theo bố cục hai bộ.
 - Nút hình con mắt cạnh nút ngôn ngữ ẩn toàn bộ giao diện để chỉ xem cảnh. Bấm vào màn hình hoặc nhấn Esc để hiện lại. Trạng thái này không được lưu.
@@ -93,6 +105,7 @@ Trên các dãy phố có 12 tòa nhà dự án và 15 địa điểm: tháp Ave
 - `dist/landmarks.js` vẽ tháp Avengers, Landmark 81, Bitexco, Đại học Tôn Đức Thắng, tòa nhà KOTITI, Pizza Hut và Circle K.
 - `dist/river.js` vẽ tàu thuyền, sóng, lục bình, bóng nước và phần nổi của hai cây cầu.
 - `dist/scenery.js` đặt cây, đèn, hàng quán và đồ vật trên phố, rồi vẽ mọi thứ từ xa đến gần. Vật che khuất nhân vật sẽ mờ đi.
+- `dist/tet.js` chứa toàn bộ trang trí của chế độ Tết: ngày, lời chúc, cây hoa, đèn lồng, linh vật, gian hàng, các địa điểm đổi diện mạo và pháo hoa. Công tắc là `townArt.festive`, do `explore.js` điều khiển.
 - `dist/minimap.js` vẽ bản đồ nhỏ và bản đồ lớn, tính hướng đi và tọa độ mô phỏng. `HOME` là tọa độ gốc.
 - `dist/couple.js` vẽ henley và maihuonggw nắm tay đi dạo trong Thành phố. Bấm vào hai người để mở liên kết `url` trong tệp này; trên màn hình không có gợi ý, để người chơi tự khám phá. Các cảnh diễn (đuổi bắt, chụp hình, đội mũ, xoay vòng, ôm) nằm trong `scenes`. Cách đi và nhịp giữa các cảnh nằm ở `pair` và `perform` trong `city-life.js`.
 - `dist/heroes.js` vẽ bốn siêu anh hùng ở tháp Avengers và hoạt ảnh khi bấm vào họ: Hulk dậm nứt đất, Thor gọi sấm chớp, Cap quăng khiên, Iron Man bay lên rồi đáp xuống sân bay của tháp. `LENGTH` là độ dài mỗi hoạt ảnh, tính bằng giây.

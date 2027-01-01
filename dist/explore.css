@@ -331,6 +331,25 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
  .atlas .destination{gap:6px;padding:3px 5px;font-size:.8125rem}
 }
 
+/* The New Year view: a lantern button under or beside the clock, and red and gold signs. */
+#clock{z-index:1}
+#tet{position:relative;isolation:isolate;display:flex;align-items:center;gap:8px;min-height:44px;margin:0 auto 0 10px;padding:0 14px;clip-path:var(--cut);background:#21143d;font-size:.9375rem;color:#fbf3ff}
+#tet:before{content:"";position:absolute;inset:3px;z-index:-1;clip-path:var(--notch);background:#392b61;box-shadow:inset 0 2px #8875a8,inset 0 -3px #291e48}
+#tet:hover:before{background:#534282}
+#tet:focus-visible{outline:3px solid #a5fff6;outline-offset:-3px}
+#tet .icon{width:17px;height:19px;color:#ff5a4d}
+#tet[aria-pressed=true]{color:#fff3b8}
+#tet[aria-pressed=true]:before{background:#c41f30;box-shadow:inset 0 2px #ff8a6a,inset 0 -3px #7d1026}
+#tet[aria-pressed=true] .icon{color:#ffb03a}
+.tet .building-name:after{background:#a3142a;box-shadow:inset 0 2px #ff7a5a}
+.tet .building-name:hover:after{background:#c8243a}
+.tet .building-name.here:after,.tet .building-name.destination-active:after{background:#ffdc59;box-shadow:inset 0 2px #fff2b8,inset 0 -3px #ff9e35}
+.tet .building-name:not(.here,.destination-active){color:#fff3b8}
+.tet #route-status:before{background:#8a1228f5}
+.tet #minimap:before{background:#ffcf5a}
+@media(max-width:860px){#tet{position:absolute;top:calc(100% + 6px);right:0;min-height:38px;margin:0;padding:0 11px;gap:6px}}
+@media(max-height:530px) and (orientation:landscape){#tet{position:relative;inset:auto;min-height:35px;margin:0 auto 0 8px}}
+
 /* Focusing a sign near the edge must not scroll the city sideways. */
 #town,#signs{overflow:clip}
 #world{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

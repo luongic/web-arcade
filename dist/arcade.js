@@ -35,6 +35,7 @@ const labels={
   subtitle:["Henley's Web Showcase","Henley's Web Showcase"],profile:['Hồ sơ','Profile'],
   open:['Mở website','Open site'],demo:['Thử nhanh','Quick demo'],random:['Ngẫu nhiên','Random pick'],
   clear:['Bỏ chọn','Clear'],choose:['Chọn dự án','Select project'],on:['Bật nhạc và âm thanh','Turn on music and sounds'],off:['Tắt nhạc và âm thanh','Turn off music and sounds'],
+  tetOn:['Xem thành phố ngày Tết (T)','See the city at Tết (T)'],tetOff:['Trở lại thành phố ngày thường (T)','Back to the everyday city (T)'],
   fishing:['Câu cá','Fishing'],fishbook:['Sổ câu cá','Fishing log'],
   hideUi:['Ẩn giao diện, chỉ xem cảnh','Hide the interface and enjoy the view'],showUi:['Bấm vào màn hình hoặc nhấn Esc để hiện lại','Click anywhere or press Esc to bring everything back'],
   close:['Đóng','Close'],note:['Bản minh họa riêng cho Web Arcade.','A mini demo created for Web Arcade.']

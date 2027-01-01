@@ -39,6 +39,9 @@ const venues=(()=>{
     r(-7,-20,14,13,ink);
     if(swim){r(-6,-19,12,11,skin);r(-6,-18,12,4,top);r(-6,-10,12,3,bottom)}
     else{r(-6,-19,12,9,top);r(-6,-11,12,3,bottom);r(-6,-19,3,8,'#ffffff30')}
+    // Women wear an áo dài and a round headdress for Tết.
+    const dressed=long&&!swim&&townArt.festive;
+    if(dressed){r(-7,-11,14,8,ink);r(-6,-11,12,7,top);r(-6,-5,12,1,'#ffd45a')}
     const hand=(a,up)=>{r(a,up?-29:-18,5,11,ink);r(a+1,up?-28:-17,3,9,skin);if(!swim)r(a+1,up?-21:-17,3,3,top)};
     if(side)hand(arm?4:-2-foot,arm);else{hand(-10,arm>1);hand(5,arm)}
     r(-9,-29,18,12,ink);r(-7,-32,14,16,ink);r(-8,-29,16,10,hair);r(-6,-31,12,4,hair);
@@ -46,6 +49,7 @@ const venues=(()=>{
     else{r(side?0:-6,-25,side?8:12,7,skin);r(-4,-22,10,5,skin);for(const a of side?[5]:[-4,3])r(a,-24,2,3,ink);r(0,-27,4,3,hair)}
     if(long&&!back)r(side?-8:-8,-22,3,9,hair);
     r(-5,-30,6,2,'#ffffff30');
+    if(dressed){r(-9,-33,18,4,ink);r(-8,-32,16,2,'#ffd45a')}
     o.extra?.(r);
     g.restore()
   }
@@ -467,18 +471,21 @@ const venues=(()=>{
     }
   };
 
+  // A place as it looks now. tet.js gives some of them another name, text and picture for Tết.
+  const look=id=>townArt.festive&&list[id].tet?{...list[id],...list[id].tet}:list[id];
   // --- Cached pictures, shaded for the time of day ---
   const ABOVE=60,BELOW=24,layers=new Map();
   function layer(v){
-    if(layers.has(v.id))return layers.get(v.id);
-    const art=list[v.id],h=v.bottom-v.top;
+    const key=v.id+(townArt.festive?'/tet':'');
+    if(layers.has(key))return layers.get(key);
+    const art=look(v.id),h=v.bottom-v.top;
     const make=paint=>{const c=document.createElement('canvas');c.width=(v.half+37)*4;c.height=(h+ABOVE+BELOW)*2;const g=c.getContext('2d');g.scale(2,2);g.translate(v.half+37,ABOVE);paint(g);return c};
     let seed=77+[...v.id].reduce((n,c)=>n*31+c.charCodeAt(0)|0,7);
     const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)};
     const day=make(g=>art.paint(g,h,rnd,v.top<211?54:0));
     const tone=color=>{const c=document.createElement('canvas');c.width=day.width;c.height=day.height;const g=c.getContext('2d');g.drawImage(day,0,0);g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,c.width,c.height);return c};
     const made={day,night:tone('#0c184c'),sun:tone('#ffeeb4'),glow:art.glow?make(art.glow):null,h};
-    layers.set(v.id,made);return made
+    layers.set(key,made);return made
   }
   function draw(g,view,t,lighting){
     for(const v of streets.venues){
@@ -487,7 +494,7 @@ const venues=(()=>{
       if(v.top-ABOVE>view.y+view.h||v.bottom+BELOW<view.y||v.x+SIDE<view.x||v.x-SIDE>view.x+view.w)continue;
       const {day,night,sun,glow}=layer(v),put=(image,alpha)=>{if(alpha>.002){g.globalAlpha=alpha;g.drawImage(image,v.x-SIDE,v.top-ABOVE,SIDE*2,image.height/2);g.globalAlpha=1}};
       put(day,1);put(night,lighting.night*.6);put(sun,lighting.day*.14);if(glow)put(glow,lighting.lit);
-      g.save();g.translate(v.x,v.top);list[v.id].live(g,t,lighting.lit);g.restore()
+      g.save();g.translate(v.x,v.top);look(v.id).live(g,t,lighting.lit);g.restore()
     }
   }
   // A tower on its square. Iron Man passes behind this one or in front of it.
@@ -514,10 +521,10 @@ const venues=(()=>{
     const from=v.id==='walk'?120:0,top=ABOVE-6,tall=Math.min(h,150)+8,w=224;
     canvas.width=132;canvas.height=Math.round(132*tall/w);
     g.drawImage(day,(SIDE-w/2)*2,(top+from)*2,w*2,tall*2,0,0,canvas.width,canvas.height);
-    g.scale(132/w,132/w);g.translate(w/2,6-from);list[v.id].live(g,3.4,0)
+    g.scale(132/w,132/w);g.translate(w/2,6-from);look(v.id).live(g,3.4,0)
   }
   // The hero at a point in the city, or null.
   const tower=streets.venues.find(v=>v.id==='tower');
   const pickHero=p=>tower?squad.pick(p.x-tower.x,p.y-tower.top):null;
-  return {squad,pickHero,list,draw,tower:standing,heroes:crew,thumbnail,person,shuttler,footballer,ballAt}
+  return {kit:{line,lot,stripes,water,glints,hash},look,squad,pickHero,list,draw,tower:standing,heroes:crew,thumbnail,person,shuttler,footballer,ballAt}
 })();

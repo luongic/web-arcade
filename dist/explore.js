@@ -45,6 +45,21 @@
   };
   document.addEventListener('pointerdown',e=>{if(!choices.hidden&&!clockWidget.contains(e.target))setChoices(false)});
   document.addEventListener('focusin',e=>{if(!choices.hidden&&!clockWidget.contains(e.target))setChoices(false)});
+  // The New Year view: the same city and the same walk, in another dress and with another tune.
+  const tetButton=$('#tet');
+  let festive=storage.read('tet')==='on',greet=0;
+  function dress(){
+    const on=festive&&active;
+    townArt.festive=on;document.body.classList.toggle('tet',on);music.change(on?'tet':'calm')
+  }
+  function celebrate(){
+    festive=!festive;storage.write('tet',festive?'on':'off');
+    greet=festive?age+7:0;drawnMap=false;
+    dress();beep(festive?'win':'back');sync();
+    if(loaded){resetInput();paint()}
+    focusGame();resume()
+  }
+  tetButton.onclick=celebrate;
   const river=$('#river'),castButton=$('#cast'),fishbook=$('#fishbook');
   const covered=()=>modal.open||directory.open||fishbook.open;
   // The bank the player can fish from: 1 north of the river, -1 south of it, 0 anywhere else.
@@ -128,7 +143,7 @@
   const vectors={up:[0,-1],left:[-1,0],right:[1,0],down:[0,1]};
   const directions={arrowup:'up',arrowleft:'left',arrowright:'right',arrowdown:'down',a:'left',w:'up',d:'right',s:'down'};
   // Read letters by position, so WASD also works while a Korean layout is active.
-  const command=e=>/^Key[WASDEM]$/.test(e.code||'')?e.code.slice(3).toLowerCase():e.key.toLowerCase();
+  const command=e=>/^Key[WASDEMT]$/.test(e.code||'')?e.code.slice(3).toLowerCase():e.key.toLowerCase();
   let active=false,loaded=false,error=false,frame=0,stamp=0;
   let p=null,near=-1,target=-1,path=[],lastProject=-1,view,age=1,cheer=null,step=0,dir='down',moving=false;
   // Where the player is heading, in degrees from north, and where the arrow on the maps points.
@@ -156,7 +171,7 @@
   // Each project and each place is a sign in the street, a button in the list and a pin on the maps.
   const signs=[],places=[],pins=[];
   const mark=(pin,button,visit)=>{
-    const n=pins.push({...pin,visit})-1;
+    pin.visit=visit;const n=pins.push(pin)-1;
     for(const type of ['pointerenter','focus'])button.addEventListener(type,()=>drawAtlas(n));
     for(const type of ['pointerleave','blur'])button.addEventListener(type,()=>drawAtlas())
   };
@@ -176,13 +191,13 @@
   });
   // Sports courts, parks, towers and the rest also have a line of text.
   const spots=streets.venues.map(v=>{
-    const {name}=venues.list[v.id],sign=el('button','building-name venue-name'),place=el('button','destination venue');
+    const sign=el('button','building-name venue-name'),place=el('button','destination venue');
     const visit=()=>{focusGame();goVenue(v)},label=el('span');
     sign.tabIndex=-1;sign.hidden=true;sign.onclick=visit;
     const picture=el('canvas');place.append(picture,label);place.onclick=()=>{directory.close();visit()};
     $('#signs').append(sign);$('#go-fishing').before(place);
-    mark({x:v.x,y:v.id==='walk'?(v.top+v.bottom)/2-90:v.id==='tdtu'?v.foot-40:v.bottom-(landmarks.size[v.id]?.[2]<160?60:landmarks.size[v.id]?110:22),name},place,visit);
-    return {v,name,sign,label,picture}
+    mark({x:v.x,y:v.id==='walk'?(v.top+v.bottom)/2-90:v.id==='tdtu'?v.foot-40:v.bottom-(landmarks.size[v.id]?.[2]<160?60:landmarks.size[v.id]?110:22),get name(){return venues.look(v.id).name}},place,visit);
+    return {v,sign,label,picture}
   });
   const towers=streets.venues.filter(v=>landmarks.size[v.id]);
   function goVenue(v){if(loaded){resetInput();routeTo(v.gate)}}
@@ -211,7 +226,8 @@
     world.setAttribute('aria-label',tr('Thành phố, dùng W A S D hoặc phím mũi tên để đi. Nhấn M để chọn điểm đến.','City, use W A S D or arrow keys to move. Press M for destinations.'));
     document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-label',lang?b.dataset.step:({up:'Lên',left:'Trái',right:'Phải',down:'Xuống'})[b.dataset.step]));
     counters();
-    for(const {name,sign,label} of spots)sign.textContent=label.textContent=name[lang];
+    for(const {v,sign,label} of spots)sign.textContent=label.textContent=venues.look(v.id).name[lang];
+    tetButton.title=t(festive?'tetOff':'tetOn');tetButton.setAttribute('aria-label',tetButton.title);tetButton.setAttribute('aria-pressed',String(festive));
     const show=active&&near>=0&&target<0&&loaded&&!path.length;
     const dock=$('#door'),status=$('#route-status');
     dock.hidden=!show;
@@ -231,11 +247,12 @@
     else if(!loaded)message=tr('Đang mở thành phố…','Opening the city…');
     else if(target>=0)message=tr('Đang tới ','Walking to ')+projects[target].title;
     else if(cheer&&!show&&!bank)message=venues.squad.cheers[cheer.id][lang];
+    else if(greet&&!show&&!bank)message=tet.greeting(Date.now(),lang);
     else if(boarding)message=tr('Đang tới xe…','Walking to the scooter…');
-    else if(!show&&!bank&&!path.length&&(beside||riding&&(spot<0||reminder)))message=(beside&&spot>=0?venues.list[streets.venues[spot].id].name[lang]+' · ':'')+(riding?
+    else if(!show&&!bank&&!path.length&&(beside||riding&&(spot<0||reminder)))message=(beside&&spot>=0?venues.look(streets.venues[spot].id).name[lang]+' · ':'')+(riding?
       touching?tr('Đang lái xe · Chạm vào người lái để xuống xe.','Riding · Tap the rider to get off.'):tr('Đang lái xe · Chuột phải hoặc Esc để xuống xe.','Riding · Right-click or press Esc to get off.'):
       touching?tr('Chạm vào xe để lái.','Tap the scooter to ride it.'):tr('Bấm chuột phải vào xe để lái.','Right-click the scooter to ride it.'));
-    else if(!show&&!bank&&!path.length)message=spot>=0?venues.list[streets.venues[spot].id].name[lang]+' · '+venues.list[streets.venues[spot].id].note[lang]:tr('Chọn tòa nhà hoặc đi đến cửa để mở dự án.','Pick a building or walk to its door to open a project.');
+    else if(!show&&!bank&&!path.length)message=spot>=0?venues.look(streets.venues[spot].id).name[lang]+' · '+venues.look(streets.venues[spot].id).note[lang]:tr('Chọn tòa nhà hoặc đi đến cửa để mở dự án.','Pick a building or walk to its door to open a project.');
     status.textContent=message;status.hidden=!message;
     status.classList.toggle('error',error);
     status.onclick=error?openArt:null
@@ -378,7 +395,7 @@
     const size=Math.min(window.devicePixelRatio||1,2);
     world.width=round(w*size);world.height=round(h*size);ctx.imageSmoothingEnabled=true;
     // Names step aside for the controls at the top.
-    const bars=[face,mapButton,$('.modes')].map(e=>e.getBoundingClientRect());
+    const bars=[face,tetButton,mapButton,$('.modes')].map(e=>e.getBoundingClientRect());
     // The skyline has to be wide enough at both ends of the camera's travel, and tall enough
     // behind the northernmost row from the farthest zoom.
     const usual=w/normal,wide=Math.max(740,usual+Math.max(0,streets.width-usual)*.15+8)*normal;
@@ -396,6 +413,7 @@
     const dt=Math.min(path.length ? .35 : .095,elapsed);stamp=now;
     age+=dt;move(dt);shore();
     if(reminder&&age>reminder){reminder=0;sync()}
+    if(greet&&age>greet){greet=0;sync()}
     if(cheer&&age>cheer.until){cheer=null;sync()}
     // Changing the zoom keeps the player where they are on the screen.
     const share=rate=>reduced.matches?1:1-Math.exp(-rate*dt),at=[(p.x-view.x)*view.zoom,(p.y-view.y)*view.zoom];
@@ -441,6 +459,7 @@
     }
     cityScene.draw(ctx,view,{time:clock,lighting:currentLight,near,hero:p},people,reduced.matches);
     townArt.motes(ctx,view,clock);
+    if(festive&&!reduced.matches)tet.sky(ctx,view,age,currentLight.night);
     fishing.draw(ctx,view,game,p,age);
     // The arrow over the player is as easy to find from far away.
     if(!game.busy)townArt.steady(ctx,view,round(p.x),round(p.y)-(riding?58:40),()=>{
@@ -492,6 +511,7 @@
   function changeMode(value,save=true,reset=false){
     freeze();game.cancel();setChoices(false);active=value;stopRoute();if(!value)override=null;else updateClock();
     document.body.classList.toggle('exploring',active);
+    dress();
     $('#arcade-mode').setAttribute('aria-pressed',String(!active));
     $('#city-mode').setAttribute('aria-pressed',String(active));
     town.hidden=!active;
@@ -645,6 +665,7 @@
     }
     if(key==='m'&&!e.repeat){e.preventDefault();if(directory.open)directory.close();else openMap();return}
     if(directory.open)return;
+    if(key==='t'){if(!e.repeat)celebrate();return}
     const action=key==='enter'||key==='e'||e.code==='Space';
     if(bank&&action&&[world,document.body,castButton].includes(e.target)){e.preventDefault();if(!e.repeat)pull();return}
     if(key==='escape'){

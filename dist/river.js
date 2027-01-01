@@ -15,6 +15,9 @@ const riverLife=(()=>{
     {kind:'sampan',lane:.84,speed:7,start:2350,way:1},{kind:'bus',lane:.66,speed:30,start:2700,way:-1},
     {kind:'sampan',lane:.36,speed:8,start:300,way:-1}
   ];
+  // They bring flowers to the city for Tết.
+  const flowers=[{kind:'blossom',lane:.42,speed:10,start:1350,way:1},{kind:'blossom',lane:.6,speed:8,start:2150,way:-1},{kind:'blossom',lane:.78,speed:9,start:150,way:1},{kind:'blossom',lane:.3,speed:7,start:2800,way:-1}];
+  const fleet=()=>townArt.festive?[...boats,...flowers]:boats;
   const LONG=width+260;
   // Where a boat is at a given second. The ferry stops at the pier in front of the tower.
   function sail(b,t){
@@ -42,6 +45,15 @@ const riverLife=(()=>{
       g.strokeStyle='#d9a066';g.lineWidth=1.5;g.beginPath();g.moveTo(14,-14);g.lineTo(27,2);g.stroke();
       for(const [x,c] of [[-9,'#ff8a5c'],[-3,'#ffd15c'],[3,'#9fdc8a']]){r(x-1,-9,6,5,'#5b3a2e');r(x,-9,4,3,c)}
       r(-20,-19,1,13,ink);r(-20,-20,6,1,ink);r(-16,-19,5,6,'#ff7a4d');rect(l,-16,-19,5,6,'#ffd98a');light(l,-14,-16,17,'#ffb84aaa')
+    }},
+    blossom:{w:92,h:50,paint(g,l){
+      const r=(...v)=>rect(g,...v);
+      poly(g,[[-44,-12],[-32,-8],[30,-8],[44,-14],[33,1],[-33,1]],ink);poly(g,[[-41,-10],[-31,-6],[30,-6],[41,-12],[31,0],[-31,0]],'#a4533c');r(-31,-5,62,1,'#f0a56a');
+      // Apricot, peach and kumquat trees in pots, side by side.
+      for(let i=0;i<6;i++)tet.tree(g,['mai','quat','dao'][i%3],-29+i*9.5,-6,.72,i);
+      r(31,-24,8,16,ink);r(32,-23,6,9,'#d8453e');r(32,-14,6,5,'#3a2b58');r(33,-28,6,4,'#ffcc93');for(let i=0;i<5;i++)r(35-i*1.6,-34+i,3+i*3.2,1,i===4?'#c98a4b':'#ffe08a');
+      r(-41,-32,1,22,ink);r(-40,-32,11,8,'#e0242f');r(-36,-30,3,4,'#ffe14a');
+      for(const x of [-36,40]){r(x-2,-20,6,7,ink);r(x-1,-19,4,5,'#e8303c');rect(l,x-1,-19,4,5,'#ffb070');light(l,x+1,-16,15,'#ff8a4aaa')}
     }},
     barge:{w:132,h:30,paint(g,l){
       const r=(...v)=>rect(g,...v);
@@ -91,7 +103,7 @@ const riverLife=(()=>{
       if(!seen(view,x,y,30))continue;
       for(let k=0;k<4+i%3;k++){const a=x+k*6-9+(k%2)*2,b=y+(k*5%4)-2;oval(g,a,b+2,5,2,'#1e2a5a60');rect(g,a-3,b-3,6,4,'#2f7a45');rect(g,a-2,b-4,3,3,'#7cc25a');if((k+i)%3===0)rect(g,a,b-6,2,3,'#c79bff')}
     }
-    boats.forEach((b,i)=>{
+    fleet().forEach((b,i)=>{
       const p=sail(b,t);if(!seen(view,p.x,p.y,80))return;
       const image=picture(b.kind),bob=Math.sin(t*1.7+i*2)*.8,half=image.w/2;
       oval(g,p.x,p.y+2,half*.94,3.5,'#1a1b4a66');
@@ -100,6 +112,7 @@ const riverLife=(()=>{
       float(g,p,image.day,image,bob);
       for(let k=0;k<6;k++)rect(g,p.x-half*.8+k*half*.3+Math.sin(t*3+k)*2,p.y+1,5,1,'#d6f0fa99')
     });
+    if(townArt.festive)tet.afloat(g,view,t,0);
     // The decks lie above everything on the water.
     for(const b of bridges)cityFloor.draw(g,view,{x:Math.max(view.x,b.l-6),y:Math.max(view.y,top),w:Math.min(view.x+view.w,b.r+6)-Math.max(view.x,b.l-6),h:Math.min(view.y+view.h,bottom)-Math.max(view.y,top)})
   }
@@ -118,7 +131,8 @@ const riverLife=(()=>{
       const x=1384+hash(i)*186,y=1514+hash(i+90)**1.3*150,a=(.5+.5*Math.sin(t*(1.2+hash(i+7))+i*2))*(1-(y-1514)/170);
       if(seen(view,x,y,20))rect(g,x+Math.sin(t+i)*2,y,3+hash(i+5)*8,1,(i%3?'rgba(150,232,255,':'rgba(255,224,150,')+(.7*a)+')')
     }
-    boats.forEach((b,i)=>{
+    if(townArt.festive)tet.afloat(g,view,t,lit);
+    fleet().forEach((b,i)=>{
       const p=sail(b,t);if(!seen(view,p.x,p.y,80))return;
       const image=picture(b.kind),bob=Math.sin(t*1.7+i*2)*.8;
       float(g,p,image.glow,image,bob);
@@ -177,5 +191,5 @@ const riverLife=(()=>{
     if(item.kind==='pylon')cables(g,item.x,item.y,t,lighting);
     townArt.toned(g,rise(item.kind),item.x-w/2,item.y-h,w,h+6,lighting)
   }
-  return {boats,sail,water,lights,spans,rises,above}
+  return {boats,flowers,across,sail,water,lights,spans,rises,above}
 })();

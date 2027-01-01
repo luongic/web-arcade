@@ -24,10 +24,10 @@ for(const [,name] of read('index.html').matchAll(/(?:href|src)="([^"]+)"/g)){
 console.log('12 projects, required artwork, demos, links, IDs and all 11,172 Hangul syllables passed.');
 
 // The modules of the city run together, in the order of the page. None may touch the page itself.
-const modules=['streets','town-art','ground','houses','landmarks','heroes','venues','city-light','couple','city-life','river','scenery','bike','fishing','minimap'];
+const modules=['streets','town-art','ground','houses','landmarks','heroes','venues','city-light','couple','city-life','river','scenery','tet','bike','fishing','minimap'];
 const page=[...read('index.html').matchAll(/<script src="([^"]+)\.js"/g)].map(m=>m[1]);
 assert.deepEqual(page.filter(name=>modules.includes(name)),modules);
-const city=vm.runInNewContext(modules.map(name=>read(name+'.js')).join('\n')+';({streets,townArt,houses,landmarks,venues,cityLight,couple,cityLife,riverLife,cityScene,bike,fishing,minimap})',{Image:class{}});
+const city=vm.runInNewContext(modules.map(name=>read(name+'.js')).join('\n')+';({streets,townArt,houses,landmarks,venues,cityLight,couple,cityLife,riverLife,cityScene,tet,bike,fishing,minimap})',{Image:class{}});
 const {streets,townArt:art,venues,cityLight:light,cityLife:life,fishing,minimap}=city;
 assert.equal(streets.doors.length,projects.length);
 assert.deepEqual([...streets.shops],Array.from(projects,p=>p.id),'Shops follow the order of the projects');
@@ -323,6 +323,47 @@ for(let bar=0;bar<music.SONG*3;bar++){
 }
 assert.equal(heard.size,6);
 console.log('Music: 96 bars in key, with keys, bass, lead and drums passed.');
+
+{
+  // The New Year tune: 80 bars, its melody in five notes, with its own instruments.
+  const parts=new Set();
+  for(let bar=0;bar<music.YEAR*2;bar++){
+    const events=music.spring(bar);
+    assert.deepEqual(events,music.spring(bar));assert.ok(events.length>6);
+    for(const {kind,step,note,length,power} of events){
+      parts.add(kind);
+      assert.ok(step>=0&&step<16&&length>0&&power>0&&power<=1);
+      if(['zither','flute'].includes(kind))assert.ok(note>=50&&note<=84&&[0,2,5,7,9].includes(note%12),'The melody keeps to F G A C D');
+      if(['keys','bass'].includes(kind))assert.ok(note>=34&&note<=72&&[0,2,4,5,7,9,10].includes(note%12))
+    }
+  }
+  assert.deepEqual([...parts].sort(),['bass','bell','drum','flute','keys','wood','zither']);
+  assert.equal(music.tune,'calm');music.change('tet');assert.equal(music.tune,'tet');assert.equal(music.playing,false);music.change('calm');
+  // The view for Tết: off unless asked for, and everything it adds keeps off the roads, the water and the doors.
+  const {tet}=city,{onRoad,wet,free}=streets;
+  assert.equal(art.festive,false);
+  assert.equal(new Date(tet.DATE*864e5).toISOString().slice(0,10),'2027-02-06');
+  const noon=Date.UTC(2027,1,5,5);
+  assert.equal(tet.daysLeft(noon),1);assert.equal(tet.daysLeft(Date.UTC(2027,1,5,16,59)),1);assert.equal(tet.daysLeft(Date.UTC(2027,1,5,17)),0);
+  assert.match(tet.greeting(noon,0),/Còn 1 ngày .*Đinh Mùi 2027/);assert.match(tet.greeting(noon,1),/^1 day until/);assert.match(tet.greeting(noon+864e5,0),/^Chúc mừng năm mới/);
+  const seen=new Set();
+  for(const i of tet.stands){
+    seen.add(i.tet);
+    if(['span','rope','fronts','banner'].includes(i.tet))continue;
+    assert.ok(!onRoad(i)&&!wet(i),i.tet+' stands in the way at '+i.x+','+i.y);
+    if(i.tet!=='gate')for(const d of streets.doors)assert.ok(Math.abs(i.x-d.x)>30||Math.abs(i.y-d.y)>25,i.tet+' blocks a door')
+  }
+  for(const name of ['mai','dao','quat','bed','scholar','melons','cakes','neu','goats','gate','span','rope','fronts','banner'])assert.ok(seen.has(name),'No '+name);
+  assert.ok(free({x:streets.hub.x,y:streets.hub.y}));
+  for(const id of ['walk','market','stage','lake']){
+    const plain=venues.look(id);art.festive=true;const dressed=venues.look(id);art.festive=false;
+    assert.notEqual(plain.name[0],dressed.name[0]);assert.ok(dressed.name.every(Boolean)&&dressed.note.every(Boolean)&&dressed.live);
+    assert.equal(venues.look(id),plain,'The everyday city comes back')
+  }
+  for(const b of city.riverLife.flowers)for(let t=0;t<300;t+=.5){const a=city.riverLife.sail(b,t),x=Math.min(streets.width,Math.max(0,a.x));assert.ok(a.y>streets.north(x)+18&&a.y<streets.south(x)-8)}
+  for(let t=0;t<70;t+=.25)for(const b of tet.bursts(t))assert.ok(b.x>0&&b.x<1&&b.y>0&&b.y<.5&&b.age>=0);
+  console.log('Tết: the tune, the date, '+tet.stands.length+' decorations and 4 places passed.')
+}
 
 assert.equal(new Set(fishing.fish.map(f=>f.id)).size,10);
 for(const f of [...fishing.fish,...fishing.junk])assert.match(fishing.shapes[f.shape],/^[.obdlfwek\n]+$/);

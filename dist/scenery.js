@@ -15,7 +15,7 @@ const cityScene=(()=>{
     return add(y,x,w,w,h,(g,s)=>standing(g,i,x,y,h,s.lighting,flip),1,{prop:i,...more})
   }
   function lamp(x,y,h=62){
-    return add(y,x,48,48,h+14,(g,s)=>{standing(g,3,x,y,h,s.lighting);cityLight.lamp(g,x,y,h,s.lighting.lit)},1,{lamp:true,thin:9})
+    return add(y,x,48,48,h+14,(g,s)=>{standing(g,3,x,y,h,s.lighting);cityLight.lamp(g,x,y,h,s.lighting.lit);if(townArt.festive)tet.pennant(g,x,y,h,s.lighting)},1,{lamp:true,thin:9})
   }
   // Doors, gates and crossings stay open, and so does the view of some fronts.
   const fronts={tdtu:315,kotiti:118,pizzahut:112,circlek:112},busy=[...doors,...places.map(v=>v.gate),...places.filter(v=>fronts[v.id]).map(v=>({x:v.x,y:v.gate.y,room:fronts[v.id]}))];
@@ -91,7 +91,7 @@ const cityScene=(()=>{
     add(y,x,reach+4,reach+4,high+6,(g,s)=>{
       for(let k=-reach;k<=reach;k+=2)rect(g,x+k,y-high+8*(1-(k/reach)**2),2,1,'#3a2a4a');
       for(const [k,a] of [-.6,0,.6].entries()){
-        const u=x+a*reach,v=y-high+8*(1-a*a)+Math.sin(s.time*1.3+n+k)*.6,c=['#ff5d5d','#ffc94a','#ff8fbf','#6fd9c0'][(n+k)%4];
+        const u=x+a*reach,v=y-high+8*(1-a*a)+Math.sin(s.time*1.3+n+k)*.6,c=townArt.festive?k===1?'#ffc94a':'#f0353f':['#ff5d5d','#ffc94a','#ff8fbf','#6fd9c0'][(n+k)%4];
         rect(g,u-3,v,7,8,ink);rect(g,u-2,v+1,5,6,c);rect(g,u-1,v+2,1,4,'#ffffff80');rect(g,u,v+8,1,3,c);
         if(s.lighting.lit>.02){g.save();g.globalAlpha*=s.lighting.lit;townArt.light(g,u+.5,v+4,15,'#ffc45ab0');g.restore()}
       }
@@ -154,10 +154,12 @@ const cityScene=(()=>{
   const covers=(i,hero)=>i.y>hero.y+1&&i.y-i.up<hero.y&&Math.abs(hero.x-i.x)<(i.thin??Math.max(i.l,i.r)*(i.prop<3?.8:1))+6;
   // state: time, lighting, near (the shop whose door the player is at) and hero.
   // moving: everyone on the move, sorted by foot, each with y and draw(g).
+  let spring;
   function draw(g,view,state,moving,quick=false){
+    const all=townArt.festive?spring??=[...list,...tet.stands].sort((a,b)=>a.y-b.y||a.order-b.order):list;
     const l=view.x,r=view.x+view.w,t=view.y,b=view.y+view.h;
     let k=0;
-    for(const i of list){
+    for(const i of all){
       if(i.y+30<t||i.y-i.up-30>b)continue;
       const reach=i.reach??0;
       if(i.x+Math.max(i.r,reach)<l||i.x-Math.max(i.l,reach)>r)continue;
@@ -169,5 +171,5 @@ const cityScene=(()=>{
     }
     while(k<moving.length)moving[k++].draw(g)
   }
-  return {list,quay,draw}
+  return {list,quay,open,level,draw}
 })();

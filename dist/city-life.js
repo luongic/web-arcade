@@ -307,10 +307,12 @@ const cityLife=(()=>{
     ['#ff93c0','#c34184','#342445','#ffbe8b'],['#78abff','#4652ac','#533241','#ed9b6d'],
     ['#fcf0d4','#dfa66e','#352349','#ffdb9f'],['#bb8cff','#734893','#65344d','#f4b382']
   ];
+  // What they wear for Tết: silk in spring colours.
+  const silks=[['#2fa98f','#1c6f66'],['#ffcf3f','#d9852c'],['#ff8fb6','#c8487f'],['#4f86e0','#35479c'],['#fff1cf','#e0a94e'],['#b57bf0','#6f4296']];
   const PERSON=.8;
   function pedestrian(g,n,t){
     const {rect,oval}=townArt;
-    const [coat,dark,hair,skin]=styles[n.style];
+    const festive=townArt.festive,[coat,dark,hair,skin]=festive?[...silks[n.style],...styles[n.style].slice(2)]:styles[n.style];
     const side=n.dir==='left'||n.dir==='right',back=n.dir==='up',ink='#241931';
     const phase=n.still?0:Math.sin(n.step*.31),foot=Math.round(phase*3);
     g.save();g.translate(Math.round(n.x),Math.round(n.y+n.detour));g.scale(PERSON,PERSON);if(n.dir==='left')g.scale(-1,1);
@@ -325,8 +327,9 @@ const cityLife=(()=>{
     if(n.style===2||n.style===5){r(-10,-24,17,12,ink);r(-9,-23,15,9,hair)}
     r(-7,-20,14,13,ink);r(-6,-19,12,10,coat);r(-6,-11,12,3,dark);
     if(n.style===2||n.style===4){r(-8,-10,16,4,ink);r(-7,-11,14,3,coat)}
-    if(n.style===3)r(-6,-15,12,2,'#fff8d3');
-    if(n.style===0||n.style===1||n.style===4){
+    if(festive){r(-8,-11,16,9,ink);r(-7,-12,14,9,coat);r(-7,-4,14,1,'#ffe08a');r(-1,-9,1,6,dark);for(const [x,y] of [[-5,-17],[2,-14],[-4,-9],[4,-7]])r(x,y,2,2,'#ffe08a')}
+    if(n.style===3&&!festive)r(-6,-15,12,2,'#fff8d3');
+    if(!festive&&(n.style===0||n.style===1||n.style===4)){
       const x=side?-10:-5;
       if(back||side){r(x,-18,10,10,ink);r(x+1,-17,8,8,'#b5663c');r(x+1,-16,8,3,'#ffba62');r(x+4,-14,2,2,'#fff9be')}
     }
@@ -343,7 +346,8 @@ const cityLife=(()=>{
       r(0,-26,4,3,hair)
     }else r(-6,-20,12,3,hair);
     r(-5,-29,6,2,'#ffffff32');
-    if(n.style===0||n.style===3){
+    if(festive&&n.style!==4){r(-10,-32,20,5,ink);r(-9,-31,18,3,n.style%3?'#ffd45a':dark);r(-7,-31,8,1,'#fff6d0')}
+    else if(n.style===0||n.style===3){
       r(-9,-32,17,6,ink);r(-6,-34,11,3,ink);r(-8,-31,15,5,coat);r(-5,-33,9,4,coat);
       r(-9,-27,side&&!back?21:18,2,ink);r(-8,-28,side&&!back?20:16,2,dark);r(-6,-31,5,2,'#fffaeb')
     }

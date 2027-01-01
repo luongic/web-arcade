@@ -60,19 +60,40 @@ const townArt=(()=>{
     if(flip)g.restore()
   }
   function prop(g,i,x,y,h,flip=false){
-    image(g,props,propRects[i],x,y,h,flip)
+    image(g,kit.festive&&i===BLOSSOM?garden(x>0?0:1):props,propRects[i],x,y,h,flip)
   }
+  // For Tết the pink trees turn into yellow apricot (0) and pale peach blossom (1). Pixels of a
+  // page opened from disk cannot be read, so there the trees stay as they are.
+  const blooms=[[[120,66,20],[250,186,34],[255,246,160]],[[168,66,104],[255,146,178],[255,226,234]]],gardens=[];
+  function garden(kind){
+    if(gardens[kind])return gardens[kind];
+    const c=document.createElement('canvas');c.width=props.width;c.height=props.height;
+    const g=c.getContext('2d');g.drawImage(props,0,0);
+    try{
+      const [x,y,w,h]=propRects[BLOSSOM],image=g.getImageData(x,y,w,h),d=image.data,[low,mid,high]=blooms[kind];
+      for(let k=0;k<d.length;k+=4){
+        if(d[k]<d[k+1]*1.35||d[k+2]<d[k+1]*.95||d[k]<100)continue;
+        const v=(d[k]*.55+d[k+1]*.6+d[k+2]*.2)/255,f=Math.min(1,Math.max(0,(v-.3)/.75)),[a,b,s]=f<.5?[low,mid,f*2]:[mid,high,f*2-1];
+        for(let i=0;i<3;i++)d[k+i]=a[i]+(b[i]-a[i])*s
+      }
+      g.putImageData(image,x,y)
+    }catch{}
+    return gardens[kind]=c
+  }
+  const BLOSSOM=2;
   // The same props out in the streets, where they darken after sunset like the houses do.
   const reach=[110,110,110,70,42,60,40,40,40],stands=[];
   function standing(g,i,x,y,h,light,flip=false){
-    const [,,rw,rh]=propRects[i],w=round(rw*h/rh);
-    if(!stands[i]){
+    const [,,rw,rh]=propRects[i],w=round(rw*h/rh),kind=kit.festive&&i===BLOSSOM?round(x/37)%2:-1,id=kind<0?i:'bloom'+kind;
+    if(!stands[id]){
       const c=document.createElement('canvas');c.height=reach[i]*2;c.width=Math.ceil(c.height*rw/rh);
-      const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(props,...propRects[i],0,0,c.width,c.height);
-      stands[i]=tones(c)
+      const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(kind<0?props:garden(kind),...propRects[i],0,0,c.width,c.height);
+      // Fairy lights in the blossom after dark.
+      const glow=kind<0?null:copy(c,(q,w,h)=>{q.globalCompositeOperation='destination-in';q.fillStyle='#0008';q.fillRect(0,0,w,h)});
+      stands[id]=tones(c,glow)
     }
     if(flip){g.save();g.translate(round(x),0);g.scale(-1,1);x=0}
-    toned(g,stands[i],round(x-w/2),round(y-h),w,h,light);
+    toned(g,stands[id],round(x-w/2),round(y-h),w,h,light);
     if(flip)g.restore()
   }
   // Small things drawn by hand are kept as pictures too. w and h are the room around the foot.
@@ -133,6 +154,7 @@ const townArt=(()=>{
       cityLight.sky(g,middle-(middle-streets.width/2)*far,227,size,view.sx,time,lighting);
     }
     cityFloor.draw(g,view);
+    if(kit.festive)tet.ground(g,view);
     riverLife.water(g,view,time,lighting);
     cityLight.shade(g,view,lighting);
     riverLife.lights(g,view,time,lighting);
@@ -169,6 +191,7 @@ const townArt=(()=>{
     if(near===i)light(g,b.x,b.y-4,38,'#ffdd6352')
   }
   function motes(g,view,t){
+    if(kit.festive){tet.petals(g,view,t);return}
     for(let i=0;i<700;i++){
       const x=(i*433+Math.sin(t*.7+i)*10)%streets.width,y=214+(i*67+t*10)%(cityFloor.height-214);
       if(x<view.x||x>view.x+view.w||y<view.y||y>view.y+view.h)continue;
@@ -192,7 +215,12 @@ const townArt=(()=>{
     leg(-7+(side?3-stride:0),Math.max(0,stride));leg(side?-1+stride:1,Math.max(0,-stride));
     g.translate(0,-bounce);
     r(-8,-23,16,15,ink);r(-7,-22,14,12,coral);r(-7,-13,14,3,ruby);
-    if(!back){r(side?3:-3,-20,6,9,ink);r(side?4:-2,-21,4,7,'#ffefc7')}
+    if(kit.festive){
+      // A red áo dài with a gold hem and collar.
+      r(-8,-11,16,8,ink);r(-7,-12,14,8,coral);r(-7,-5,14,1,'#ffd45a');r(-1,-9,2,5,ruby);
+      for(const [a,b] of [[-5,-19],[3,-17],[-3,-14],[4,-10],[-6,-9]])r(a,b,2,2,'#ffd45a');
+      if(!back)r(side?2:-4,-22,side?5:8,2,'#ffd45a')
+    }else if(!back){r(side?3:-3,-20,6,9,ink);r(side?4:-2,-21,4,7,'#ffefc7')}
     function arm(x,y){
       r(x-1,y-1,6,11,ink);r(x,y,4,6,ruby);r(x,y+1,3,4,coral);r(x,y+6,4,3,skin)
     }
@@ -227,5 +255,7 @@ const townArt=(()=>{
     r(-8,-38,8,2,'#ff935c');r(-5,-40,6,2,'#ffae6e');r(-11,-35,4,2,'#ff7359');r(6,-37,3,3,'#ff7654');
     g.restore()
   }
-  return {buildings,shopRects,get traffic(){return traffic},pickBuilding,load,backdrop,shop,motes,character,rect,oval,steady,light,poly,prop,standing,still,tones,toned};
+  // festive: whether the city is dressed for Tết (tet.js). explore.js turns it on and off.
+  const kit={festive:false,buildings,shopRects,get traffic(){return traffic},pickBuilding,load,backdrop,shop,motes,character,rect,oval,steady,light,poly,prop,standing,still,tones,toned};
+  return kit
 })();
