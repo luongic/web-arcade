@@ -17,17 +17,17 @@ const cityScene=(()=>{
   function lamp(x,y,h=62){
     return add(y,x,48,48,h+14,(g,s)=>{standing(g,3,x,y,h,s.lighting);cityLight.lamp(g,x,y,h,s.lighting.lit)},1,{lamp:true,thin:9})
   }
-  // Doors, gates and crossings stay open.
-  const busy=[...doors,...places.map(v=>v.gate)];
-  const open=(x,y,room=74)=>busy.every(p=>Math.abs(p.x-x)>room||Math.abs(p.y-y)>60)&&
+  // Doors, gates and crossings stay open, and so does the view of the two wide fronts.
+  const fronts={tdtu:315,kotiti:118},busy=[...doors,...places.map(v=>v.gate),...places.filter(v=>fronts[v.id]).map(v=>({x:v.x,y:v.gate.y,room:fronts[v.id]}))];
+  const open=(x,y,room=74)=>busy.every(p=>Math.abs(p.x-x)>Math.max(room,p.room??0)||Math.abs(p.y-y)>60)&&
     !junctions.some(j=>Math.abs(j.x-x)<112&&Math.abs(j.y-y)<112)&&![-16,0,16].some(d=>onRoad({x:x+d,y}));
 
-  // --- Houses, shops and the three towers ---
+  // --- Houses, shops and the landmarks ---
   for(const h of houses.list)add(h.y,h.x+h.w/2,h.w/2,h.w/2,h.depth,(g,s)=>houses.draw(g,h,s.lighting),2);
   townArt.buildings.forEach((b,i)=>add(b.y,b.x,b.width/2,b.width/2,b.height,(g,s)=>townArt.shop(g,i,s.time,s.near,s.lighting),0,{shop:i,reach:145}));
   for(const v of places)if(landmarks.size[v.id]){
     const [l,r,up]=landmarks.size[v.id];
-    add(v.bottom-2,v.x,l,r,up,(g,s)=>venues.tower(g,v,s.time,s.lighting),1,{tower:v.id,body:v.solid[0]})
+    add(v.foot,v.x,l,r,up,(g,s)=>venues.tower(g,v,s.time,s.lighting),1,{tower:v.id,body:v.solid[0]})
   }
   for(const s of riverLife.spans){const {w,h}=riverLife.rises[s.kind];add(s.y,s.x,w/2,w/2,h,(g,o)=>riverLife.above(g,s,o.time,o.lighting),1,{frame:true})}
 
@@ -139,7 +139,11 @@ const cityScene=(()=>{
   const promenade=places.find(v=>v.id==='walk');
   if(promenade)for(const s of [-1,1])for(let y=promenade.top+26,n=0;y<promenade.bottom;y+=74,n++)put([1,2,2,1][(n+(s>0?1:0))%4],promenade.x+s*107,y+2,76+hash(y*s)*12,s>0);
   // Venues bring their own lamps, and the heroes stand in front of their tower.
-  for(const v of places)for(const s of [-1,1])if(v.id!=='walk')lamp(v.x+s*104,v.bottom+3,58);
+  for(const v of places)for(const s of [-1,1])if(v.id!=='walk')lamp(v.x+s*(v.half-4),v.bottom+3,58);
+  // Trees in the two courts of the university, between block C and the wings.
+  const school=places.find(v=>v.id==='tdtu');
+  if(school)add(school.foot+8,school.x,130,130,70,(g,s)=>{g.save();g.translate(school.x,school.top);venues.list.tdtu.front(g,s.time);g.restore()},1,{open:true});
+  if(school)for(const s of [-1,1])for(const [a,d,i,h] of [[112,3,1,60],[146,9,2,52],[92,12,7,18],[176,10,7,20]])put(i,school.x+s*a,school.foot+d,h,s>0);
   const base=places.find(v=>v.id==='tower');
   if(base)add(base.top+venues.squad.FLOOR,base.x,150,150,700,(g,s)=>venues.heroes(g,s.time),3,{open:true});
 

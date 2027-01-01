@@ -176,7 +176,7 @@
     sign.tabIndex=-1;sign.hidden=true;sign.onclick=visit;
     const picture=el('canvas');place.append(picture,label);place.onclick=()=>{directory.close();visit()};
     $('#signs').append(sign);$('#go-fishing').before(place);
-    mark({x:v.x,y:v.id==='walk'?(v.top+v.bottom)/2-90:v.bottom-(landmarks.size[v.id]?110:22),name},place,visit);
+    mark({x:v.x,y:v.id==='walk'?(v.top+v.bottom)/2-90:v.id==='tdtu'?v.foot-40:v.bottom-(v.id==='kotiti'?60:landmarks.size[v.id]?110:22),name},place,visit);
     return {v,name,sign,label,picture}
   });
   const towers=streets.venues.filter(v=>landmarks.size[v.id]);
@@ -418,7 +418,7 @@
     // Names hang over whatever is next to the player. On a long lot the name slides along.
     townArt.buildings.forEach((b,i)=>hang(signs[i],b.x,b.y-181,p.y>=b.y-99&&p.y<=b.y+205));
     for(const {v,sign} of spots){
-      const high=v.top-(venues.list[v.id].sign??33),low=v.bottom-v.top>250?v.bottom-110:high;
+      const high=v.top-(venues.list[v.id].sign??33),low=v.bottom-v.top>250&&!landmarks.size[v.id]?v.bottom-110:high;
       hang(sign,v.x,clamp(view.y+150/view.zoom,high,Math.max(high,low)),p.y>=v.top+30&&p.y<=v.bottom+203)
     }
     minimap.draw(radar,{p,heading:arrow,path,time:reduced.matches?null:age,ratio:Math.min(window.devicePixelRatio||1,2),
@@ -566,7 +566,7 @@
     world.style.cursor=townArt.pickBuilding(point)<0&&!venues.pickHero(point)&&!couple.hit(crowd.pair,point)&&!pickTower(point)?'crosshair':'pointer'
   });
   // The tower at a point, unless the player stands behind it and sees through it.
-  const pickTower=point=>towers.find(v=>p.y>v.bottom-20&&landmarks.hit(v.id,point.x-v.x,point.y-v.bottom+2));
+  const pickTower=point=>towers.find(v=>p.y>v.foot-18&&landmarks.hit(v.id,point.x-v.x,point.y-v.foot));
   world.addEventListener('click',e=>{
     if(playing){playing=false;findBuilding();return}
     // Letting go after leading the character is not a press on what lies beneath.

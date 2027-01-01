@@ -35,7 +35,7 @@ const minimap=(()=>{
     strokes(alleys,42,'#7a6ca6');
     for(const {l,r,y,depth} of terraces)box(l,y-depth,r,y,'#382c5f');
     for(const [x,y] of cells)box(x-108,y-148,x+108,y,'#382c5f');
-    for(const v of places)box(v.x-108,v.top,v.x+108,v.bottom,green.includes(v.id)?'#4d9468':v.id==='pool'?'#49b4dd':landmarks.size[v.id]||v.id==='walk'?'#9d8fc6':'#8a5a80');
+    for(const v of places)box(v.x-v.half,v.top,v.x+v.half,v.bottom,green.includes(v.id)?'#4d9468':v.id==='pool'?'#49b4dd':landmarks.size[v.id]||v.id==='walk'?'#9d8fc6':'#8a5a80');
     for(const s of [-1,1])shape([[1480+s*346,1262],[1480+s*158,1262],[1480+s*158,1458]],'#4d9468');
     box(1566,2134,1774,2226,'#4d9468');box(0,2742,width,area.y+area.h,'#3d7a58');
     // The river, with a lighter edge.
@@ -46,12 +46,12 @@ const minimap=(()=>{
     for(const b of bridges)strokes([[b.l,b.from+60,b.l,b.to-60],[b.r,b.from+60,b.r,b.to-60]],26,b.x<width/2?'#ffffff':'#6fc7b2');
     towers(g);return c
   }
-  // The three towers at their true size, from their own pictures.
+  // The landmarks at their true size, from their own pictures.
   function towers(g){
     for(const v of [...places].sort((a,b)=>a.bottom-b.bottom)){
       const size=landmarks.size[v.id];if(!size)continue;
       const {day}=landmarks.picture(v.id),[left,right,up]=size;
-      g.imageSmoothingQuality='high';g.drawImage(day,v.x-left,v.bottom-2-up,left+right,day.height/2)
+      g.imageSmoothingQuality='high';g.drawImage(day,v.x-left,v.foot-up,left+right,day.height/2)
     }
   }
   function picture(w){

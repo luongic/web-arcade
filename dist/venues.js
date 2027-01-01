@@ -231,6 +231,52 @@ const venues=(()=>{
       },
       live(){}
     },
+    // The gate of the university: a lawn with a round flower bed, and a drive on both sides.
+    tdtu:{
+      name:['Đại học Tôn Đức Thắng','Ton Duc Thang University'],note:['Ba tòa A, B, C nối liền nhau.','Blocks A, B and C, all joined together.'],sign:0,
+      paint(g,h,rnd){
+        rect(g,-316,-1,632,h+3,'#764b62');rect(g,-315,0,630,h,'#ffdeab');rect(g,-312,3,624,206,'#88a95d');
+        for(let i=0;i<2600;i++)rect(g,-310+rnd(618),5+rnd(200),1+rnd(3),1,GRASS[rnd(4)]);
+        for(const s of [-1,1])for(const [x,y,i,t] of [[270,96,1,84],[232,70,2,80],[190,62,0,86],[150,54,1,74],[300,150,2,66],[100,48,2,70]])prop(g,i,s*x,y,t,s>0);
+        // Paving between the buildings and the street.
+        rect(g,-312,209,624,h-211,'#c4bad3');for(let y=209;y<h-2;y+=12)for(let x=-312;x<312;x+=24){const w=Math.min(23,312-x);rect(g,x,y,w,Math.min(11,h-2-y),['#bdb2cc','#c4bad3','#cdc4da','#b9afca'][rnd(4)]);rect(g,x,y,w,1,'#ffffff40')}
+        for(const s of [-1,1]){
+          const x=s<0?-236:180;rect(g,x-2,212,60,h-212,'#f4c1a8');rect(g,x,212,56,h-212,'#6d5b7e');
+          for(let a=4;a<54;a+=10)rect(g,x+a,h-17,6,13,'#f8e3d0');for(let y=218;y<h-24;y+=14)rect(g,x+27,y,2,8,'#f4b780')
+        }
+        // The lawn behind its hedge.
+        rect(g,-166,226,332,52,'#764b62');rect(g,-165,226,330,50,'#ffdeab');rect(g,-163,228,326,46,'#7fb04e');
+        for(let y=232;y<268;y+=12)rect(g,-163,y,326,6,'#8cbc58');for(let i=0;i<700;i++)rect(g,-161+rnd(320),230+rnd(40),1+rnd(3),1,['#a5cf6b','#6f9f48','#b9dd7a'][rnd(3)]);
+        for(let x=-163;x<163;x+=7){rect(g,x,265,7,9,'#3f6f3c');rect(g,x+1,264,5,4,'#6ba04b');rect(g,x+1+rnd(3),264,2,1,'#a5cf6b')}
+        oval(g,0,247,31,13,'#4d6a3c');oval(g,0,245,29,11.5,'#5d8f42');oval(g,0,243,24,8,'#8cbc4a');
+        for(let i=0;i<46;i++){const a=rnd(628)/100,k=Math.sqrt(rnd(100)/100);rect(g,Math.cos(a)*25*k-1,244+Math.sin(a)*8.5*k,2,2,['#ffd94f','#fff3a8','#ff9d6b'][rnd(3)])}
+        for(const s of [-1,1]){for(const x of [60,104,146])prop(g,7,s*x,261,19);for(const x of [262,300])prop(g,7,s*x,h-6,21)}
+        // The name stone by the eastern drive.
+        rect(g,250,236,58,28,ink);rect(g,251,237,56,24,'#fbfbff');rect(g,251,259,56,4,'#b4bdd2');
+        g.save();g.font='900 15px Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#d3222f';g.fillText('TDT',273,249);g.fillStyle='#2a5fc0';g.fillText('U',294,249);g.restore()
+      },
+      glow(g){for(const s of [-1,1])light(g,s*208,262,46,'#ffc96a70');light(g,0,246,60,'#ffe0a04a');light(g,279,248,40,'#fff0c070')},
+      live(){},
+      // The flag in front of block C, and students on their way to class. scenery.js draws them
+      // after the building.
+      front(g,t){
+        rect(g,-41,217,7,3,'#8a7ea4');rect(g,-39,161,3,57,ink);rect(g,-38,161,1,57,'#e9eef9');
+        for(let i=0;i<22;i++){const y=161+Math.round(Math.sin(t*4-i*.45)*i*.09);rect(g,-36+i,y,1,15,'#e0242f');if(i>7&&i<14)rect(g,-36+i,y+(i===10?4:6),1,i===10?7:3,'#ffe14a')}
+        const shirts=['#fff','#8fd0f0','#ffd04a','#ff9ac0'];
+        for(let i=0;i<4;i++){
+          const span=226,k=(t*(9+i)+i*131)%(span*2),back=k>span,x=(back?span*2-k:k)-113+(i%2?6:-6);
+          person(g,x,219+i%2*3,{top:shirts[i],bottom:i%2?'#3b4a7a':'#4d4777',dir:back?'left':'right',run:t*8+i,long:i%2===1,hair:['#392a4e','#5b3427','#2c2440','#8a4b2f'][i],size:.68})
+        }
+      }
+    },
+    kotiti:{
+      name:['Tòa nhà KOTITI','KOTITI Building'],note:['Viện kiểm nghiệm và nghiên cứu ở Tân Thuận.','A testing and research institute in Tan Thuan.'],
+      paint(g,h,rnd){
+        square(g,h,rnd,240);
+        for(const s of [-1,1]){prop(g,s<0?1:2,s*112,40,76,s>0);prop(g,7,s*114,h-2,18)}
+      },
+      live(){}
+    },
     walk:{
       name:['Phố đi bộ','Walking street'],note:['Đài phun nước, hoa và nhạc đường phố.','Fountains, flowers and street music.'],
       paint(g,h,rnd){
@@ -385,11 +431,11 @@ const venues=(()=>{
   };
 
   // --- Cached pictures, shaded for the time of day ---
-  const SIDE=145,ABOVE=60,BELOW=24,layers=new Map();
+  const ABOVE=60,BELOW=24,layers=new Map();
   function layer(v){
     if(layers.has(v.id))return layers.get(v.id);
     const art=list[v.id],h=v.bottom-v.top;
-    const make=paint=>{const c=document.createElement('canvas');c.width=SIDE*4;c.height=(h+ABOVE+BELOW)*2;const g=c.getContext('2d');g.scale(2,2);g.translate(SIDE,ABOVE);paint(g);return c};
+    const make=paint=>{const c=document.createElement('canvas');c.width=(v.half+37)*4;c.height=(h+ABOVE+BELOW)*2;const g=c.getContext('2d');g.scale(2,2);g.translate(v.half+37,ABOVE);paint(g);return c};
     let seed=77+[...v.id].reduce((n,c)=>n*31+c.charCodeAt(0)|0,7);
     const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)};
     const day=make(g=>art.paint(g,h,rnd,v.top<211?54:0));
@@ -399,6 +445,8 @@ const venues=(()=>{
   }
   function draw(g,view,t,lighting){
     for(const v of streets.venues){
+      // Room for trees that lean over the edge of the lot.
+      const SIDE=v.half+37;
       if(v.top-ABOVE>view.y+view.h||v.bottom+BELOW<view.y||v.x+SIDE<view.x||v.x-SIDE>view.x+view.w)continue;
       const {day,night,sun,glow}=layer(v),put=(image,alpha)=>{if(alpha>.002){g.globalAlpha=alpha;g.drawImage(image,v.x-SIDE,v.top-ABOVE,SIDE*2,image.height/2);g.globalAlpha=1}};
       put(day,1);put(night,lighting.night*.6);put(sun,lighting.day*.14);if(glow)put(glow,lighting.lit);
@@ -407,21 +455,24 @@ const venues=(()=>{
   }
   // A tower on its square. Iron Man passes behind this one or in front of it.
   function standing(g,v,t,lighting){
-    const foot=v.bottom-2,home=v.id==='tower',jolt=home?squad.jolt(t):0;
+    const {foot}=v,home=v.id==='tower',jolt=home?squad.jolt(t):0;
     if(home){g.save();g.translate(v.x,v.top);squad.behind(g,t);g.restore()}
     landmarks.draw(g,v.id,v.x+jolt,foot,lighting);
-    const [x,y]=beacons[v.id],{lit}=lighting;
+    const {lit}=lighting;
     if(home)light(g,v.x-56,foot-361,40+Math.sin(t*2)*4,'rgba(120,230,255,'+(.1+.16*lit)+')');
+    if(!beacons[v.id])return;
+    const [x,y]=beacons[v.id];
     if(t%1.6<.8)light(g,v.x+x,foot-y,15,'#ff3c4ea0')
   }
   const beacons={tower:[-93,550],landmark:[-6,520],bitexco:[-25,424]};
   function crew(g,t){g.save();g.translate(tower.x,tower.top);squad.draw(g,t);g.restore()}
   // A small picture for the map.
   function thumbnail(canvas,v){
-    const {day,h}=layer(v),g=canvas.getContext('2d'),reach=landmarks.size[v.id];
+    const {day,h}=layer(v),SIDE=v.half+37,g=canvas.getContext('2d'),reach=landmarks.size[v.id];
     if(reach){
-      const {day:high}=landmarks.picture(v.id);canvas.height=132;canvas.width=Math.round(132*high.width/high.height);
-      g.drawImage(high,0,0,canvas.width,132);return
+      const {day:high}=landmarks.picture(v.id);const k=Math.min(132/high.height,198/high.width);
+      canvas.height=Math.round(high.height*k);canvas.width=Math.round(high.width*k);
+      g.imageSmoothingQuality='high';g.drawImage(high,0,0,canvas.width,canvas.height);return
     }
     const from=v.id==='walk'?120:0,top=ABOVE-6,tall=Math.min(h,150)+8,w=224;
     canvas.width=132;canvas.height=Math.round(132*tall/w);

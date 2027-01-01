@@ -1,13 +1,14 @@
-// The three towers of the city, painted once each. Shapes follow photographs: Landmark 81 is a
+// The tall and the well-known buildings of the city, painted once each. Shapes follow photographs: Landmark 81 is a
 // bundle of square tubes of different heights, Bitexco a lotus bud with a helipad on its side,
-// and the Avengers tower has a glass spine, a sweeping arch and a landing deck.
+// and the Avengers tower has a glass spine, a sweeping arch and a landing deck. The university is
+// three joined blocks seen from above its gate, and KOTITI a low stone block with a steel canopy.
 // A picture starts at the middle of the foot of its tower: x to the right, y down.
 const landmarks=(()=>{
   const {rect,oval,light,poly}=townArt;
   const ink='#1d1435';
   const hash=n=>{const x=Math.sin(n*127.1+31.7)*43758.5453;return x-Math.floor(x)};
   // How far each picture reaches: left, right and up from the foot.
-  const size={tower:[112,136,566],landmark:[78,78,536],bitexco:[86,100,432]};
+  const size={tower:[112,136,566],landmark:[78,78,536],bitexco:[86,100,432],tdtu:[284,284,208],kotiti:[122,114,148]};
   const DOWN=6;
 
   // --- Avengers tower. Corners are fractions of its width and height, read off the model ---
@@ -226,7 +227,160 @@ const landmarks=(()=>{
     r(-50,0,104,4,ink);r(-48,0,100,2,'#e4d8d4')
   }
 
-  const painters={tower,landmark:eighty,bitexco},made={};
+  // --- Ton Duc Thang University: block C in the middle with its glass tower behind, and blocks
+  // A and B on both sides, which come forward from the links that join all three ---
+  const mix=(a,b,t)=>a+(b-a)*t,wrap=(v,n)=>((v%n)+n)%n;
+  function campus(g,l){
+    const r=(x,y,w,h,c)=>rect(g,x,y,w,h,c),glow=(x,y,w,h,c)=>rect(l,x,y,w,h,c);
+    // Both halves come from the same numbers: s is -1 on the left and 1 on the right.
+    const side=(s,points)=>points.map(([x,y])=>[x*s,y]);
+    // A block starts as a dark shape, which also hides the lights behind it.
+    const block=points=>{poly(g,points,ink);l.globalCompositeOperation='destination-out';poly(l,points,'#000');l.globalCompositeOperation='source-over'};
+    const both=(s,points,fill,lit)=>{
+      const p=side(s,points),f=c=>typeof c==='function'?(x,y)=>c(s<0?-x-1:x,y):c;
+      poly(g,p,f(fill));if(lit)poly(l,p,f(lit))
+    };
+    for(const s of [-1,1]){
+      // The link behind: open corridors with white balustrades on every floor.
+      block(side(s,[[48,-137],[124,-137],[124,-30],[48,-30]]));
+      const row=y=>wrap(y+30,17),lamp=(x,y)=>hash(Math.floor(x/12)*3+Math.floor((y+30)/17)*7+s*5);
+      both(s,[[50,-128],[122,-128],[122,-32],[50,-32]],(x,y)=>x%24<3?'#c3cade':row(y)<1?'#8d96b3':row(y)>10?(row(y)===11?'#ffffff':'#dfe4f0'):row(y)<3?'#39415f':x%12<5?'#5c6787':'#717d9f',
+        (x,y)=>x%24<3||row(y)>10||row(y)<1?null:lamp(x,y)>.4?'#ffe0a0':'#5d6ba0');
+      both(s,[[48,-135],[124,-135],[124,-129],[48,-129]],'#b9a898');both(s,[[48,-135],[124,-135],[124,-133],[48,-133]],'#e4d6c6');
+      // The wing. Its long side faces the court and grows towards the viewer.
+      block(side(s,[[110,-136],[157,-146],[281,-113],[281,-9],[202,4],[110,-32]]));
+      const top=x=>mix(-130,-98,(x-112)/88),foot=x=>mix(-34,1,(x-112)/88),at=(x,y)=>(y-top(x))/(foot(x)-top(x))*6;
+      both(s,[[112,-130],[200,-98],[200,1],[112,-34]],(x,y)=>{
+        const v=at(x,y),f=v-Math.floor(v),bay=Math.floor((x-112)**1.06)%15;
+        if(v<.16)return '#4f86d8';
+        if(bay<2)return '#f4f6fb';
+        return f<.1?'#98a1bb':f<.56?(f<.2?'#3b4362':bay>8?'#5a6688':'#6f7c9e'):f<.66?'#ffffff':'#dde2ee'
+      },(x,y)=>{
+        const v=at(x,y),f=v-Math.floor(v),bay=Math.floor((x-112)**1.06)%15,n=Math.floor((x-112)**1.06/15);
+        return v<.16||bay<2||f<.1||f>.56?null:hash(n*5+Math.floor(v)*11+s)>.38?'#ffe3a6':'#55649c'
+      });
+      // The end of the wing: blue frame, white bands, and a strip of dark green glass.
+      const high=x=>mix(-98,-106,(x-200)/79),low=x=>mix(1,-11,(x-200)/79),to=(x,y)=>(y-high(x))/(low(x)-high(x))*6;
+      both(s,[[200,-98],[279,-106],[279,-11],[200,1]],(x,y)=>{
+        const v=to(x,y),f=v-Math.floor(v),d=x-200;
+        if(d<4||d>75||v<.3)return d<1||d>77?'#3a68b4':'#5f97e2';
+        if(d<20)return f<.1?'#8fc0b4':d%8===4?'#2a5a58':(d+y)%9<2?'#4f9488':'#326e69';
+        if(d<23||d>72)return '#eef1f8';
+        if(f<.42)return f<.08?'#8893b0':(d-23)%12<2?'#eef1f8':(d-23)%12<5?'#86a9cc':'#4d6690';
+        return f<.5?'#ffffff':f>.9?'#9fb4d8':'#dfe5f2'
+      },(x,y)=>{
+        const v=to(x,y),f=v-Math.floor(v),d=x-200,k=hash(Math.floor((d-23)/12)*7+Math.floor(v)*13+s*3);
+        if(d<4||d>72||v<.3)return null;
+        if(d<20)return f<.1||d%8===4?null:hash(Math.floor(v)+s)>.3?'#8ff0d8':'#3f8a86';
+        return d<23||f>.42||f<.08||(d-23)%12<2?null:k>.4?'#fff0bf':'#5a6aa8'
+      });
+      // The roof: white with a blue edge, a ridge and rows of solar panels.
+      both(s,[[110,-134],[157,-144],[281,-111],[281,-105],[200,-95],[110,-129]],'#4f86d8');
+      both(s,[[114,-134],[157,-142],[276,-111],[200,-101]],(x,y)=>{
+        const u=(x-114)/162,v=(y+142)/41,k=(x*.27-y);
+        return u>.2&&u<.78&&Math.abs(v-.12-u*.72)<.15?(wrap(k,7)<1||x%13===0?'#a9b9d6':'#50638f'):(x+y*3)%37===0?'#cfd6e6':'#eef1f8'
+      });
+      both(s,[[157,-144],[281,-111],[281,-109],[157,-142]],'#ffffff')
+    }
+    // The tower of block C: teal glass between grey piers, under a white barrel roof.
+    block([[-57,-192],[57,-192],[57,-72],[-57,-72]]);
+    for(let x=-54;x<54;x++){const h=Math.round(Math.sqrt(1-(x/56)**2)*15);r(x,-190-h-2,1,h+4,ink);r(x,-190-h,1,h,x%12===0?'#c5cde0':h<8?'#dbe1ee':'#f7f9fd')}
+    r(-56,-191,112,5,'#aab3ca');r(-56,-191,112,1,'#fff');
+    for(const s of [-1,1]){
+      const x=s<0?-55:33;r(x,-186,22,112,'#8f9bb9');r(s<0?x:x+20,-186,2,112,s<0?'#c9d1e4':'#66718f');
+      for(let y=-181;y<-80;y+=13){r(x+3,y,16,8,'#3f5578');r(x+3,y,16,2,'#7f9fc4');r(x+10,y,2,8,'#8f9bb9');if(hash(y*3+s)>.35)glow(x+3,y,16,8,'#ffe6ac')}
+    }
+    for(let y=-186;y<-74;y++)for(let x=-33;x<33;x++){
+      const f=wrap(y+186,10),c=wrap(x+33,11),k=hash(Math.floor((x+33)/11)*7+Math.floor((y+186)/10)*5),shine=wrap(x*2+y,61)<9;
+      r(x,y,1,1,f<1||c<1?'#bfe6e2':c===5?'#3e8684':shine?'#8fd6cc':k>.75?'#69b9b0':k>.35?'#479a95':'#37827f');
+      if(f>0&&c>0)glow(x,y,1,1,k>.62?'#ffedb8':k>.25?'#7fe6d8':'#2f7c80')
+    }
+    // Block C itself: its roof, then a curved front that bulges towards the viewer.
+    block([[-60,-122],[60,-122],[91,-92],[91,2],[-91,2],[-91,-92]]);
+    poly(g,[[-58,-120],[58,-120],[88,-91],[88,-84],[-88,-84],[-88,-91]],(x,y)=>Math.abs(x)<30&&y>-114&&y<-93?(wrap(x,10)<1||wrap(y,7)<1?'#a9b9d6':'#50638f'):y<-117?'#ffffff':(x*3+y)%41===0?'#d3d9e6':'#eceff6');
+    const bow=x=>Math.round(6*(1-(x/88)**2));
+    for(let x=-90;x<90;x++){
+      const b=bow(x),edge=x<-88||x>87;
+      r(x,-90+b,1,92,edge?ink:'#9ba6c2');if(edge)continue;
+      r(x,-90+b,1,2,'#ffffff');r(x,-88+b,1,15,'#dfe4ef');r(x,-73+b,1,1,'#6d7896');
+      // The band of green glass.
+      const glass=Math.abs(x)<74;
+      for(let y=-70;y<-34;y++){
+        const f=wrap(y+70,9),c=wrap(x+74,8),k=hash(Math.floor((x+74)/8)*11+Math.floor((y+70)/9)*3);
+        r(x,y+b,1,1,!glass?(f<4?'#4d6690':'#aeb8d0'):f<1||c<1?'#d3efe6':wrap(x+y*2,47)<8?'#86d3ba':k>.6?'#4fa18c':k>.3?'#3d8a7b':'#2f746a');
+        if(glass&&f>0&&c>0)glow(x,y+b,1,1,k>.45?'#fff0b8':'#7fe0c4');else if(!glass&&f<4)glow(x,y+b,1,1,'#ffe0a0')
+      }
+      r(x,-34+b,1,5,'#c3cbde');r(x,-34+b,1,1,'#ffffff');r(x,-29+b,1,1,'#5f6a88');
+      // The open hall on the ground floor.
+      r(x,-28+b,1,24,wrap(x,26)<2?'#4a3f58':'#2f2a48');glow(x,-26+b,1,20,wrap(x,26)<2?'#a8743c':'#ffcf7c');
+      r(x,-5+b,1,2,'#f0f2f8');r(x,-3+b,1,2,'#b4bdd2');r(x,-1+b,1,2,'#dfe4ef')
+    }
+    for(const x of [-84,-58,-32,26,52,78]){const b=bow(x+3);r(x-1,-29+b,9,26,ink);r(x,-29+b,7,25,'#aab4cd');r(x,-29+b,2,25,'#e6eaf4');l.clearRect(x-1,-29+b,9,26)}
+    r(-13,-20,26,19,'#8c6a3a');r(-11,-18,10,17,'#9fd6e0');r(1,-18,10,17,'#9fd6e0');glow(-11,-18,10,17,'#fff3c4');glow(1,-18,10,17,'#fff3c4');
+    // The name along the top, with the red and blue mark in front of it.
+    const name='ĐẠI HỌC TÔN ĐỨC THẮNG';
+    for(const [q,c] of [[g,'#d3222f'],[l,'#ff9a8c']]){
+      q.save();q.font='800 9px Nunito,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle=c;q.fillText(name,9,-74.5);q.restore();
+      rect(q,-69,-80,8,2,c);rect(q,-66,-80,2,9,c);rect(q,-63,-77,6,2,q===g?'#2a5fc0':'#8fb8ff');rect(q,-61,-77,2,6,q===g?'#2a5fc0':'#8fb8ff')
+    }
+  }
+
+  // --- KOTITI: a low block of pale stone, bands of dark glass, a steel canopy and grey crescents ---
+  // The letters are built from bars, so that they stay sharp. u is the size of one of them.
+  function kotiti(q,x,y,u,blue,ring){
+    const r=(a,b,w,h,c=blue)=>rect(q,x+a*u,y+b*u,w*u,h*u,c);
+    r(0,0,2,8);r(2,3,1,2);r(3,2,1,2);r(4,0,2,2);r(3,4,1,2);r(4,6,2,2);
+    q.strokeStyle=ring;q.lineWidth=2*u;q.beginPath();q.arc(x+11*u,y+4*u,3.7*u,0,Math.PI*2);q.stroke();
+    for(const a of [16,26]){r(a,0,6,2);r(a+2,0,2,8)}
+    r(23,0,2,8);r(33,0,2,8)
+  }
+  function institute(g,l){
+    const r=(x,y,w,h,c)=>rect(g,x,y,w,h,c),glow=(x,y,w,h,c)=>rect(l,x,y,w,h,c);
+    const stone=(x,y)=>wrap(y,11)===0?'#b9b4b6':hash(x*3.1+y*7.7)>.8?'#cbc6c6':hash(x*5.3+y*2.9)>.85?'#e9e5e2':'#dad5d3';
+    const box=(a,b,w,h,fill)=>poly(g,[[a,b],[a+w,b],[a+w,b+h],[a,b+h]],fill);
+    r(12,-145,72,30,ink);box(14,-143,68,28,stone);r(14,-143,68,2,'#f6f3f0');
+    r(-110,-126,220,128,ink);box(-108,-124,216,124,stone);r(-108,-124,216,3,'#f6f3f0');r(106,-121,2,121,'#a9a3a8');
+    // Three floors of windows between dark bands.
+    const pane=(x,y,w,h,n)=>{
+      r(x-1,y-1,w+2,h+2,ink);
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=wrap(i+j+n*13,34);r(x+i,y+j,1,1,k<4?'#b6dcef':j<h*.45?'#6fa3c6':k<15?'#4f83a8':'#41708f')}
+      for(let i=Math.round(w/4);i<w-3;i+=Math.max(6,Math.round(w/4)))r(x+i,y,1,h,ink);
+      r(x,y+Math.round(h*.55),w,1,ink);
+      if(hash(n*3.3)>.25){glow(x,y,w,h,hash(n*7.1)>.6?'#e6f4ff':'#ffe9b4');for(let i=Math.round(w/4);i<w-3;i+=Math.max(6,Math.round(w/4)))glow(x+i,y,1,h,'#6a5a48');glow(x,y+Math.round(h*.55),w,1,'#6a5a48')}
+      else glow(x,y,w,h,'#4a6296')
+    };
+    for(const y of [-76,-41]){r(-108,y,126,7,'#67626d');r(-108,y,126,1,'#8b8690')}
+    [[-103,44],[-52,46],[2,16]].forEach(([x,w],i)=>{pane(x,-106,w,28,i);pane(x,-68,w,26,i+3);if(i)pane(x,-33,w,i>1?25:30,i+6)});
+    // The crescents, cut into the stone.
+    for(const p of [[[19,-106],[33,-102],[45,-89],[49,-73],[41,-83],[31,-92],[19,-95]],[[34,-106],[50,-96],[60,-78],[61,-62],[56,-47],[46,-36],[33,-29],[45,-42],[50,-57],[51,-72],[46,-88]],[[61,-44],[54,-30],[40,-19],[19,-13],[19,-22],[35,-24],[49,-33]]])poly(g,p,(x,y)=>wrap(y,11)===0?'#56515d':'#6b6671');
+    // Slits on the right.
+    for(const [i,[x,y,w,h]] of [[45,-106,5,21],[45,-71,5,20],[45,-36,5,20],[92,-96,9,6],[65,-83,13,6],[65,-50,13,6],[65,-16,13,6],[69,-134,8,6]].entries()){
+      r(x-1,y-1,w+2,h+2,ink);r(x,y,w,h,'#4f83a8');r(x,y,w,2,'#a9d3e8');if(i%3)glow(x,y,w,h,'#ffe9b4')
+    }
+    // The entrance: pillars, a lit hall with the reception desk, and steps.
+    r(-99,-36,46,36,ink);r(-97,-34,42,34,'#4a3f4c');r(-97,-34,42,3,'#2d2636');r(-82,-29,24,19,'#d9c8b0');for(const x of [-76,-69])r(x,-29,2,19,'#2d2636');
+    glow(-97,-31,42,31,'#ffca78');glow(-82,-29,24,19,'#fff2cf');
+    r(-80,-15,15,8,ink);r(-79,-14,13,6,'#fdfdff');r(-77,-12,9,2,'#2f4f9e');glow(-79,-14,13,6,'#ffffff');
+    for(let i=0;i<3;i++){r(-97+i,-7+i*3,42,3,['#b9b3ba','#cfc9cd','#e6e1e2'][i]);r(-97+i,-7+i*3,42,1,'#f8f5f3')}l.clearRect(-97,-7,44,12);
+    for(const x of [-108,-56]){r(x-1,-40,11,42,ink);box(x,-40,9,40,stone);r(x,-9,9,9,'#67626d');l.clearRect(x-1,-40,11,42)}
+    // The glass canopy hangs from five steel rods.
+    poly(g,[[-120,-50],[-44,-50],[-38,-40],[-120,-45]],ink);poly(g,[[-118,-49],[-46,-49],[-42,-43],[-118,-46]],(x,y)=>wrap(x,12)<2?'#2a2638':'#5e7f9a');r(-120,-51,77,2,'#3a3548');
+    for(let i=0;i<5;i++){const x=-114+i*16;for(let k=0;k<=17;k++)r(x+k*.95,-52-k,2,1,k<16?'#55505f':ink);r(x+15,-71,3,3,ink)}
+    for(let i=0;i<5;i++){r(-108+i*13,-43,3,1,'#fff3c4');light(l,-107+i*13,-40,9,'#ffd98a90')}
+    // The sign on the roof line.
+    kotiti(g,-102,-119,1,'#26358f','#2f9be0');kotiti(l,-102,-119,1,'#8fa8ff','#8fe0ff');light(l,-85,-115,26,'#7fa8ff50');
+    // Clipped bushes, and the big letters in front of the glass.
+    r(-52,-7,60,10,ink);r(-51,-6,58,8,'#4a4450');r(-51,-6,58,1,'#8b8690');l.clearRect(-52,-26,62,30);
+    for(const [q,c] of [[g,'#e7c98a'],[l,'#ffe6a8']]){q.save();q.font='700 4.6px Nunito,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle=c;q.fillText('Testing & Research Institute',-22,-1.6);q.restore()}
+    kotiti(g,-48,-21.5,1.5,ink,ink);kotiti(g,-49,-22,1.5,'#2b3fae','#2fa3e6');kotiti(l,-49,-22,1.5,'#93acff','#8fe4ff');
+    for(let i=0;i<9;i++){
+      const x=18+i*11.5,w=6.5;l.clearRect(x-7,-10,14,14);
+      oval(g,x,-3,w,6.5,ink);oval(g,x,-3.5,w-1,5.5,'#3f7a3c');oval(g,x-1,-5,w-2.5,3.5,'#66a64a');r(x-3,-7,3,1,'#a5d06a');r(x+1,-5,2,1,'#a5d06a')
+    }
+    r(-112,2,224,2,ink);r(-110,1,220,2,'#d8d2d2')
+  }
+
+  const painters={tower,landmark:eighty,bitexco,tdtu:campus,kotiti:institute},made={};
   function picture(id){
     if(made[id])return made[id];
     const [left,right,up]=size[id];

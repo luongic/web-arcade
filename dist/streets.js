@@ -29,9 +29,9 @@ const streets=(()=>{
     [62,422,2220,'city ~'],[62,422,2028,'~ | ~',96],
     [578,1402,2220,'~ | hankey ~ | solar'],[578,1402,2028,'~ | ~ | ~',96],
     [62,822,2540,'~ | ~ maru | ~'],[978,1402,2540,'~ | ~'],
-    [1558,2402,2072,'~ | daymark ~ | ~'],[2558,2898,2072,'~ | ~'],
+    [1558,2402,2072,'~ | daymark ~ | kotiti'],[2558,2898,2072,'~ | ~'],
     [1938,2112,2540,'~'],[1938,2112,2348,'~',96],
-    [2268,2898,2540,'~ | ~ | ~'],[2268,2898,2348,'~ | ~',96]
+    [2268,2898,2540,'tdtu']
   ];
   // Places with a lot of their own: middle, front line.
   const alone={tower:[1480,1418],walk:[1480,1098],lake:[1670,2540]};
@@ -48,12 +48,14 @@ const streets=(()=>{
   // Project ids in the order of `projects` in arcade.js.
   const shops=['styles','color','farm','office','match','orbit','maru','city','hankey','solar','sessio','daymark'];
   const LOT=216,ALLEY=46;
-  const wide={landmark:200,bitexco:210};
+  const wide={landmark:200,bitexco:210,kotiti:240,tdtu:630};
   // Lots that are deeper than a row of buildings.
-  const deep={football:296,lake:296,walk:618};
+  const deep={football:296,lake:296,walk:618,tdtu:290};
+  // Open ground between the front of a building and the pavement.
+  const yard={tdtu:76};
   // Ground nobody can walk on, measured from the middle of a place's top edge.
   const solid={
-    tower:[[-100,0,100,150]],landmark:[[-84,0,84,150]],bitexco:[[-90,0,90,150]],
+    tower:[[-100,0,100,150]],landmark:[[-84,0,84,150]],bitexco:[[-90,0,90,150]],kotiti:[[-112,0,112,150]],tdtu:[[-284,8,284,214]],
     badminton:[[-92,6,92,138]],football:[[-100,0,100,296]],pool:[[-90,40,90,122]],
     fountain:[[-48,50,48,110]],lake:[[-80,102,80,198]],market:[[-104,10,104,66]],wheel:[[-108,0,108,150]],stage:[[-94,0,94,74]],
     walk:[[-50,40,50,92],[-54,150,54,250],[-50,310,50,362],[-50,420,50,472]]
@@ -95,7 +97,7 @@ const streets=(()=>{
   const doors=cells.map(([x,y])=>({x,y:y+28}));
   const venues=[...lots].filter(([id])=>!shops.includes(id)).map(([id,[x,y]])=>{
     const bottom=y+2,top=bottom-(deep[id]??150);
-    return {id,x,top,bottom,gate:{x,y:bottom+(id==='football'?12:26)},solid:solid[id].map(([l,t,e,b])=>({l:x+l,r:x+e,t:top+t,b:top+b}))}
+    return {id,x,top,bottom,half:Math.max(LOT,wide[id]??0)/2,foot:bottom-2-(yard[id]??0),gate:{x:x+(id==='kotiti'?-76:0),y:bottom+(id==='football'?12:26)},solid:solid[id].map(([l,t,e,b])=>({l:x+l,r:x+e,t:top+t,b:top+b}))}
   });
 
   // --- Junctions: where a street across meets one that runs up and down ---
@@ -166,7 +168,7 @@ const streets=(()=>{
     return doors.findIndex(d=>Math.abs(p.x-d.x)<=55 && p.y>=d.y-27 && p.y<=d.y+22);
   }
   // The place someone is visiting: on its lot or on the pavement in front.
-  const venueAt=p=>venues.findIndex(v=>Math.abs(p.x-v.x)<=108&&p.y>=v.top&&p.y<=v.gate.y+18);
+  const venueAt=p=>venues.findIndex(v=>Math.abs(p.x-v.x)<=v.half&&p.y>=v.top&&p.y<=v.gate.y+18);
   // Someone at a railing, where the player can fish: 1 with the river below them on the
   // screen, -1 with the river above, 0 anywhere else.
   function shore(p){
