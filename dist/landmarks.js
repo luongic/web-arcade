@@ -8,7 +8,7 @@ const landmarks=(()=>{
   const ink='#1d1435';
   const hash=n=>{const x=Math.sin(n*127.1+31.7)*43758.5453;return x-Math.floor(x)};
   // How far each picture reaches: left, right and up from the foot.
-  const size={tower:[112,136,566],landmark:[78,78,536],bitexco:[86,100,432],tdtu:[284,284,208],kotiti:[122,114,148]};
+  const size={tower:[112,136,566],landmark:[78,78,536],bitexco:[86,100,432],tdtu:[284,284,208],kotiti:[122,114,148],pizzahut:[106,106,134],circlek:[104,104,140]};
   const DOWN=6;
 
   // --- Avengers tower. Corners are fractions of its width and height, read off the model ---
@@ -380,7 +380,91 @@ const landmarks=(()=>{
     r(-112,2,224,2,ink);r(-110,1,220,2,'#d8d2d2')
   }
 
-  const painters={tower,landmark:eighty,bitexco,tdtu:campus,kotiti:institute},made={};
+  // Text on a sign, by day and lit at night.
+  function words(g,l,text,x,y,font,day,night=day){
+    for(const [q,c] of [[g,day],[l,night]]){q.save();q.font=font+' Nunito,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle=c;q.fillText(text,x,y);q.restore()}
+  }
+  // --- Pizza Hut: the red roof with its raised cap, and a dining room behind large windows ---
+  function pizza(g,l){
+    const r=(x,y,w,h,c)=>rect(g,x,y,w,h,c),glow=(x,y,w,h,c)=>rect(l,x,y,w,h,c);
+    // Walls of pale brick on a dark base.
+    r(-90,-66,180,67,ink);
+    for(let y=-64;y<0;y+=4)for(let x=-88,n=0;x<96;x+=8,n++){const a=x+((y/4)%2?-4:0),b=Math.max(-88,a),w=Math.min(88,a+8)-b;if(w<=0)break;r(b,y,w,4,'#c99a76');r(b,y,w-1,3,['#f3dcb8','#ecd0a8','#f7e5c6'][Math.floor(hash(n*3+y)*3)])}
+    r(-88,-8,176,8,'#8f2430');r(-88,-8,176,1,'#d3525a');
+    // Windows: lamps over the tables, guests and their pizzas.
+    for(const [n,x] of [-82,-52,24,54].entries()){
+      r(x-1,-47,29,36,ink);r(x,-46,27,34,'#fff3dc');r(x+2,-44,23,30,'#7a3b3a');r(x+2,-44,23,9,'#a04c42');
+      glow(x+2,-44,23,30,'#ffc977');glow(x+2,-44,23,9,'#ffe7ae');
+      r(x+13,-44,1,5,ink);r(x+10,-39,7,3,'#e8303c');r(x+11,-36,5,1,'#fff3c0');
+      for(const [q,k] of [[g,1],[l,1]]){
+        for(const s of [0,1]){const a=x+4+s*14;rect(q,a,-28,5,5,['#392a4e','#8a4b2f','#5b3427'][(n+s)%3]);rect(q,a+1,-26,3,4,'#ffcc93');rect(q,a-1,-22,7,8,['#4f86d8','#ffd04a','#5fd0c0','#ff9ac0'][(n*2+s)%4])}
+        rect(q,x+3,-17,21,3,'#fff6e4');rect(q,x+9,-19,9,2,'#f2b13c');rect(q,x+11,-20,2,1,'#e0442f');rect(q,x+15,-20,2,1,'#e0442f')
+      }
+      r(x+2,-44,3,11,'#ffffff50');r(x-2,-12,31,3,'#fff3dc');r(x-2,-10,31,1,'#c99a76')
+    }
+    // The door between two lanterns.
+    r(-19,-50,38,51,ink);r(-17,-48,34,48,'#e8303c');r(-17,-48,34,2,'#ff7f7a');
+    for(const x of [-14,1]){r(x,-44,13,42,ink);r(x+1,-43,11,40,'#9fd0dc');r(x+1,-43,11,10,'#d9f1f4');glow(x+1,-43,11,40,'#ffdd94');glow(x+1,-43,11,10,'#fff3cc')}
+    r(-3,-24,2,8,'#ffe59a');r(1,-24,2,8,'#ffe59a');r(-22,-1,44,4,ink);r(-20,-1,40,2,'#e6d6c8');
+    for(const x of [-23,20]){r(x,-42,4,8,ink);r(x+1,-41,2,6,'#ffe59a');glow(x+1,-41,2,6,'#fff6cc');light(l,x+2,-38,14,'#ffcf7a90')}
+    // Striped awning under the eaves.
+    r(-92,-62,184,13,ink);for(let i=0;i<20;i++){const c=i%2?'#fff6e4':'#e8303c';r(-90+i*9,-60,9,8,c);r(-89+i*9,-52,7,2,c)}r(-90,-60,180,2,'#ffffff50');
+    // The roof: wide eaves, steep red slopes, and the cap with its slanted windows.
+    poly(g,[[-34,-130],[34,-130],[48,-106],[74,-98],[103,-66],[103,-59],[-103,-59],[-103,-66],[-74,-98],[-48,-106]],ink);
+    const shade=(x,y)=>wrap(y,7)===0?'#a81c2a':wrap(x+(Math.floor(y/7)%2?6:0),12)===0?'#b9222f':x<-52-(y+98)*.4?'#f0525a':'#dd2c39';
+    poly(g,[[-46,-103],[46,-103],[73,-96],[100,-66],[-100,-66],[-73,-96]],shade);
+    r(-101,-66,202,5,'#8f1a28');r(-101,-66,202,1,'#ff8a86');
+    poly(g,[[-32,-127],[32,-127],[45,-105],[-45,-105]],(x,y)=>y<-124?'#ff7f7a':y>-108?'#a81c2a':'#dd2c39');
+    for(const [a,b] of [[-27,-11],[-8,8],[11,27]]){const p=[[a,-121],[b,-121],[b+Math.sign(a+b)*4,-110],[a+Math.sign(a+b)*4,-110]];poly(g,p,'#fff0c4');poly(l,p,'#ffe59a')}
+    // Its name across the roof.
+    words(g,l,'Pizza Hut',1.5,-79.5,'italic 900 25px',ink,'#5a1020');words(g,l,'Pizza Hut',0,-81,'italic 900 25px','#ffffff');
+    light(l,-26,-82,40,'#ff8a7a50');light(l,26,-82,40,'#ff8a7a50');
+    // Chimney of the oven.
+    r(58,-118,13,24,ink);r(60,-116,9,20,'#b5705a');r(60,-110,9,1,'#8a4b45');r(60,-104,9,1,'#8a4b45');r(56,-121,17,5,ink);r(57,-120,15,3,'#d8b79c')
+  }
+
+  // --- Circle K: a bright shop that never closes, with its round mark over the red band ---
+  function mark(q,x,y,size,back,front){
+    // A red tile, a white ring and the letter inside.
+    rect(q,x-size,y-size,size*2,size*2,back);
+    q.strokeStyle=front;q.lineWidth=size*.17;q.beginPath();q.arc(x,y,size*.74,0,Math.PI*2);q.stroke();
+    const p=list=>list.map(([a,b])=>[x+a*size,y+b*size]);
+    q.fillStyle=front;for(const s of [p([[-.36,-.46],[-.12,-.46],[-.12,.46],[-.36,.46]]),p([[-.16,.02],[.2,-.46],[.48,-.46],[.1,.02],[.48,.46],[.2,.46]])]){q.beginPath();s.forEach(([a,b],i)=>i?q.lineTo(a,b):q.moveTo(a,b));q.closePath();q.fill()}
+  }
+  function circle(g,l){
+    const r=(x,y,w,h,c)=>rect(g,x,y,w,h,c),glow=(x,y,w,h,c)=>rect(l,x,y,w,h,c);
+    // Upper floor: grey panels, windows, and machines on the roof.
+    for(const x of [-70,-44]){r(x,-136,21,14,ink);r(x+1,-135,19,12,'#cfd6e4');oval(g,x+10,-129,5,5,'#6f7c9c');oval(g,x+10,-129,2,2,ink)}
+    r(-98,-124,196,125,ink);
+    for(let y=-122;y<-66;y++)for(let x=-96;x<96;x++)r(x,y,1,1,wrap(y+122,14)===0||wrap(x+96,24)===0?'#a3abc2':hash(x*3.3+y*7.1)>.85?'#dfe4ee':'#d2d8e6');
+    r(-98,-125,196,5,ink);r(-96,-124,192,3,'#f4f6fb');
+    for(const [n,x] of [-86,-60,38,64].entries()){r(x-1,-111,23,31,ink);r(x,-110,21,29,'#5d87ad');r(x,-110,21,10,'#a5cfe6');r(x+10,-110,1,29,ink);for(let i=0;i<5;i++)r(x+2+i,-90-i*3,3,2,'#c4e2f2');glow(x,-110,21,29,n%3?'#ffe3a4':'#5a73a8');glow(x+10,-110,1,29,'#5a4a50')}
+    // The round mark stands out from the wall.
+    r(-27,-120,54,54,ink);for(const q of [g,l])mark(q,0,-93,25,'#e1251b','#ffffff');light(l,0,-93,48,'#ff6a5a60');
+    // The red band with an orange stripe.
+    r(-102,-69,204,23,ink);r(-100,-67,200,15,'#e1251b');r(-100,-67,200,2,'#ff7a66');r(-100,-52,200,4,'#ff8a1f');
+    glow(-100,-67,200,15,'#f0352a');glow(-100,-52,200,4,'#ffa63d');
+    words(g,l,'CIRCLE K',0,-59,'900 13px','#ffffff');words(g,l,'24/7',-76,-59,'900 10px','#ffe27a');words(g,l,'24/7',76,-59,'900 10px','#ffe27a');
+    // The shop behind the glass: fridges, shelves and a counter with a steaming bun case.
+    r(-96,-46,192,46,'#e9edf5');
+    const goods=['#ff5d5d','#ffc93c','#4f9be8','#62c07a','#ff9d4d','#c98bff','#ffffff'];
+    for(const [n,x,w] of [[0,-92,34],[1,-55,34],[2,21,34],[3,58,34]]){
+      r(x-1,-44,w+2,42,ink);r(x,-43,w,40,n%3?'#f7f3e6':'#cfeaf6');glow(x,-43,w,40,n%3?'#fff4d0':'#dff6ff');
+      for(const q of [g,l]){
+        if(n===2){
+          rect(q,x,-18,w,15,'#e1251b');rect(q,x,-18,w,2,'#ffb15a');rect(q,x+20,-29,11,11,'#8fa0b8');rect(q,x+21,-28,9,9,'#fff0b8');for(const a of [22,26])for(const b of [-26,-22])rect(q,x+a,b,3,2,'#f4d9ae');
+          rect(q,x+7,-32,7,6,'#392a4e');rect(q,x+8,-29,5,5,'#ffcc93');rect(q,x+6,-24,9,6,'#e1251b');rect(q,x+2,-41,28,5,'#3a3350');for(let i=0;i<4;i++)rect(q,x+4+i*7,-40,4,3,goods[i])
+        }else for(let j=0;j<4;j++){rect(q,x,-35+j*9,w,2,'#8fa0b8');for(let i=0;i<Math.floor(w/4);i++){const k=hash(i*3+j*7+n*19);if(k>.1)rect(q,x+1+i*4,-35+j*9-(k>.5?6:5),3,k>.5?6:5,goods[Math.floor(k*97)%7])}}
+      }
+      r(x,-43,w,1,'#ffffff');for(let i=0;i<9;i++)r(x+w-10-i,-42+i*3,3,3,'#ffffff38');r(x+Math.round(w/2),-43,1,40,'#5f6a88')
+    }
+    // Sliding doors with the red stripe people know from every branch.
+    r(-18,-46,36,47,ink);for(const x of [-16,1]){r(x,-44,15,43,'#a9dcea');r(x,-44,15,12,'#dff5fa');r(x,-25,15,4,'#e1251b');r(x,-21,15,2,'#ff8a1f');glow(x,-44,15,43,'#f2fbff');glow(x,-25,15,4,'#ff5a4a');glow(x,-21,15,2,'#ffa63d')}
+    r(-4,-30,2,10,'#fff');r(2,-30,2,10,'#fff');r(-22,-1,44,4,ink);r(-20,-1,40,2,'#c9cede');r(-98,-3,76,4,'#7a849e');r(22,-3,76,4,'#7a849e');
+    light(l,0,-4,40,'#dff4ff60')
+  }
+
+  const painters={tower,landmark:eighty,bitexco,tdtu:campus,kotiti:institute,pizzahut:pizza,circlek:circle},made={};
   function picture(id){
     if(made[id])return made[id];
     const [left,right,up]=size[id];

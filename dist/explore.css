@@ -314,8 +314,9 @@ body.exploring{height:100svh;height:100dvh;overflow:hidden;min-height:0;backgrou
  #directory p{margin-block:8px 14px}
  .atlas{--pic:30px;grid-template-columns:auto minmax(0,1fr)}
  #atlas{width:min(50vw,570px,calc((90svh - 178px)*1.1385))}
- .atlas .locations{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
- .atlas .destination{flex-direction:row;justify-content:flex-start;gap:9px;min-height:44px;padding:3px 8px;text-align:left;font-size:.875rem;line-height:1.15;border-width:2px;box-shadow:inset 0 2px #594981,0 3px #150d29}
+ .atlas .locations{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .atlas .earn{margin-top:11px!important}
+ .atlas .destination{flex-direction:row;justify-content:flex-start;gap:9px;min-height:40px;padding:2px 8px;text-align:left;font-size:.875rem;line-height:1.15;border-width:2px;box-shadow:inset 0 2px #594981,0 3px #150d29}
  .atlas .destination:is(.venue,#go-fishing){box-shadow:inset 0 2px #47705f,0 3px #150d29}
  .atlas #go-fishing{box-shadow:inset 0 2px #4680ab,0 3px #150d29}
  .atlas .destination img{width:var(--pic);flex:none}

@@ -176,7 +176,7 @@
     sign.tabIndex=-1;sign.hidden=true;sign.onclick=visit;
     const picture=el('canvas');place.append(picture,label);place.onclick=()=>{directory.close();visit()};
     $('#signs').append(sign);$('#go-fishing').before(place);
-    mark({x:v.x,y:v.id==='walk'?(v.top+v.bottom)/2-90:v.id==='tdtu'?v.foot-40:v.bottom-(v.id==='kotiti'?60:landmarks.size[v.id]?110:22),name},place,visit);
+    mark({x:v.x,y:v.id==='walk'?(v.top+v.bottom)/2-90:v.id==='tdtu'?v.foot-40:v.bottom-(landmarks.size[v.id]?.[2]<160?60:landmarks.size[v.id]?110:22),name},place,visit);
     return {v,name,sign,label,picture}
   });
   const towers=streets.venues.filter(v=>landmarks.size[v.id]);

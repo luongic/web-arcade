@@ -72,7 +72,7 @@ Chọn **Bình minh**, **Ban ngày**, **Hoàng hôn** hoặc **Ban đêm** để
 
 Sông uốn quanh tháp Avengers ở giữa bản đồ. Hai cây cầu nối hai bờ: cầu dây văng trắng ở phía tây và cầu vòm sắt xanh ở phía đông. Hầu hết đường phố dừng lại ở một con phố khác, tạo thành 29 ngã ba và không có ngã tư nào. Giữa các dãy nhà liền nhau có 32 đoạn hẻm để đi tắt.
 
-Trên các dãy phố có 12 tòa nhà dự án và 13 địa điểm: tháp Avengers, Landmark 81, Bitexco, Đại học Tôn Đức Thắng (ba tòa A, B, C nối liền nhau), tòa nhà KOTITI, phố đi bộ, công viên hồ sen, chợ đêm, sân khấu, đu quay, hồ bơi, sân bóng đá và sân cầu lông.
+Trên các dãy phố có 12 tòa nhà dự án và 15 địa điểm: tháp Avengers, Landmark 81, Bitexco, Đại học Tôn Đức Thắng (ba tòa A, B, C nối liền nhau), tòa nhà KOTITI, Pizza Hut, Circle K, phố đi bộ, công viên hồ sen, chợ đêm, sân khấu, đu quay, hồ bơi, sân bóng đá và sân cầu lông.
 
 20 xe chạy hai chiều, rẽ ở giao lộ, giữ khoảng cách và nhường 30 người đi bộ qua đường. Số lượng nằm ở `CARS` và `WALKERS` trong `city-life.js`. Tàu thuyền chạy trên sông, danh sách nằm ở `boats` trong `river.js`. Người chơi luôn có thể di chuyển qua phố. Khi bật tuỳ chọn giảm chuyển động của hệ điều hành, người và xe trong cảnh nền đứng yên, đồng hồ vẫn hoạt động. Thành phố tạm dừng khi mở bản đồ, mở bản thử dự án hoặc chuyển thẻ trình duyệt.
 
@@ -88,13 +88,13 @@ Trên các dãy phố có 12 tòa nhà dự án và 13 địa điểm: tháp Ave
 - `dist/streets.js` chứa sơ đồ thành phố: đường phố, giao lộ, hẻm, dãy nhà, bờ sông, cầu, vùng va chạm, vị trí cửa và thuật toán tìm đường ngắn nhất giữa các góc phố.
 - `dist/ground.js` vẽ mặt đất một lần khi mở thành phố: vỉa hè, lòng đường, hẻm, công viên, lòng sông, bờ kè và mặt cầu.
 - `dist/houses.js` vẽ các dãy nhà phố liền nhau từ một bộ mẫu nhà.
-- `dist/landmarks.js` vẽ tháp Avengers, Landmark 81, Bitexco, Đại học Tôn Đức Thắng và tòa nhà KOTITI.
+- `dist/landmarks.js` vẽ tháp Avengers, Landmark 81, Bitexco, Đại học Tôn Đức Thắng, tòa nhà KOTITI, Pizza Hut và Circle K.
 - `dist/river.js` vẽ tàu thuyền, sóng, lục bình, bóng nước và phần nổi của hai cây cầu.
 - `dist/scenery.js` đặt cây, đèn, hàng quán và đồ vật trên phố, rồi vẽ mọi thứ từ xa đến gần. Vật che khuất nhân vật sẽ mờ đi.
 - `dist/minimap.js` vẽ bản đồ nhỏ và bản đồ lớn, tính hướng đi và tọa độ mô phỏng. `HOME` là tọa độ gốc.
 - `dist/couple.js` vẽ henley và maihuonggw nắm tay đi dạo trong Thành phố. Bấm vào hai người để mở liên kết `url` trong tệp này; trên màn hình không có gợi ý, để người chơi tự khám phá. Các cảnh diễn (đuổi bắt, chụp hình, đội mũ, xoay vòng, ôm) nằm trong `scenes`. Cách đi và nhịp giữa các cảnh nằm ở `pair` và `perform` trong `city-life.js`.
 - `dist/heroes.js` vẽ bốn siêu anh hùng ở tháp Avengers và hoạt ảnh khi bấm vào họ: Hulk dậm nứt đất, Thor gọi sấm chớp, Cap quăng khiên, Iron Man bay lên rồi đáp xuống sân bay của tháp. `LENGTH` là độ dài mỗi hoạt ảnh, tính bằng giây.
-- `dist/venues.js` vẽ các công trình không phải dự án và nhân vật trong đó. Mỗi công trình có `name`, `note`, `paint` (phần tĩnh), `live` (phần động) và `glow` (đèn đêm, nếu có). Ba tòa tháp, trường đại học và KOTITI nằm trong `landmarks.js`; ở đây chỉ có khoảng sân của chúng.
+- `dist/venues.js` vẽ các công trình không phải dự án và nhân vật trong đó. Mỗi công trình có `name`, `note`, `paint` (phần tĩnh), `live` (phần động), `glow` (đèn đêm, nếu có) và `front` (phần động trước mặt tòa nhà, nếu có). Ba tòa tháp, trường đại học, KOTITI, Pizza Hut và Circle K nằm trong `landmarks.js`; ở đây chỉ có khoảng sân của chúng.
 - `dist/town-art.js` tải các bộ ảnh, vẽ bầu trời, tòa nhà dự án, cảnh vật, nhân vật và chuyển động theo từng hướng.
 - `dist/city-life.js` quản lý tuyến đi bộ, làn xe, quyền vào giao lộ, phản ứng khi gặp người qua đường và cách vẽ NPC. Kích thước xe nằm trong `sprites`, kích thước NPC là `PERSON`.
 - `dist/solar-shop.js`, `dist/sessio-shop.js` và `dist/daymark-shop.js` vẽ tòa nhà Solar System, Sessio và DayMark, vì bộ ảnh cửa hàng chỉ có chín tòa.

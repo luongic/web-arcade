@@ -277,6 +277,43 @@ const venues=(()=>{
       },
       live(){}
     },
+    pizzahut:{
+      name:['Pizza Hut','Pizza Hut'],note:['Pizza nóng vừa ra lò.','Pizza, hot from the oven.'],
+      paint(g,h,rnd){
+        square(g,h,rnd);
+        for(const s of [-1,1]){prop(g,s<0?2:1,s*92,46,78,s>0);prop(g,7,s*100,h-2,18)}
+      },
+      live(){},
+      // Smoke from the oven, and a delivery scooter by the door.
+      front(g,t){
+        for(let i=0;i<4;i++){const k=(t*.3+i/4)%1;oval(g,64+Math.sin(k*5+i)*4+k*6,26-k*30,3+k*5,2.5+k*4,`rgba(255,255,255,${.5*(1-k)})`)}
+        oval(g,-58,156,21,3.5,'#27173850');
+        for(const x of [-72,-45]){oval(g,x,151,6,6,ink);oval(g,x,151,3,3,'#b9c2d6')}
+        rect(g,-74,140,30,9,ink);rect(g,-73,141,28,6,'#e8303c');rect(g,-73,141,28,1,'#ff8a86');rect(g,-64,136,13,5,ink);rect(g,-63,136,11,3,'#4a3b5a');
+        rect(g,-50,126,5,18,ink);rect(g,-49,127,3,16,'#e8303c');rect(g,-53,124,10,3,ink);rect(g,-44,131,3,3,'#fff3a8');
+        rect(g,-82,118,20,20,ink);rect(g,-81,119,18,18,'#e8303c');rect(g,-81,119,18,3,'#ff8a86');
+        for(let i=0;i<7;i++)rect(g,-76+i*.5,125+i,8-i,1,i<2?'#c9843c':'#ffd766');rect(g,-73,128,2,2,'#c0262f')
+      }
+    },
+    circlek:{
+      name:['Circle K','Circle K'],note:['Mở cửa suốt ngày đêm.','Open day and night.'],
+      paint(g,h,rnd){
+        square(g,h,rnd);
+        for(const s of [-1,1]){prop(g,s<0?1:2,s*94,44,76,s>0);prop(g,7,s*102,h-2,17)}
+      },
+      live(){},
+      // A table under an umbrella, with two friends and their drinks.
+      front(g,t){
+        const sip=Math.sin(t*.8)>.6?1:0;
+        oval(g,64,157,27,4,'#27173850');
+        for(const x of [45,76]){rect(g,x,149,9,8,ink);rect(g,x+1,150,7,2,'#ff8a1f');rect(g,x+1,152,1,4,'#ff8a1f');rect(g,x+6,152,1,4,'#ff8a1f')}
+        person(g,49,153,{top:'#fff',bottom:'#3b4a7a',dir:'right',size:.66,arm:sip});person(g,81,153,{top:'#8fd0f0',bottom:'#4d4777',dir:'left',size:.66,long:true,hair:'#5b3427'});
+        rect(g,64,108,3,49,ink);rect(g,65,108,1,49,'#e9eef9');rect(g,56,144,19,3,ink);rect(g,57,144,17,1,'#fff');
+        rect(g,59,138,4,6,'#e1251b');rect(g,60,136,1,2,'#fff');rect(g,69,139,4,5,'#6fd9c0');rect(g,70,137,1,2,'#fff');
+        for(let i=0;i<13;i++){const w=4+i*3.6;rect(g,65.5-w/2-1,104+i,w+2,1,ink);for(let k=0;k<5;k++)rect(g,65.5-w/2+k*w/5,104+i,w/5+.5,1,k%2?'#ffffff':'#e1251b')}
+        rect(g,41,117,50,1,ink);rect(g,64,101,3,4,ink)
+      }
+    },
     walk:{
       name:['Phố đi bộ','Walking street'],note:['Đài phun nước, hoa và nhạc đường phố.','Fountains, flowers and street music.'],
       paint(g,h,rnd){
