@@ -24,10 +24,10 @@ for(const [,name] of read('index.html').matchAll(/(?:href|src)="([^"]+)"/g)){
 console.log('12 projects, required artwork, demos, links, IDs and all 11,172 Hangul syllables passed.');
 
 // The modules of the city run together, in the order of the page. None may touch the page itself.
-const modules=['streets','town-art','ground','houses','landmarks','heroes','venues','city-light','couple','city-life','river','scenery','fishing','minimap'];
+const modules=['streets','town-art','ground','houses','landmarks','heroes','venues','city-light','couple','city-life','river','scenery','bike','fishing','minimap'];
 const page=[...read('index.html').matchAll(/<script src="([^"]+)\.js"/g)].map(m=>m[1]);
 assert.deepEqual(page.filter(name=>modules.includes(name)),modules);
-const city=vm.runInNewContext(modules.map(name=>read(name+'.js')).join('\n')+';({streets,townArt,houses,landmarks,venues,cityLight,couple,cityLife,riverLife,cityScene,fishing,minimap})',{Image:class{}});
+const city=vm.runInNewContext(modules.map(name=>read(name+'.js')).join('\n')+';({streets,townArt,houses,landmarks,venues,cityLight,couple,cityLife,riverLife,cityScene,bike,fishing,minimap})',{Image:class{}});
 const {streets,townArt:art,venues,cityLight:light,cityLife:life,fishing,minimap}=city;
 assert.equal(streets.doors.length,projects.length);
 assert.deepEqual([...streets.shops],Array.from(projects,p=>p.id),'Shops follow the order of the projects');
@@ -141,6 +141,12 @@ assert.ok(along>2);
   assert.equal(wind(359)[1],'North');
   // The arrow turns the short way round.
   assert.ok(near(turn(350,10,.5)%360,0)&&near(turn(10,350,.5)%360,0)&&near(turn(90,180,1),180))
+}
+// The scooter waits within reach of every start, off the street.
+for(const start of [streets.hub,...doors])for(const left of [false,true]){
+  const at=city.bike.beside(start,left);
+  assert.ok(streets.free(at)&&!streets.onRoad(at)&&streets.clear(start,at)&&streets.distance(start,at)<60);
+  assert.ok(city.bike.hit({...at,dir:'right'},{x:at.x,y:at.y-15})&&!city.bike.hit({...at,dir:'right'},start))
 }
 for(const v of streets.venues){
   assert.ok(streets.free(v.gate),v.id+' has a gate');assert.equal(streets.venues[streets.venueAt(v.gate)].id,v.id);

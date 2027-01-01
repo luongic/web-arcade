@@ -37,6 +37,8 @@ Chọn Thành phố ở đầu trang. Lương xuất hiện ở cửa dự án �
 | Tự đi tới đích | Bấm vào mặt đường, tòa nhà, biển tên hoặc một điểm bất kỳ trên bản đồ lớn |
 | Dừng chuyến đi tự động | Esc hoặc tự điều khiển |
 | Nhìn gần hơn hoặc xa hơn | Cuộn chuột, hoặc chụm hai ngón tay trên màn hình cảm ứng |
+| Lên xe máy | Bấm chuột phải vào xe cạnh chỗ bắt đầu; trên màn hình cảm ứng thì chạm vào xe |
+| Xuống xe máy | Bấm chuột phải ra ngoài xe hoặc nhấn Esc; trên màn hình cảm ứng thì chạm vào người lái |
 | Xem giờ và đổi ánh sáng | Bấm đồng hồ ở đầu màn hình, chọn một buổi hoặc Giờ thực |
 | Bản đồ lớn và danh sách nơi đã ghé | M, nút bản đồ hoặc bản đồ nhỏ |
 | Mở website khi tới cửa | Enter, E hoặc Mở website |
@@ -100,6 +102,7 @@ Trên các dãy phố có 12 tòa nhà dự án và 15 địa điểm: tháp Ave
 - `dist/solar-shop.js`, `dist/sessio-shop.js` và `dist/daymark-shop.js` vẽ tòa nhà Solar System, Sessio và DayMark, vì bộ ảnh cửa hàng chỉ có chín tòa.
 - `dist/vehicle-art.js` vẽ mặt trước và mặt sau của xe khi chạy trên các phố dọc.
 - `dist/city-light.js` định nghĩa lịch ánh sáng, bảng màu, vùng cửa sổ, đèn và bầu trời.
+- `dist/bike.js` vẽ xe Air Blade của người chơi khi đỗ và khi chạy. Cách lên, xuống và tốc độ nằm trong `explore.js`.
 - `dist/fishing.js` chứa luật câu cá, danh sách cá (`fish`), hình pixel và cách vẽ cần câu.
 - `dist/explore.js` quản lý đồng hồ, điều khiển, bản đồ, camera và chuyển chế độ.
 - `dist/art/` chứa nền Sài Gòn tách lớp (`skyline.webp`), bản tĩnh (`saigon.webp`), ba bộ ảnh đồ họa thành phố dạng WebP và các biểu tượng SVG. Lệnh `node draw.mjs` dựng lại các tệp SVG.

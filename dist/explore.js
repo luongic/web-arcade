@@ -120,9 +120,9 @@
     fishbook.showModal()
   }
   function shore(){
-    const at=loaded&&!path.length?streets.shore(p):0;
-    const here=path.length?-1:streets.venueAt(p);
-    if(at!==bank||here!==spot){if(!at)game.cancel();bank=at;spot=here;sync()}
+    const at=loaded&&!path.length&&!riding?streets.shore(p):0;
+    const here=path.length?-1:streets.venueAt(p),close=!riding&&!path.length&&distance(p,scooter)<66;
+    if(at!==bank||here!==spot||close!==beside){if(!at)game.cancel();bank=at;spot=here;beside=close;sync()}
   }
   const keys=new Set(),touches=new Map();
   const vectors={up:[0,-1],left:[-1,0],right:[1,0],down:[0,1]};
@@ -133,6 +133,11 @@
   let p=null,near=-1,target=-1,path=[],lastProject=-1,view,age=1,cheer=null,step=0,dir='down',moving=false;
   // Where the player is heading, in degrees from north, and where the arrow on the maps points.
   let heading=180,arrow=180,told=-1;
+  // The scooter: where it stands and which way it points. While riding it goes where p goes.
+  // boarding means the player is on the way to it, pace is how far it has sped up, from 0 to 1.
+  let scooter=null,riding=false,boarding=false,pace=0,beside=false,touching=matchMedia('(pointer:coarse)').matches;
+  // How to get off is shown for a few seconds after getting on, whatever is nearby.
+  let reminder=0;
   const visited=new Set((storage.read('city-visits')||'').split(',').filter(id=>projects.some(q=>q.id===id)));
   // A held press on the city: the character walks after the pointer until it is let go.
   let lead=null,led=false;
@@ -226,6 +231,10 @@
     else if(!loaded)message=tr('Đang mở thành phố…','Opening the city…');
     else if(target>=0)message=tr('Đang tới ','Walking to ')+projects[target].title;
     else if(cheer&&!show&&!bank)message=venues.squad.cheers[cheer.id][lang];
+    else if(boarding)message=tr('Đang tới xe…','Walking to the scooter…');
+    else if(!show&&!bank&&!path.length&&(beside||riding&&(spot<0||reminder)))message=(beside&&spot>=0?venues.list[streets.venues[spot].id].name[lang]+' · ':'')+(riding?
+      touching?tr('Đang lái xe · Chạm vào người lái để xuống xe.','Riding · Tap the rider to get off.'):tr('Đang lái xe · Chuột phải hoặc Esc để xuống xe.','Riding · Right-click or press Esc to get off.'):
+      touching?tr('Chạm vào xe để lái.','Tap the scooter to ride it.'):tr('Bấm chuột phải vào xe để lái.','Right-click the scooter to ride it.'));
     else if(!show&&!bank&&!path.length)message=spot>=0?venues.list[streets.venues[spot].id].name[lang]+' · '+venues.list[streets.venues[spot].id].note[lang]:tr('Chọn tòa nhà hoặc đi đến cửa để mở dự án.','Pick a building or walk to its door to open a project.');
     status.textContent=message;status.hidden=!message;
     status.classList.toggle('error',error);
@@ -257,12 +266,32 @@
   }
   function routeTo(dest,i=-1){
     game.cancel();path=streets.route(p,dest);
+    boarding=false;
     if(!path.length)return;
     target=i;
     near=-1;earned=false;sync();beep('tap')
   }
   function stopRoute(){
-    if(path.length||target>=0){path=[];target=-1;sync()}
+    if(path.length||target>=0){path=[];target=-1;boarding=false;sync()}
+  }
+  // --- The scooter: walk up to it, get on, and leave it wherever the ride ends ---
+  function fetchScooter(){
+    resetInput();stopRoute();focusGame();
+    if(distance(p,scooter)<4){mount();return}
+    routeTo(scooter);boarding=path.length>0;sync()
+  }
+  function mount(){
+    boarding=false;riding=true;pace=0;reminder=age+6;p={x:scooter.x,y:scooter.y};
+    dir=scooter.dir;heading={up:0,right:90,down:180,left:270}[dir];near=-1;
+    beep('go');shore();sync()
+  }
+  function dismount(){
+    resetInput();stopRoute();riding=false;
+    scooter={x:p.x,y:p.y,dir};
+    // Step off to whichever side has room.
+    const ways=dir==='left'||dir==='right'?[[0,13],[0,-15],[34,0],[-34,0]]:[[24,0],[-24,0],[0,16],[0,-16]];
+    for(const [x,y] of ways){const q=streets.walk(p,x,y);if(distance(p,q)>11){p=q;break}}
+    dir='down';near=-1;beep('back');shore();sync();focusGame();resume()
   }
   // Where to step next on the way to the pointer, going around whatever stands between.
   function follow(){
@@ -284,26 +313,27 @@
     for(const v of new Set([...keys,...touches.values()])){
       dx+=vectors[v][0];dy+=vectors[v][1]
     }
-    const prev=p,next=dx||dy?null:follow();
+    const prev=p,next=dx||dy?null:follow(),fast=riding?1+pace*.95:1;
     if(next){
       dx=next.x-p.x;dy=next.y-p.y;
       // Unhurried close to the pointer, quicker the farther it is.
-      const d=Math.hypot(dx,dy),travel=Math.min(d,dt*clamp(lead.away*2.4,80,280));
+      const d=Math.hypot(dx,dy),travel=Math.min(d,dt*clamp(lead.away*2.4,80,280)*fast);
       p=streets.walk(p,dx*travel/d,dy*travel/d)
     }else if(dx||dy){
       stopRoute();
-      const speed=dt*189/Math.hypot(dx,dy);
+      const speed=dt*189*fast/Math.hypot(dx,dy);
       p=streets.walk(p,dx*speed,dy*speed)
     }else if(path.length){
-      let left=dt*360;
+      let left=dt*360*(riding?.6+pace*1.1:1);
       while(left>0&&path.length){
         const point=path[0],diff=distance(p,point);
         if(diff<=left){left-=diff;p={...path.shift()}}
         else{p={x:p.x+(point.x-p.x)*left/diff,y:p.y+(point.y-p.y)*left/diff};left=0}
       }
-      if(!path.length){target=-1;sync()}
+      if(!path.length){target=-1;if(boarding)mount();sync()}
     }
     const travel=distance(prev,p);moving=travel>.01;
+    pace=riding&&moving?Math.min(1,pace+dt*1.8):0;
     if(moving){
       step+=travel;
       const x=p.x-prev.x,y=p.y-prev.y;
@@ -314,7 +344,7 @@
     if(!path.length){
       const i=streets.entrance(p);
       if(i!==near)arrive(i,true);
-      if(i>=0&&!dx&&!dy)dir='down'
+      if(i>=0&&!dx&&!dy&&!riding)dir='down'
     }
   }
   // How far the player sees: 1 is the usual distance, less is farther away, and 0 asks for the
@@ -365,6 +395,7 @@
     if(stamp&&!lead&&!path.length&&!keys.size&&!touches.size&&!moving&&!game.busy&&elapsed<1/30&&Math.abs(view.x-position().x)+Math.abs(view.y-position().y)<.3&&Math.abs(view.zoom-lens().zoom)<.001){resume();return}
     const dt=Math.min(path.length ? .35 : .095,elapsed);stamp=now;
     age+=dt;move(dt);shore();
+    if(reminder&&age>reminder){reminder=0;sync()}
     if(cheer&&age>cheer.until){cheer=null;sync()}
     // Changing the zoom keeps the player where they are on the screen.
     const share=rate=>reduced.matches?1:1-Math.exp(-rate*dt),at=[(p.x-view.x)*view.zoom,(p.y-view.y)*view.zoom];
@@ -402,13 +433,17 @@
     }
     // Everything that stands or moves, from the back of the city to the front.
     const people=cityLife.actors(view,crowd,clock,currentLight.lit,townArt.traffic,p);
-    const behind=people.findIndex(o=>o.y>p.y);
-    people.splice(behind<0?people.length:behind,0,{y:p.y,draw:g=>townArt.character(g,p,clock,dir,moving,step)});
+    const add=o=>{const behind=people.findIndex(q=>q.y>o.y);people.splice(behind<0?people.length:behind,0,o)};
+    if(riding)add({y:p.y,draw:g=>bike.draw(g,p,{dir,rider:true,time:clock,moving,lit:currentLight.lit})});
+    else{
+      add({y:scooter.y,draw:g=>bike.draw(g,scooter,{dir:scooter.dir})});
+      add({y:p.y,draw:g=>townArt.character(g,p,clock,dir,moving,step)})
+    }
     cityScene.draw(ctx,view,{time:clock,lighting:currentLight,near,hero:p},people,reduced.matches);
     townArt.motes(ctx,view,clock);
     fishing.draw(ctx,view,game,p,age);
     // The arrow over the player is as easy to find from far away.
-    if(!game.busy)townArt.steady(ctx,view,round(p.x),round(p.y)-40,()=>{
+    if(!game.busy)townArt.steady(ctx,view,round(p.x),round(p.y)-(riding?58:40),()=>{
       const top=round(Math.sin(clock*4)*1.7)-8;
       for(let i=0;i<7;i++){
         rect(ctx,i-7,top+i,15-2*i,2,'#2a153b');
@@ -422,7 +457,7 @@
       hang(sign,v.x,clamp(view.y+150/view.zoom,high,Math.max(high,low)),p.y>=v.top+30&&p.y<=v.bottom+203)
     }
     minimap.draw(radar,{p,heading:arrow,path,time:reduced.matches?null:age,ratio:Math.min(window.devicePixelRatio||1,2),
-      pins:pins.filter(q=>'shop' in q).map(q=>({x:q.x,y:q.y,seen:visited.has(projects[q.shop].id),goal:target===q.shop}))});
+      pins:[...pins.filter(q=>'shop' in q).map(q=>({x:q.x,y:q.y,seen:visited.has(projects[q.shop].id),goal:target===q.shop})),...riding?[]:[{...scooter,color:'#ff7a4d'}]]});
     if(Math.abs(age-told)>.12){
       told=age;
       const {lat,lng}=minimap.gps(p),digits=view.cw<700?4:5,text=lat.toFixed(digits)+', '+lng.toFixed(digits),name=minimap.wind(heading)[lang];
@@ -465,6 +500,7 @@
       // Start at the chosen project, or in front of the tower while nothing is chosen.
       if(!p||selected>=0&&lastProject!==selected||reset){
         p={...(doors[selected]??streets.hub)};lastProject=selected;dir='down';heading=arrow=180;
+        riding=boarding=false;scooter={...bike.beside(p,innerWidth<700),dir:'right'};
         if(!zoomed)scale=doors[selected]?1:0
       }
       // Arriving again at the same door also chooses its project again.
@@ -557,13 +593,21 @@
   },{passive:false});
   // A long touch would otherwise open the browser's own menu.
   world.addEventListener('contextmenu',e=>{if(lead||led)e.preventDefault()});
+  // A right click on the scooter gets on, and one anywhere else gets off again. Fingers tap instead.
+  const place=e=>{const b=world.getBoundingClientRect();return {x:view.x+(e.clientX-b.left)/view.zoom,y:view.y+(e.clientY-b.top)/view.zoom}};
+  document.addEventListener('pointerdown',e=>{const now=e.pointerType==='touch';if(now!==touching){touching=now;if(active)sync()}},true);
+  town.addEventListener('contextmenu',e=>{
+    if(!active||!loaded||touching||covered())return;
+    if(riding){if(!bike.hit({...p,dir},place(e)))dismount()}
+    else if(e.target===world&&!game.busy&&bike.hit(scooter,place(e)))fetchScooter()
+  });
   for(const type of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(type,()=>{if(playing)game.release()});
   for(const box of [modal,directory,fishbook])box.addEventListener('close',()=>{if(active){focusGame();resume()}});
   new MutationObserver(()=>{if(modal.open&&active)freeze()}).observe(modal,{attributes:true,attributeFilter:['open']});
   world.addEventListener('pointermove',e=>{
     if(!active||!loaded||e.pointerType!=='mouse')return;
     const point={x:view.x+e.offsetX/view.zoom,y:view.y+e.offsetY/view.zoom};
-    world.style.cursor=townArt.pickBuilding(point)<0&&!venues.pickHero(point)&&!couple.hit(crowd.pair,point)&&!pickTower(point)?'crosshair':'pointer'
+    world.style.cursor=townArt.pickBuilding(point)<0&&!venues.pickHero(point)&&!couple.hit(crowd.pair,point)&&!pickTower(point)&&(riding||!bike.hit(scooter,point))?'crosshair':'pointer'
   });
   // The tower at a point, unless the player stands behind it and sees through it.
   const pickTower=point=>towers.find(v=>p.y>v.foot-18&&landmarks.hit(v.id,point.x-v.x,point.y-v.foot));
@@ -572,8 +616,8 @@
     // Letting go after leading the character is not a press on what lies beneath.
     if(led){led=false;return}
     if(!active||!loaded)return;
-    const bounds=world.getBoundingClientRect();
-    const point={x:view.x+(e.clientX-bounds.left)/view.zoom,y:view.y+(e.clientY-bounds.top)/view.zoom};
+    const point=place(e);
+    if(touching&&bike.hit(riding?{...p,dir}:scooter,point)){if(riding)dismount();else fetchScooter();return}
     if(couple.hit(crowd.pair,point)){beep('go');secret.click();focusGame();return}
     const hero=venues.pickHero(point);
     if(hero){callHero(hero);return}
@@ -604,6 +648,7 @@
     const action=key==='enter'||key==='e'||e.code==='Space';
     if(bank&&action&&[world,document.body,castButton].includes(e.target)){e.preventDefault();if(!e.repeat)pull();return}
     if(key==='escape'){
+      if(riding){dismount();return}
       if(game.busy)game.cancel();else if(lead)lead=null;else if(path.length)stopRoute();else changeMode(false);return
     }
     if(Object.hasOwn(directions,key)){

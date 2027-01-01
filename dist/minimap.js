@@ -104,7 +104,7 @@ const minimap=(()=>{
     arrow(2.2,'#25162f');arrow(1,'#fff');arrow(0,'#f0404e');
     g.restore()
   }
-  // The small map. pins: {x, y, seen, goal} for each project.
+  // The small map. pins: {x, y, seen, goal} for each project, or with a color of their own.
   function draw(canvas,{p,heading,path,pins,time,ratio}){
     if(!fit(canvas,ratio))return;
     const g=canvas.getContext('2d'),k=canvas.width/canvas.clientWidth;
@@ -112,7 +112,7 @@ const minimap=(()=>{
     for(const pin of pins){
       const [x,y]=onMap(canvas,pin),r=(pin.goal?3.4:2.4)*k;
       g.fillStyle='#25162f';g.fillRect(x-r-k,y-r-k,2*(r+k),2*(r+k));
-      g.fillStyle=pin.goal?'#fff':pin.seen?'#7dffc4':'#ffc93c';g.fillRect(x-r,y-r,2*r,2*r)
+      g.fillStyle=pin.goal?'#fff':pin.color??(pin.seen?'#7dffc4':'#ffc93c');g.fillRect(x-r,y-r,2*r,2*r)
     }
     way(g,canvas,p,path,k);marker(g,onMap(canvas,p),heading,k,time)
   }
